@@ -1,8 +1,7 @@
 """Fast-RUA environment for one pre-aligned scissors pickup in RoboDojo layout 0.
 
-The first observation is the live robot at step zero. Send the action immediately.
-The Kit worker blocks for at most five seconds here. Long inference pauses and
-camera observations require a different control and observation loop.
+In the original no-camera mode the Kit worker expects a prompt response.
+Vision mode keeps stepping during inference, until a command or the deadline.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ def joint_state(q, sliders):
     }
 
 
-def terminal_result(report: dict, action: dict, initial_state: dict) -> EnvResult:
+def terminal_result(report: dict, action: dict, initial_state: dict, *, offset=0) -> EnvResult:
     """A clean process exit alone cannot establish either integration or pickup success."""
     from .worker import command
 
@@ -77,9 +76,11 @@ def terminal_result(report: dict, action: dict, initial_state: dict) -> EnvResul
         or (not stopped and motion["status"] != "reached")
     ):
         raise RuntimeError("missing or failed left-arm lift")
+    if type(offset) is not int or offset % 40 or not 0 <= offset <= 4800 or steps <= offset + 800:
+        raise RuntimeError("invalid decision step")
     close = bool(action["left"]["close"])
     for i, frame in enumerate(report["samples"]):
-        expected = {"gripper": "hold", "arm": "hold", **command(i * 40, close)}
+        expected = {"gripper": "hold", "arm": "hold", **command(i * 40 - offset, close)}
         if frame["step"] != i * 40 or frame["action"] != expected:
             raise RuntimeError("unexpected commands in RoboDojo trace")
     reward, lift, other = ep["reward"], ep["lift_m"], report["other_rise_m"]
@@ -145,9 +146,10 @@ class Tron2Env(StatefulEnv):
         process = SimulatorProcess("tron2", cls, sys.executable, [], variables, Path.cwd(), context.log_dir)
         return [process], 1
 
-    def __init__(self, *, out=None, robodojo=None, xml=None):
+    def __init__(self, *, out=None, robodojo=None, xml=None, vision=False):
         self.out = Path(out) if out else Path(os.environ.get("TRON2_LOG_DIR", "results")) / uuid4().hex
-        self.args = []
+        self.vision = vision
+        self.args = ["--vision"] if vision else []
         for name, value in (("--robodojo", robodojo), ("--xml", xml)):
             if value is not None:
                 self.args.extend([name, str(value)])
@@ -179,11 +181,17 @@ class Tron2Env(StatefulEnv):
             if not self.pipe.poll(self.OPEN_TIMEOUT_S - 20):
                 raise TimeoutError("Kit did not return the first observation")
             self.initial_state = joint_state(*self.pipe.recv())
+            images = []
+            if self.vision:
+                from PIL import Image
+
+                with Image.open(self.out / "frame-0000.png") as im:
+                    images.append(im.convert("RGB"))
         except BaseException:
             self.close()
             raise
         return dict(
-            images=[],
+            images=images,
             state=self.initial_state,
             actions=[],
             rewards=[],
@@ -207,6 +215,11 @@ class Tron2Env(StatefulEnv):
             if code:
                 raise RuntimeError(f"Kit worker exited with code {code}")
             report = json.loads((self.out / "result.json").read_text())
+            if self.vision:
+                offset = self.pipe.recv()
+                result = terminal_result(report, action, self.initial_state, offset=offset)
+                result["decision_step"] = offset
+                return result
             return terminal_result(report, action, self.initial_state)
         finally:
             self.close()

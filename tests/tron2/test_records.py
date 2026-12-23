@@ -1,8 +1,8 @@
 """Reconcile the recorded Linux runs with the native episode protocol, offline."""
 
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from fast_rua.agent_loop.episode import Episode
 from fast_rua.envs.tron2.env import terminal_result

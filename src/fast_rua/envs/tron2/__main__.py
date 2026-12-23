@@ -11,8 +11,11 @@ from fast_rua.sim.schemas import ServerContext
 from .env import Tron2Env, check_action
 
 
-def rollout(out: Path, action: dict, *, robodojo=None, xml=None):
-    check_action(action)
+def rollout(out: Path, action: dict | None, *, robodojo=None, xml=None, choose=None):
+    if choose is None:
+        check_action(action)
+    elif action is not None:
+        raise ValueError("provide either a fixed action or a visual policy")
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     [process], _ = Tron2Env.setup_env(ServerContext({}, out, [], print))
@@ -25,11 +28,17 @@ def rollout(out: Path, action: dict, *, robodojo=None, xml=None):
 
     episode = Episode(env_args={})
     paths = {"out": str(out / "dojo"), "robodojo": robodojo, "xml": xml}
+    if choose is not None:
+        paths["vision"] = True
     process.start()
     try:
         if not process.wait_ready(Tron2Env.START_TIMEOUT_S):
             raise RuntimeError(f"simulator failed to start, see {process.log_path}")
         initial = request({"op": Tron2Env.OPEN_OP, "env_args": paths}, Tron2Env.OPEN_TIMEOUT_S)
+        if choose is not None:
+            action = choose(initial, out / "dojo")
+            check_action(action)
+            initial["images"] = ["dojo/frame-0000.png"]
         result = request({"op": Tron2Env.STEP_OP, "action": action}, Tron2Env.STEP_TIMEOUT_S)
     finally:
         process.close()

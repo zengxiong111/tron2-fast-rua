@@ -1,4 +1,4 @@
-> **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md)
+> **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md) · [Live RGB-D, SAM3 and 4B inference / 模型实测](VISION.zh-CN.md)
 >
 > Fast-RUA StatefulEnv for the TRON2 scissors task. Includes a live positive and negative control using the native simulator process. The upstream README follows.
 

@@ -1,0 +1,322 @@
+{
+  "status": "passed",
+  "scope": "fixed camera, layout 0, image-plane depth",
+  "frames": [
+    {
+      "step": 0,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0004167607271510221,
+        "p95_mm": 0.0008860349943740075
+      },
+      "fk_midpoint_mm": 0.00022605655634432936,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": null,
+      "nearer_misses": 1,
+      "farther_misses": 0
+    },
+    {
+      "step": 400,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.00035536173642602975,
+        "p95_mm": 0.0007356834903271546
+      },
+      "fk_midpoint_mm": 0.00033481086441557303,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0003852469795395663,
+      "midpoint_delta_mm": 2.814639581506791e-05
+    },
+    {
+      "step": 800,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0003528932185914435,
+        "p95_mm": 0.0007356834903382569
+      },
+      "fk_midpoint_mm": 0.00033478703815772814,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0003528932185914435,
+      "midpoint_delta_mm": 3.6100018979375395e-07
+    },
+    {
+      "step": 1200,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0003527265760028264,
+        "p95_mm": 0.0007356834903271546
+      },
+      "fk_midpoint_mm": 0.00033478421159300904,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0003527265760028264,
+      "midpoint_delta_mm": 4.3219930317781315e-08
+    },
+    {
+      "step": 1600,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.00035272866433233574,
+        "p95_mm": 0.0007356834903271546
+      },
+      "fk_midpoint_mm": 0.000334784246977783,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.00035272866433233574,
+      "midpoint_delta_mm": 5.416059197840998e-10
+    },
+    {
+      "step": 2000,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0003527360659671963,
+        "p95_mm": 0.0007356834903382569
+      },
+      "fk_midpoint_mm": 0.00033478437241808614,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0003527360659671963,
+      "midpoint_delta_mm": 1.9197321698119106e-09
+    },
+    {
+      "step": 2320,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0003527372089973113,
+        "p95_mm": 0.0007356834903271546
+      },
+      "fk_midpoint_mm": 0.0003347843917891431,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0003527372089973113,
+      "midpoint_delta_mm": 2.9643163833164313e-10
+    },
+    {
+      "step": 2400,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.00035272939430397443,
+        "p95_mm": 0.0007356834903271546
+      },
+      "fk_midpoint_mm": 0.0003347842593450946,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.00035272939430397443,
+      "midpoint_delta_mm": 2.0268513789715496e-09
+    },
+    {
+      "step": 2800,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.00035272875775760326,
+        "p95_mm": 0.0007356834903382569
+      },
+      "fk_midpoint_mm": 0.00033478424856695773,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.00035272875775760326,
+      "midpoint_delta_mm": 1.6505961078592564e-10
+    },
+    {
+      "step": 3200,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0003527305937334191,
+        "p95_mm": 0.0007356834903271546
+      },
+      "fk_midpoint_mm": 0.0003347842796823896,
+      "finger_hits_1mm": 741,
+      "previous_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0003527305937334191,
+      "midpoint_delta_mm": 4.761995290259494e-10
+    },
+    {
+      "step": 3600,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 621,
+        "p50_mm": 0.0006795058035136137,
+        "p95_mm": 33.89476173702055
+      },
+      "fk_midpoint_mm": 0.0005550925692109696,
+      "finger_hits_1mm": 554,
+      "previous_hits_1mm": 1,
+      "nearer_misses": 67,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 26.14882446898159,
+      "midpoint_delta_mm": 0.06458799970600923
+    },
+    {
+      "step": 4000,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 621,
+        "p50_mm": 0.0006237703805700434,
+        "p95_mm": 33.686087946162345
+      },
+      "fk_midpoint_mm": 0.000501991372352343,
+      "finger_hits_1mm": 554,
+      "previous_hits_1mm": 550,
+      "nearer_misses": 67,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.34593517250824934,
+      "midpoint_delta_mm": 0.1645588755306388
+    },
+    {
+      "step": 4400,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 641,
+        "p50_mm": 0.0006121642648349024,
+        "p95_mm": 30.433272205412365
+      },
+      "fk_midpoint_mm": 0.00043338238241281914,
+      "finger_hits_1mm": 571,
+      "previous_hits_1mm": 341,
+      "nearer_misses": 70,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.35878095450148084,
+      "midpoint_delta_mm": 9.421582290934737
+    },
+    {
+      "step": 4800,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 706,
+        "p50_mm": 0.0003645710939248481,
+        "p95_mm": 26.872176022859186
+      },
+      "fk_midpoint_mm": 0.0002269250687219404,
+      "finger_hits_1mm": 636,
+      "previous_hits_1mm": 114,
+      "nearer_misses": 70,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 24.488036208897945,
+      "midpoint_delta_mm": 29.595754754517635
+    },
+    {
+      "step": 5200,
+      "table": {
+        "count": 14673,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 808,
+        "p50_mm": 0.00039246479155430336,
+        "p95_mm": 20.028561054854237
+      },
+      "fk_midpoint_mm": 0.00026113574500564237,
+      "finger_hits_1mm": 743,
+      "previous_hits_1mm": 49,
+      "nearer_misses": 65,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 24.58972798722786,
+      "midpoint_delta_mm": 41.19224171587664
+    }
+  ],
+  "motion_control_steps": [
+    4800,
+    5200
+  ],
+  "failed_control_steps": [],
+  "has_sim_timestamps": true,
+  "table": {
+    "count": 220361,
+    "p50_mm": 5.0411056551347144e-05,
+    "p95_mm": 0.00011664121413179629
+  },
+  "finger": {
+    "count": 10817,
+    "p50_mm": 0.0004727175115792903,
+    "p95_mm": 0.0008519516109251041
+  },
+  "finger_hits_1mm": 10468,
+  "max_fk_midpoint_mm": 0.0005550925692109696
+}

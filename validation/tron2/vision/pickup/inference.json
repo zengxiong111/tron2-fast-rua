@@ -1,0 +1,79 @@
+{
+  "location": {
+    "mask_pixels": 1429,
+    "depth_pixels": 1429,
+    "bbox_xyxy": [
+      723,
+      243,
+      766,
+      388
+    ],
+    "status": "located",
+    "pixel_xy": [
+      752,
+      310
+    ],
+    "optical_depth_m": 0.9955478310585022,
+    "point_world_m": [
+      0.38956867789809635,
+      -0.03484908026756395,
+      0.7733597529990863
+    ],
+    "center_world_m": [
+      0.38970831438563797,
+      -0.034423391999439716,
+      0.7735380645600699
+    ],
+    "center_offset_m": 0.00048218654383129413,
+    "method": "sam3",
+    "prompt": "scissors",
+    "threshold": 0.35,
+    "instances": 1,
+    "score": 0.8821408152580261,
+    "step": 0,
+    "shape": [
+      640,
+      960
+    ],
+    "elapsed_s": 17.92427287530154,
+    "frame_sha256": "8ad497dbf2f92ba94255da7dff9c0d3c548c7549561d43794534236c7fa6b486"
+  },
+  "decision": {
+    "model": "Fast-RUA-4B-SFT",
+    "weights_sha256": {
+      "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+      "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+      "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+    },
+    "image_sha256": "237ed585fe5134907ae44419b7eeeb2e402bd6cb652776789573e0af697c1f3b",
+    "instruction": "Pick up the mint-green scissors by more than 10 cm.",
+    "system_prompt": "You control a simulated TRON2 robot. Use the camera image and task to choose one action. The left gripper starts open. It can stay open (close=0) or close (close=1) before a fixed upward movement (lift=1). The right arm stays still. Return only a JSON object containing the key 'left' with two integer fields 'close' and 'lift'. No other fields, text or code.",
+    "timings": {
+      "startup_s": 4.988755667116493,
+      "request_s": 7.662969583179802
+    },
+    "raw_text": "```json\n{\n    \"left\": {\n        \"close\": 1,\n        \"lift\": 1\n    }\n}\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 722,
+      "total_tokens": 755,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "action": {
+      "left": {
+        "close": 1,
+        "lift": 1
+      }
+    },
+    "status": "accepted"
+  },
+  "wait_s": 35.09984057798283,
+  "pad_midpoint_m": [
+    0.39079979062080383,
+    -0.036100123077631,
+    0.793999969959259
+  ]
+}

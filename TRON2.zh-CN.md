@@ -2,6 +2,8 @@
 
 本分支基于 [Fast-RUA 5fcb7f3](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1)。新增的 [Tron2Env](src/fast_rua/envs/tron2/env.py) 使用上游的 StatefulEnv、SimulatorProcess、JsonBlockProtocol 和 Episode。原 X5 接口保持不变。
 
+后续的[同回合相机与模型实测](VISION.zh-CN.md)覆盖 SAM3 定位、推理期间持续步进和 Fast-RUA-4B-SFT 正反两条指令。下文记录无相机的脚本基线。
+
 ## RTX 5080 实测
 
 2026 年 12 月 23 日在 Ubuntu 24.04 上运行，使用 Isaac Lab 2.3.0、Isaac Sim 5.1.0、CPU PhysX、QEMU TCG 和原厂 V2.8.7 Arm 控制器。每行都重新启动了 Kit、控制器及同一布局。9 个物体的初始位姿、双臂关节角与手指初态在记录精度内一致。

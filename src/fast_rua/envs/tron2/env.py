@@ -83,6 +83,17 @@ def terminal_result(report: dict, action: dict, initial_state: dict, *, offset=0
         expected = {"gripper": "hold", "arm": "hold", **command(i * 40 - offset, close)}
         if frame["step"] != i * 40 or frame["action"] != expected:
             raise RuntimeError("unexpected commands in RoboDojo trace")
+    # Earlier archived trials predate lift preflight. If a check is recorded,
+    # it must cover the same command and finger snapshot as the host trace.
+    if "lift_preflight" in report:
+        guard = report["lift_preflight"]
+        if (
+            guard["status"] != "passed"
+            or guard["step"] != offset + 800
+            or guard["sliders_m"] != report["samples"][(offset + 800) // 40]["sliders_m"]
+            or motion["diagnostics"]["unchecked"]
+        ):
+            raise RuntimeError("inconsistent lift preflight")
     reward, lift, other = ep["reward"], ep["lift_m"], report["other_rise_m"]
     if (
         reward not in (0.0, 1.0)

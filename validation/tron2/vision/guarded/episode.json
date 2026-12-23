@@ -1,0 +1,88 @@
+{
+  "open": {
+    "images": [
+      "dojo/frame-0000.png"
+    ],
+    "state": {
+      "left_rad": {
+        "q1": -0.09843683987855911,
+        "q2": 1.109912633895874,
+        "q3": -0.9008249044418335,
+        "q4": -1.0308467149734497,
+        "q5": -0.1853715032339096,
+        "q6": -0.08361328393220901,
+        "q7": -0.6801795959472656
+      },
+      "right_rad": {
+        "q1": 0.0,
+        "q2": 0.0,
+        "q3": 0.0,
+        "q4": 0.0,
+        "q5": 0.0,
+        "q6": 0.0,
+        "q7": 0.0
+      },
+      "left_sliders_m": {
+        "a": 0.0,
+        "b": 0.0
+      }
+    },
+    "actions": [],
+    "rewards": [],
+    "executed": 0,
+    "done": false,
+    "instruction": "Pick up the mint-green scissors by more than 10 cm.",
+    "outcome": null,
+    "env_end_reason": null,
+    "pickup_passed": null,
+    "physics_steps": 0,
+    "control_cycles": 0
+  },
+  "step": {
+    "images": null,
+    "state": null,
+    "actions": [
+      {
+        "left": {
+          "close": 1,
+          "lift": 1
+        }
+      }
+    ],
+    "rewards": [
+      1.0
+    ],
+    "executed": 1,
+    "done": true,
+    "instruction": "Pick up the mint-green scissors by more than 10 cm.",
+    "outcome": "done",
+    "env_end_reason": "success",
+    "pickup_passed": true,
+    "physics_steps": 5800,
+    "control_cycles": 145,
+    "episode_id": 526743379116033,
+    "lift_m": 0.10003185272216797,
+    "other_rise_m": 1.1920928955078125e-07,
+    "motion_status": "reset",
+    "decision_step": 3440
+  },
+  "episode": {
+    "env": {},
+    "uid": "df957e0419fa40a9a7daccf10980db2c",
+    "actions": [
+      {
+        "left": {
+          "close": 1,
+          "lift": 1
+        }
+      }
+    ],
+    "executed_steps": 1,
+    "num_chunks": 1,
+    "chunk_rewards": [
+      1.0
+    ],
+    "done": true,
+    "success": true
+  }
+}

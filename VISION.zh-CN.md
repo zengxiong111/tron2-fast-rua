@@ -2,7 +2,7 @@
 
 2026 年 12 月 23 日，用 Ubuntu 24.04 和 RTX 5080 运行 Isaac Lab 2.3.0、Isaac Sim 5.1.0 与 RoboDojo General Pickup。物理由 CPU PhysX 推进，QEMU TCG 运行原厂 V2.8.7 Arm 控制器。5080 上的模型缓存不完整，SAM3 和 Fast-RUA-4B-SFT 均在 Mac 上推理，通过 SSH 标准输入输出返回动作。
 
-**固定布局 0，夹爪预先对准剪刀。** 每个回合只向模型询问一次是否闭爪。左臂的上抬轨迹固定，右臂保持。各跑一次抓取与空手对照，不能估计成功率。没有运行 27B-RL、多轮视觉伺服、自由接近或 GRPO 训练。
+**固定布局 0，夹爪预先对准剪刀。** 每个回合只向模型询问一次是否闭爪。左臂的上抬轨迹固定，右臂保持。首轮各跑一次抓取与空手对照，接入轨迹检查后另跑一次抓取。样本不足以估计成功率。没有运行 27B-RL、多轮视觉伺服、自由接近或 GRPO 训练。
 
 | 请求 | SAM3 最高分 | 等待墙钟 | 接受动作的仿真时间 | 物理步数 | 剪刀升高 | 官方奖励 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -26,6 +26,12 @@
 
 另取一张[独立的相同首帧](validation/tron2/vision/paired/frame-0000.png)，更换指令后，模型分别选择[闭爪](validation/tron2/vision/paired/positive.json)与[保持开爪](validation/tron2/vision/paired/negative.json)。这说明模型能区分两条指令。仅凭这组结果无法证明画面变化会改变动作。
 
+## 加入上抬前检查后的独立复测
+
+改用 [RoboDojo 3023957](https://github.com/zengxiong111/tron2-robodojo/tree/3023957d4728a6696f9a2944bff3459c1e437247) 后，在同一布局重新启动 Kit、控制器和两套模型。[首帧的唯一候选得分为 0.885](validation/tron2/vision/guarded/inference.json)，模型在等待 40.22 墙钟秒后返回闭爪。第 3,440 步收到动作，3,600 步开始夹持，4,240 步通过[联合腕限位、双臂间和桌面碰撞预检](validation/tron2/vision/guarded/dojo.json)后开始上抬，第 5,800 步[升高 100.032 mm，奖励 1](validation/tron2/vision/guarded/episode.json)。[16 帧几何检查通过](validation/tron2/vision/guarded/audit.json)，11,559 条指面射线中 11,208 条误差小于 1 mm。
+
+预检只针对指令轨迹和发令时的手指行程，不覆盖持物、杂物、同臂自碰撞和跟踪偏差。离线复核会拒绝预检步号、手指行程或检查状态与命令记录不一致的结果。首轮两条早期记录原样保留。
+
 ## 深度与时间复核
 
 按[相机检查流程](https://github.com/zengxiong111/tron2-robodojo/blob/a34e347a3ffeb48e5a0aa8ecda05f83e3c1ee37e/VISION.zh-CN.md)独立计算指面深度。移动至少 15 mm 时，另将上一张深度图与本次关节位置错配，要求每次错配的绝对误差中位数超过 5 mm。
@@ -33,7 +39,7 @@
 - [闭爪 15 帧通过](validation/tron2/vision/pickup/audit.json)。10,817 条指面射线中有 10,468 条误差小于 1 mm。两个移动检查点的旧图误差中位数分别为 24.49 和 24.59 mm。
 - **[空手 21 帧未通过旧图对照](validation/tron2/vision/empty-hand/audit.json)**。当前图有 18,032 / 18,045 条射线误差小于 1 mm，时钟与关节记录一致。第 4,800、5,200、5,600、6,000 步的旧图误差中位数分别为 2.007、3.488、3.386、1.414 mm。旧图中误差小于 1 mm 的比例只有 10.8% 至 30.4%，明显低于当前图的 99.8% 以上，但不能据此把原检查改判为通过。命令行保留退出码 2。
 
-仓库保留两个回合的首帧 PNG、NPZ、最后采样的 PNG 和全部逐帧统计。完整中间 NPZ 保留在实验机。重新计算几何需完整采集目录。下列离线回归只依赖 Python 3.11 标准库，校验首帧摘要、原始模型输出、定位条件、执行时序、两条轨迹与 Episode 奖励，并验证决策偏移一个控制周期会被拒绝。
+仓库保留三个模型回合的首帧 PNG、NPZ、最后采样的 PNG 和全部逐帧统计。完整中间 NPZ 保留在实验机。重新计算几何需完整采集目录。下列离线回归只依赖 Python 3.11 标准库，校验首帧摘要、原始模型输出、定位条件、执行时序、三条轨迹与 Episode 奖励，并验证决策偏移一个控制周期会被拒绝。
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests/tron2 -p 'test_vision_records.py' -v
@@ -41,7 +47,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests/tron2 -p 'test_vision_recor
 
 ## 在两台机器上复现
 
-Ubuntu 主机按 [RoboDojo 准备步骤](https://github.com/zengxiong111/tron2-robodojo/blob/a34e347a3ffeb48e5a0aa8ecda05f83e3c1ee37e/TRON2.zh-CN.md)准备控制器、资产和 XPolicyLab。使用 [TRON2-Mani-Sim 19be8fa](https://github.com/zengxiong111/tron2-mani-sim/tree/19be8fa768e33ee35e225b259db382fba56bf884) 与上述 RoboDojo 版本，安装 Pillow。三个目录并列，进入父目录后先在已激活的 Isaac Lab 环境中运行一次 `python -m tron2_robodojo.verify_robodojo --pickup --rgbd --out results/check`。SSH 示例假设在该父目录准备了 `activate.sh`，用于激活同一 Python 环境并执行以下内容。启动日志应写到标准错误。
+Ubuntu 主机按 [RoboDojo 准备步骤](https://github.com/zengxiong111/tron2-robodojo/blob/a34e347a3ffeb48e5a0aa8ecda05f83e3c1ee37e/TRON2.zh-CN.md)准备控制器、资产和 XPolicyLab。使用 [TRON2-Mani-Sim 19be8fa](https://github.com/zengxiong111/tron2-mani-sim/tree/19be8fa768e33ee35e225b259db382fba56bf884) 与 RoboDojo 3023957，安装 Pillow 与 MuJoCo 3.14.0。早期无上抬预检的回合使用 RoboDojo 1d8931d，完整几何诊断从 a34e347 起提供。三个目录并列，进入父目录后先在已激活的 Isaac Lab 环境中运行一次 `python -m tron2_robodojo.verify_robodojo --pickup --rgbd --out results/check`。SSH 示例假设在该父目录准备了 `activate.sh`，用于激活同一 Python 环境并执行以下内容。启动日志应写到标准错误。
 
 ```bash
 export RUA="$PWD/tron2-fast-rua" SIM="$PWD/tron2-sim" DOJO="$PWD/tron2-robodojo"

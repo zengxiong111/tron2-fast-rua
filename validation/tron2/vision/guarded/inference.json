@@ -1,0 +1,79 @@
+{
+  "location": {
+    "mask_pixels": 1425,
+    "depth_pixels": 1425,
+    "bbox_xyxy": [
+      723,
+      243,
+      766,
+      388
+    ],
+    "status": "located",
+    "pixel_xy": [
+      752,
+      310
+    ],
+    "optical_depth_m": 0.9955478310585022,
+    "point_world_m": [
+      0.38956867789809635,
+      -0.03484908026756395,
+      0.7733597529990863
+    ],
+    "center_world_m": [
+      0.38970971478087063,
+      -0.03445225860857118,
+      0.7735445366559188
+    ],
+    "center_offset_m": 0.0004598954567951833,
+    "method": "sam3",
+    "prompt": "scissors",
+    "threshold": 0.35,
+    "instances": 1,
+    "score": 0.884666919708252,
+    "step": 0,
+    "shape": [
+      640,
+      960
+    ],
+    "elapsed_s": 22.412811083253473,
+    "frame_sha256": "9919c7261378694cdcbbca5044099663add6b9bffe04f2184cb08aef419fbf23"
+  },
+  "decision": {
+    "model": "Fast-RUA-4B-SFT",
+    "weights_sha256": {
+      "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+      "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+      "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+    },
+    "image_sha256": "36e2d2c0a6b8a9f6e18aa61b7f4cb6754181abd2f6d169fc64496e8ecaedad51",
+    "instruction": "Pick up the mint-green scissors by more than 10 cm.",
+    "system_prompt": "You control a simulated TRON2 robot. Use the camera image and task to choose one action. The left gripper starts open. It can stay open (close=0) or close (close=1) before a fixed upward movement (lift=1). The right arm stays still. Return only a JSON object containing the key 'left' with two integer fields 'close' and 'lift'. No other fields, text or code.",
+    "timings": {
+      "startup_s": 5.268271292094141,
+      "request_s": 7.4875982496887445
+    },
+    "raw_text": "```json\n{\n    \"left\": {\n        \"close\": 1,\n        \"lift\": 1\n    }\n}\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 722,
+      "total_tokens": 755,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "action": {
+      "left": {
+        "close": 1,
+        "lift": 1
+      }
+    },
+    "status": "accepted"
+  },
+  "wait_s": 40.21872128598625,
+  "pad_midpoint_m": [
+    0.39079979062080383,
+    -0.036100123077631,
+    0.793999969959259
+  ]
+}

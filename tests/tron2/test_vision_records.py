@@ -42,7 +42,11 @@ class VisionRecordTests(unittest.TestCase):
         self.check_decision(negative, png, EMPTY_HAND, 0)
 
     def test_first_frame_through_official_pickup_reward(self):
-        for name, instruction, close in (("pickup", INSTRUCTION, 1), ("empty-hand", EMPTY_HAND, 0)):
+        for name, instruction, close in (
+            ("pickup", INSTRUCTION, 1),
+            ("empty-hand", EMPTY_HAND, 0),
+            ("guarded", INSTRUCTION, 1),
+        ):
             with self.subTest(run=name):
                 folder = DATA / name
                 inference = load(folder / "inference.json")
@@ -75,3 +79,35 @@ class VisionRecordTests(unittest.TestCase):
                 self.assertEqual(episode.success, bool(close))
                 with self.assertRaisesRegex(RuntimeError, "commands"):
                     terminal_result(report, action, initial["state"], offset=offset + 40)
+
+    def test_guarded_lift_matches_the_trace(self):
+        folder = DATA / "guarded"
+        report = load(folder / "dojo.json")
+        run = load(folder / "episode.json")
+        offset = run["step"]["decision_step"]
+        guard = report["lift_preflight"]
+        self.assertEqual(guard["step"], offset + 800)
+        self.assertEqual(guard["status"], "passed")
+        self.assertEqual(report["motion_at_end"]["diagnostics"]["unchecked"], [])
+        for patch in ({"status": "pending"}, {"step": offset + 760}, {"sliders_m": [0.0, 0.0]}):
+            with self.subTest(patch=patch), self.assertRaisesRegex(RuntimeError, "preflight"):
+                terminal_result(
+                    dict(report, lift_preflight={**guard, **patch}),
+                    run["episode"]["actions"][0],
+                    run["open"]["state"],
+                    offset=offset,
+                )
+
+    def test_geometry_control_preserves_the_open_hand_exception(self):
+        for name in ("pickup", "guarded", "empty-hand"):
+            with self.subTest(run=name):
+                report = load(DATA / name / "dojo.json")
+                audit = load(DATA / name / "audit.json")
+                frames = audit["frames"]
+                self.assertEqual([f["step"] for f in frames], [f["step"] for f in report["frames"]])
+                moving = [f for f in frames if f.get("midpoint_delta_mm", 0) >= 15]
+                self.assertGreaterEqual(len(moving), 2)
+                failed = [f["step"] for f in moving if f["previous_depth_p50_mm"] <= 5]
+                self.assertEqual(failed, audit["failed_control_steps"])
+                self.assertEqual(failed, [4800, 5200, 5600, 6000] if name == "empty-hand" else [])
+                self.assertEqual(audit["status"], "failed" if failed else "passed")

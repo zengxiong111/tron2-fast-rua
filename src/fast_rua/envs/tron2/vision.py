@@ -24,6 +24,16 @@ from .infer import MODEL, parse_action
 EMPTY_HAND = "Raise the empty left hand while leaving the scissors on the table."
 
 
+def in_pickup_area(point, midpoint):
+    """Spatial gate for the fixed scene, independent of timing and instruction checks."""
+    return (
+        len(point) == 3
+        and len(midpoint) == 3
+        and math.dist(point[:2], midpoint[:2]) <= 0.025
+        and -0.005 <= midpoint[2] - point[2] <= 0.045
+    )
+
+
 def validate(reply, nonce, hashes, midpoint, instruction=INSTRUCTION):
     if not isinstance(reply, dict) or reply.get("nonce") != nonce:
         raise ValueError("stale or missing observation identifier")
@@ -48,13 +58,7 @@ def validate(reply, nonce, hashes, midpoint, instruction=INSTRUCTION):
         or not 0.35 <= location["score"] <= 1.0
     ):
         raise ValueError("expected one scissors detection on the reset image")
-    point = location["point_world_m"]
-    if (
-        len(point) != 3
-        or len(midpoint) != 3
-        or not math.dist(point[:2], midpoint[:2]) <= 0.025
-        or not -0.005 <= midpoint[2] - point[2] <= 0.045
-    ):
+    if not in_pickup_area(location["point_world_m"], midpoint):
         raise ValueError("scissors surface outside the pre-aligned pickup area")
     return decision["action"]
 

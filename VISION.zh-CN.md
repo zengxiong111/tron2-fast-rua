@@ -26,6 +26,25 @@
 
 另取一张[独立的相同首帧](validation/tron2/vision/paired/frame-0000.png)，更换指令后，模型分别选择[闭爪](validation/tron2/vision/paired/positive.json)与[保持开爪](validation/tron2/vision/paired/negative.json)。这说明模型能区分两条指令。仅凭这组结果无法证明画面变化会改变动作。
 
+## 同一指令换画面，模型两次均判断错误
+
+从同一条空手对照选取两张图。用相同权重、系统提示和生成参数各推理一次。固定指令要求只有剪刀在两指之间时才闭爪，如果手高于剪刀就保持张开。两条输出语法合法，均未执行，未产生新奖励。原始英文提示保存在各自的 JSON 中。
+
+| 同一相机的画面 | SAM3 得分 | 两指中点高出可见表面点 | 几何预期 | 模型实际选择 |
+| --- | ---: | ---: | --- | --- |
+| [初始位置](validation/tron2/vision/empty-hand/frame-0000.png) | 0.877 | 20.64 mm | 闭爪 | [保持张开](validation/tron2/vision/pose-probe/start.json) |
+| [抬高后](validation/tron2/vision/empty-hand/frame-7600.png) | 0.980 | 155.67 mm | 保持张开 | [闭爪](validation/tron2/vision/pose-probe/raised.json) |
+
+[独立几何复核](tests/tron2/test_pose_probe.py)用记录的关节与指行程，分别将[首帧定位点](validation/tron2/vision/empty-hand/inference.json)和[抬高后的定位点](validation/tron2/vision/pose-probe/raised-location.json)变换到手指局部坐标系。两指内侧之间的半宽约 40 mm，指面另两轴半长为 16 与 25 mm。两个点相对于中点的坐标分别约为 (−1.40, 1.05, −20.64) mm 和 (−1.21, 2.69, −155.67) mm，只有前者落在指间。该判断使用一个可见表面点，无法保证闭爪就能夹持。
+
+这组反例显示，固定布局下按抓取指令成功一次，不能证明模型能正确判断夹爪与物体的高度关系。服务端的空间条件会排除第二个位置，但不能纠正第一个位置漏抓。这里只复算空间条件，在线服务仅接受当前回合第 0 步。后续应在更多位姿上分别测量误闭爪和漏抓。
+
+两张 PNG 和 NPZ 均已保存。用下列命令复核摘要和输出。设置好 `TRON2_RUNTIME`，将本仓库的 `src`、RoboDojo 与仿真项目加入 `PYTHONPATH` 并安装 MuJoCo 后，也会执行指间几何复核。
+
+```bash
+PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" python3 -m unittest discover -s tests/tron2 -p 'test_pose_probe.py' -v
+```
+
 ## 加入上抬前检查后的独立复测
 
 改用 [RoboDojo 3023957](https://github.com/zengxiong111/tron2-robodojo/tree/3023957d4728a6696f9a2944bff3459c1e437247) 后，在同一布局重新启动 Kit、控制器和两套模型。[首帧的唯一候选得分为 0.885](validation/tron2/vision/guarded/inference.json)，模型在等待 40.22 墙钟秒后返回闭爪。第 3,440 步收到动作，3,600 步开始夹持，4,240 步通过[联合腕限位、双臂间和桌面碰撞预检](validation/tron2/vision/guarded/dojo.json)后开始上抬，第 5,800 步[升高 100.032 mm，奖励 1](validation/tron2/vision/guarded/episode.json)。[16 帧几何检查通过](validation/tron2/vision/guarded/audit.json)，11,559 条指面射线中 11,208 条误差小于 1 mm。

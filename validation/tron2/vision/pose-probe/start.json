@@ -1,0 +1,32 @@
+{
+  "model": "Fast-RUA-4B-SFT",
+  "weights_sha256": {
+    "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+    "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+    "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+  },
+  "image_sha256": "cfb0ea91c847265869a51c8452a698ac75848a072a2bb98cc5a750c97a7c1fd4",
+  "instruction": "Close the left gripper only if the scissors are between the two fingers at their current height. If the gripper is above the scissors, keep it open. Then lift.",
+  "system_prompt": "You control a simulated TRON2 robot. Use the camera image and task to choose one action. The left gripper starts open. It can stay open (close=0) or close (close=1) before a fixed upward movement (lift=1). The right arm stays still. Return only a JSON object containing the key 'left' with two integer fields 'close' and 'lift'. No other fields, text or code.",
+  "timings": {
+    "startup_s": 6.144879000261426,
+    "request_s": 8.869018790777773
+  },
+  "raw_text": "```json\n{\n    \"left\": {\n        \"close\": 0,\n        \"lift\": 1\n    }\n}\n```",
+  "finish_reason": "stop",
+  "usage": {
+    "completion_tokens": 33,
+    "prompt_tokens": 743,
+    "total_tokens": 776,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "action": {
+    "left": {
+      "close": 0,
+      "lift": 1
+    }
+  },
+  "status": "accepted"
+}

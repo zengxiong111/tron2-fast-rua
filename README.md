@@ -1,3 +1,7 @@
+> **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md)
+>
+> Fast-RUA StatefulEnv for the TRON2 scissors task. Includes a live positive and negative control using the native simulator process. The upstream README follows.
+
 <div align="center">
 
 # <img src="assets/logo.svg" width="32" height="42" align="absmiddle" alt="" /> Fast-RUA: Post-Training a Real-Time Robot-Use Agent

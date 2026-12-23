@@ -1,0 +1,18 @@
+name: TRON2 environment tests
+on:
+  push:
+    branches: [tron2]
+  pull_request:
+    branches: [tron2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - run: PYTHONPATH=src python -m unittest discover -s tests/tron2 -v

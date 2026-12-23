@@ -45,6 +45,26 @@
 PYTHONPATH=src python3 -m unittest discover -s tests/tron2 -p 'test_vision_records.py' -v
 ```
 
+## 固定指令的等待对照
+
+为单独观察推理延迟，在 Ubuntu 上用[延迟入口](src/fast_rua/envs/tron2/delay.py)替代模型。首帧送达后按墙钟等待，再发同一个闭爪上抬动作。三个回合串行运行，每次重新启动 Kit 和控制器。9 个物体的初始位姿、基座、16 轴位置与速度及夹指行程在记录精度内逐项一致。每种时长只运行一次。
+
+| 指定等待 | 实际等待 | 首帧至接令的仿真时长 | 接令 / 闭爪 / 抬升步号 | 终局步号 | 剪刀升高 | 官方奖励 |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| [0.5 s](validation/tron2/delays/wait05/) | 0.500057 s | 0.08 s | 80 / 240 / 880 | 2,440 | 100.111008 mm | 1 |
+| [5 s](validation/tron2/delays/wait5/) | 5.000060 s | 0.44 s | 440 / 600 / 1,240 | 2,800 | 100.005627 mm | 1 |
+| [15 s](validation/tron2/delays/wait15/) | 15.000055 s | 1.28 s | 1,280 / 1,440 / 2,080 | 3,640 | 100.110412 mm | 1 |
+
+实际等待只计本地休眠，仿真时长从第 0 步到工作进程接令，包含图像传递和 25 Hz 轮询。三个回合从接令到终局都经过 2,360 个物理步。等待期间两指中点最大采样漂移为 2.60 × 10⁻⁷ m，单指行程偏差不超过 1.25 × 10⁻⁷ m，左臂最大单轴偏差为 3.13 × 10⁻⁷ rad，剪刀位置最大偏差低于 1.87 × 10⁻⁸ m。各轮上抬预检、几何复核和干扰物检查均通过。5 秒回合只比判分门槛高约 0.006 mm，不能由单次采样推断稳定性或硬件精度。
+
+[离线对照测试](tests/tron2/test_delay.py)逐项复核初态、动作时序、漂移和奖励。每个目录保留 `delay.json`、`episode.json`、`dojo.json` 及 `audit.json`，原始图像在实验机保留。使用下节准备好的 Ubuntu 环境与带上抬预检的分支运行，不用启动模型。
+
+```bash
+for seconds in 0.5 5 15; do
+  python -m fast_rua.envs.tron2.delay --seconds "$seconds" --out "results/wait-$seconds" || break
+done
+```
+
 ## 在两台机器上复现
 
 Ubuntu 主机按 [RoboDojo 准备步骤](https://github.com/zengxiong111/tron2-robodojo/blob/a34e347a3ffeb48e5a0aa8ecda05f83e3c1ee37e/TRON2.zh-CN.md)准备控制器、资产和 XPolicyLab。使用 [TRON2-Mani-Sim 19be8fa](https://github.com/zengxiong111/tron2-mani-sim/tree/19be8fa768e33ee35e225b259db382fba56bf884) 与 RoboDojo 3023957，安装 Pillow 与 MuJoCo 3.14.0。早期无上抬预检的回合使用 RoboDojo 1d8931d，完整几何诊断从 a34e347 起提供。三个目录并列，进入父目录后先在已激活的 Isaac Lab 环境中运行一次 `python -m tron2_robodojo.verify_robodojo --pickup --rgbd --out results/check`。SSH 示例假设在该父目录准备了 `activate.sh`，用于激活同一 Python 环境并执行以下内容。启动日志应写到标准错误。

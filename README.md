@@ -1,12 +1,12 @@
 > **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md) · [Live RGB-D, SAM3 and 4B inference / 模型实测](VISION.zh-CN.md)
 >
-> In the TRON2 vision trial, Fast-RUA-4B-SFT chooses whether to close the gripper before a fixed lift. SAM3 checks target alignment. The simulator keeps stepping while it waits for the decision.
+> The TRON2 pickup uses two model calls in one RoboDojo episode. Fast-RUA first decides whether to close the fingers. A new image and measured gripper travel inform the lift decision.
 
-## TRON2 architecture · 视觉决策与执行框架
+## TRON2 architecture · 两轮视觉决策
 
-[![TRON2 vision architecture. The Ubuntu host sends the reset frame to a Mac for SAM3 localization and a separate Fast-RUA decision. The host validates both results, runs one action and records the RoboDojo reward.](docs/tron2/architecture.svg)](docs/tron2/architecture.svg)
+[![A calibrated RGB-D point informs the first gripper decision. A fresh frame and finger travel inform a second decision to lift or abort.](docs/tron2/turns.svg)](docs/tron2/turns.svg)
 
-[Vision protocol](src/fast_rua/envs/tron2/vision.py) · [Inference](src/fast_rua/envs/tron2/infer.py) · [Simulator worker](src/fast_rua/envs/tron2/worker.py) · [RoboDojo architecture](https://github.com/zengxiong111/tron2-robodojo/blob/tron2/docs/tron2/architecture.svg)
+[Two-turn trials / 两轮实测](TURNS.zh-CN.md) · [Client](src/fast_rua/envs/tron2/guided.py) · [Host](src/fast_rua/envs/tron2/multiturn.py) · [Single-action baseline](docs/tron2/architecture.svg) · [RoboDojo architecture](https://github.com/zengxiong111/tron2-robodojo/blob/tron2/docs/tron2/architecture.svg)
 
 ---
 

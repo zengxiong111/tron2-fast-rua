@@ -1,5 +1,7 @@
 # 用 Fast-RUA 验证 TRON2 单次抓取
 
+[两轮决策与空间判断](TURNS.zh-CN.md)使用闭爪后的新观测决定是否抬升。下文保留单次动作实验。
+
 本分支基于 [Fast-RUA 5fcb7f3](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1)。新增的 [Tron2Env](src/fast_rua/envs/tron2/env.py) 使用上游的 StatefulEnv、SimulatorProcess、JsonBlockProtocol 和 Episode。原 X5 接口保持不变。
 
 ## 视觉决策与执行框架

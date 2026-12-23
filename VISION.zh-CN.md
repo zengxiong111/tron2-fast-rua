@@ -1,5 +1,7 @@
 # TRON2 从同一回合的相机首帧到抓取奖励
 
+[两轮决策与空间判断](TURNS.zh-CN.md)使用闭爪后的新观测决定是否抬升。下文保留单次动作实验。
+
 [视觉决策与执行框架图](docs/tron2/architecture.svg) · [接入说明与源码入口](TRON2.zh-CN.md)
 
 2026 年 12 月 23 日，用 Ubuntu 24.04 和 RTX 5080 运行 Isaac Lab 2.3.0、Isaac Sim 5.1.0 与 RoboDojo General Pickup。物理由 CPU PhysX 推进，QEMU TCG 运行原厂 V2.8.7 Arm 控制器。5080 上的模型缓存不完整，SAM3 和 Fast-RUA-4B-SFT 均在 Mac 上推理，通过 SSH 标准输入输出返回动作。

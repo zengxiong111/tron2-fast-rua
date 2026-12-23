@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="818" viewBox="0 0 1160 818" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">TRON2 · Fast-RUA 视觉决策与执行</title>
+  <desc id="desc">Ubuntu 端发送同一回合的首帧与指令。Mac 依次用 SAM3 定位和 Fast-RUA-4B-SFT 决策，两者各自读取原始输入。服务端校验返回值后执行一次动作，并按 RoboDojo 原生奖励记录回合。</desc>
+  <defs>
+    <style>text {font-family: Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif} .mono {font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace}</style>
+    <marker id="arrow-blue" viewBox="0 0 12 12" refX="10.5" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M1 1L11 6 1 11 3.2 6Z" fill="#1D56B4"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 12 12" refX="10.5" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M1 1L11 6 1 11 3.2 6Z" fill="#05796D"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 12 12" refX="10.5" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M1 1L11 6 1 11 3.2 6Z" fill="#A4510D"/></marker>
+    <marker id="arrow-vio" viewBox="0 0 12 12" refX="10.5" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M1 1L11 6 1 11 3.2 6Z" fill="#6A48B4"/></marker>
+    <marker id="arrow-ink" viewBox="0 0 12 12" refX="10.5" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M1 1L11 6 1 11 3.2 6Z" fill="#102C45"/></marker>
+  </defs>
+    <rect x="0" y="0" width="1160" height="818" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.6"/>
+  <g id="header">
+    <rect x="0" y="0" width="1160" height="90" rx="0" fill="#102C45" stroke="none" stroke-width="1.6"/>
+    <path d="M1.5 12Q12-3 22.5 12 12 27 1.5 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" transform="translate(31 23) scale(1.7916666666666667)" stroke="#86E5CA" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="94" y="57" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="start">TRON2  /  Fast-RUA</text>
+    <text x="1125" y="56" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="end">视觉决策与执行</text>
+    <text x="580" y="125" font-size="18" font-weight="500" fill="#425F75" text-anchor="middle">General Pickup   ·   每回合一次模型决策   /   左侧夹爪预先对准剪刀   /   抬升轨迹固定</text>
+  </g>
+  <g id="host">
+    <path d="M3 3h18v7H3zM3 14h18v7H3zM6 6.5h.5M6 17.5h.5M14 6.5h4M14 17.5h4" transform="translate(36 155) scale(1.0833333333333333)" stroke="#1D56B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="74" y="176" font-size="22" font-weight="700" fill="#102C45" text-anchor="start">Ubuntu  ·  RTX 5080 仿真端</text>
+  </g>
+  <g id="client">
+    <path d="M4 17V4h16v13M1.5 17h21l-2 3h-17z" transform="translate(703 155) scale(1.0833333333333333)" stroke="#6A48B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="741" y="176" font-size="22" font-weight="700" fill="#102C45" text-anchor="start">Mac  ·  推理端</text>
+    <text x="1127" y="176" font-size="17" font-weight="500" fill="#425F75" text-anchor="end">按编号顺序执行</text>
+  </g>
+  <g id="reset">
+    <rect x="32" y="198" width="428" height="142" rx="15" fill="#FFFFFF" stroke="#CAD9E5" stroke-width="1.6"/>
+    <rect x="51" y="214" width="38" height="38" rx="10" fill="#E9F1FF" stroke="none" stroke-width="1.6"/>
+    <path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1zM16.2 13a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 1 1 8.4 0" transform="translate(58 221) scale(1)" stroke="#1D56B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="102" y="241" font-size="24" font-weight="700" fill="#102C45" text-anchor="start">Tron2Env.open()</text>
+    <text x="53" y="283" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">启动 Kit 进程并复位 RoboDojo</text>
+    <text x="53" y="312" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">在第 0 步采集彩色图和深度图</text>
+  </g>
+  <g id="check">
+    <rect x="32" y="400" width="428" height="142" rx="15" fill="#FFFCF6" stroke="#E7CA9F" stroke-width="1.6"/>
+    <rect x="51" y="416" width="38" height="38" rx="10" fill="#FFF0DB" stroke="none" stroke-width="1.6"/>
+    <path d="M12 2 3.5 5v6c0 5 2.7 8.6 8.5 11 5.8-2.4 8.5-6 8.5-11V5zM8 11.5l2.8 2.8 5.2-5.2" transform="translate(58 423) scale(1)" stroke="#A4510D" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="102" y="443" font-size="24" font-weight="700" fill="#102C45" text-anchor="start">执行前校验</text>
+    <text x="53" y="485" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">核对请求标识、文件摘要和动作格式</text>
+    <text x="53" y="514" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">剪刀候选须唯一，且在预对准范围内</text>
+  </g>
+  <g id="wait">
+    <path d="M56 340V400" fill="none" stroke="#6D879E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+    <path d="M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0M12 6v6l4 2" transform="translate(74 358) scale(0.9166666666666666)" stroke="#425F75" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="105" y="376" font-size="18" font-weight="500" fill="#425F75" text-anchor="start">等待时物理仿真与反馈持续运行</text>
+  </g>
+  <g id="models">
+    <rect x="700" y="198" width="428" height="344" rx="15" fill="#FBF9FF" stroke="#C7BBE3" stroke-width="1.6"/>
+    <rect x="720" y="215" width="38" height="38" rx="10" fill="#F0EAFF" stroke="none" stroke-width="1.6"/>
+    <path d="M2 9V3h6M16 3h6v6M2 15v6h6M16 21h6v-6M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 11v2" transform="translate(727 222) scale(1)" stroke="#6A48B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="771" y="242" font-size="23" font-weight="700" fill="#102C45" text-anchor="start">01   SAM3 定位</text>
+    <text x="722" y="283" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">输入 RGB-D、相机参数与目标词</text>
+    <text x="722" y="313" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">输出候选数、置信度和三维表面点</text>
+    <path d="M721 362H1107" fill="none" stroke="#D7D0EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="720" y="386" width="38" height="38" rx="10" fill="#F0EAFF" stroke="none" stroke-width="1.6"/>
+    <path d="M11 4l2.8 6.2L20 13l-6.2 2.8L11 22l-2.8-6.2L2 13l6.2-2.8zM20 2v5M17.5 4.5h5" transform="translate(727 393) scale(1)" stroke="#6A48B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="771" y="413" font-size="23" font-weight="700" fill="#102C45" text-anchor="start">02   Fast-RUA-4B-SFT</text>
+    <text x="722" y="455" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">模型只接收彩色图与文字提示</text>
+    <text x="722" y="485" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">选择闭爪或保持张开，随后抬升</text>
+  </g>
+  <g id="transport">
+    <path d="M460 277H697" fill="none" stroke="#1D56B4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <text x="580" y="241" font-size="18" font-weight="600" fill="#1D56B4" text-anchor="middle">首帧与任务指令</text>
+    <text x="580" y="264" font-size="16" font-weight="600" fill="#1D56B4" text-anchor="middle">PNG + NPZ</text>
+    <path d="M4 8h16m-4-4 4 4-4 4M20 16H4l4-4m-4 4 4 4" transform="translate(491 350) scale(1)" stroke="#425F75" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="526" y="370" font-size="19" font-weight="600" fill="#425F75" text-anchor="start">SSH 标准流</text>
+    <path d="M700 479H463" fill="none" stroke="#05796D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+    <text x="580" y="464" font-size="18" font-weight="600" fill="#05796D" text-anchor="middle">定位结果与动作</text>
+  </g>
+  <g id="accept">
+    <path d="M174 542V641" fill="none" stroke="#1D56B4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <text x="188" y="583" font-size="18" font-weight="600" fill="#1D56B4" text-anchor="start">通过后调用 step()</text>
+    <text x="188" y="609" font-size="17" font-weight="500" fill="#A4510D" text-anchor="start">未通过则拒绝动作</text>
+    <path d="M461 589H1128" fill="none" stroke="#CAD9E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="465" y="577" font-size="19" font-weight="600" fill="#102C45" text-anchor="start">Ubuntu  ·  执行动作与记录回合</text>
+    <text x="1126" y="577" font-size="17" font-weight="500" fill="#425F75" text-anchor="end">物理步长 1 ms</text>
+  </g>
+  <g id="policy">
+    <rect x="32" y="644" width="305" height="143" rx="15" fill="#FFFFFF" stroke="#CAD9E5" stroke-width="1.6"/>
+    <rect x="51" y="660" width="38" height="38" rx="10" fill="#E9F1FF" stroke="none" stroke-width="1.6"/>
+    <path d="M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0M12 6v6l4 2" transform="translate(58 667) scale(1)" stroke="#1D56B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="102" y="687" font-size="24" font-weight="700" fill="#102C45" text-anchor="start">PickupPolicy</text>
+    <text x="53" y="729" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">25 Hz 轮询动作</text>
+    <text x="53" y="758" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">接令后 160 步控制夹爪</text>
+  </g>
+  <g id="task">
+    <rect x="428" y="644" width="304" height="143" rx="15" fill="#FFFFFF" stroke="#CAD9E5" stroke-width="1.6"/>
+    <rect x="447" y="660" width="38" height="38" rx="10" fill="#E9F1FF" stroke="none" stroke-width="1.6"/>
+    <path d="M5 2h14M9 2v5h6V2M4 7h16v5H4zM6 12v8h3M18 12v8h-3M11 17h2v4h-2z" transform="translate(454 667) scale(1)" stroke="#1D56B4" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="498" y="687" font-size="24" font-weight="700" fill="#102C45" text-anchor="start">RoboDojo</text>
+    <text x="449" y="729" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">接令后 800 步预检并抬升</text>
+    <text x="449" y="758" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">按剪刀升高量判分</text>
+  </g>
+  <g id="episode">
+    <rect x="822" y="644" width="306" height="143" rx="15" fill="#FFFFFF" stroke="#CAD9E5" stroke-width="1.6"/>
+    <rect x="841" y="660" width="38" height="38" rx="10" fill="#DDF5EE" stroke="none" stroke-width="1.6"/>
+    <path d="M5 2h10l5 5v15H5zM15 2v6h5M9 12h7M9 17h5" transform="translate(848 667) scale(1)" stroke="#05796D" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="892" y="687" font-size="24" font-weight="700" fill="#102C45" text-anchor="start">回合结算</text>
+    <text x="843" y="729" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">复核指令时序与官方奖励</text>
+    <text x="843" y="758" font-size="19" font-weight="400" fill="#425F75" text-anchor="start">将结果写入 Episode</text>
+  </g>
+  <g id="outcome">
+    <path d="M337 719H425" fill="none" stroke="#1D56B4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+    <text x="382" y="704" font-size="18" font-weight="600" fill="#1D56B4" text-anchor="middle">命令</text>
+    <path d="M732 719H819" fill="none" stroke="#05796D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+    <text x="777" y="704" font-size="18" font-weight="600" fill="#05796D" text-anchor="middle">结果</text>
+  </g>
+</svg>

@@ -1,6 +1,14 @@
 > **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md) · [Live RGB-D, SAM3 and 4B inference / 模型实测](VISION.zh-CN.md)
 >
-> Fast-RUA StatefulEnv for the TRON2 scissors task. Includes a live positive and negative control using the native simulator process. The upstream README follows.
+> In the TRON2 vision trial, Fast-RUA-4B-SFT chooses whether to close the gripper before a fixed lift. SAM3 checks target alignment. The simulator keeps stepping while it waits for the decision.
+
+## TRON2 architecture · 视觉决策与执行框架
+
+[![TRON2 vision architecture. The Ubuntu host sends the reset frame to a Mac for SAM3 localization and a separate Fast-RUA decision. The host validates both results, runs one action and records the RoboDojo reward.](docs/tron2/architecture.svg)](docs/tron2/architecture.svg)
+
+[Vision protocol](src/fast_rua/envs/tron2/vision.py) · [Inference](src/fast_rua/envs/tron2/infer.py) · [Simulator worker](src/fast_rua/envs/tron2/worker.py) · [RoboDojo architecture](https://github.com/zengxiong111/tron2-robodojo/blob/tron2/docs/tron2/architecture.svg)
+
+---
 
 <div align="center">
 

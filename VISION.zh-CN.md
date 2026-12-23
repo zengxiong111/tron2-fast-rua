@@ -1,5 +1,7 @@
 # TRON2 从同一回合的相机首帧到抓取奖励
 
+[视觉决策与执行框架图](docs/tron2/architecture.svg) · [接入说明与源码入口](TRON2.zh-CN.md)
+
 2026 年 12 月 23 日，用 Ubuntu 24.04 和 RTX 5080 运行 Isaac Lab 2.3.0、Isaac Sim 5.1.0 与 RoboDojo General Pickup。物理由 CPU PhysX 推进，QEMU TCG 运行原厂 V2.8.7 Arm 控制器。5080 上的模型缓存不完整，SAM3 和 Fast-RUA-4B-SFT 均在 Mac 上推理，通过 SSH 标准输入输出返回动作。
 
 **固定布局 0，夹爪预先对准剪刀。** 每个回合只向模型询问一次是否闭爪。左臂的上抬轨迹固定，右臂保持。首轮各跑一次抓取与空手对照，接入轨迹检查后另跑一次抓取。样本不足以估计成功率。没有运行 27B-RL、多轮视觉伺服、自由接近或 GRPO 训练。

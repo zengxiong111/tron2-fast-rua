@@ -2,7 +2,15 @@
 
 本分支基于 [Fast-RUA 5fcb7f3](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1)。新增的 [Tron2Env](src/fast_rua/envs/tron2/env.py) 使用上游的 StatefulEnv、SimulatorProcess、JsonBlockProtocol 和 Episode。原 X5 接口保持不变。
 
-后续的[同回合相机与模型实测](VISION.zh-CN.md)覆盖 SAM3 定位、推理期间持续步进和 Fast-RUA-4B-SFT 正反两条指令。下文记录无相机的脚本基线。
+## 视觉决策与执行框架
+
+[![TRON2 视觉决策与执行框架图。Ubuntu 将首帧发往 Mac，先用 SAM3 定位，再由 Fast-RUA 独立选择夹爪动作。Ubuntu 校验后执行，并记录 RoboDojo 奖励。](docs/tron2/architecture.svg)](docs/tron2/architecture.svg)
+
+图中是[视觉实测](VISION.zh-CN.md)使用的双机配置。[仿真端](src/fast_rua/envs/tron2/env.py)启动 Kit 并复位场景。[推理端](src/fast_rua/envs/tron2/vision.py)先用 SAM3 定位剪刀，再将首帧彩色图和文字交给 [Fast-RUA-4B-SFT](src/fast_rua/envs/tron2/infer.py)。定位坐标只用于执行前检查，模型看不到物体真值。
+
+每回合只请求一次模型决策。等待期间，[控制回调](src/fast_rua/envs/tron2/worker.py)按仿真时间以 25 Hz 轮询。到第 4,800 步仍无动作就报超时。接令后由 [RoboDojo 控制闭环](https://github.com/zengxiong111/tron2-robodojo/blob/tron2/docs/tron2/architecture.svg)执行夹爪和抬升命令。[回合入口](src/fast_rua/envs/tron2/__main__.py)将复核后的结果写入 Episode。
+
+下文的脚本基线直接指定夹爪动作，跳过相机和模型。[等待对照](src/fast_rua/envs/tron2/delay.py)则保留首帧，用固定时长模拟推理延迟。
 
 ## RTX 5080 实测
 

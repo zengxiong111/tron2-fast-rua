@@ -1,0 +1,38 @@
+{
+  "mask_pixels": 1416,
+  "depth_pixels": 1416,
+  "bbox_xyxy": [
+    723,
+    243,
+    766,
+    388
+  ],
+  "status": "located",
+  "pixel_xy": [
+    752,
+    310
+  ],
+  "optical_depth_m": 0.9955478310585022,
+  "point_world_m": [
+    0.38956867789809635,
+    -0.03484908026756395,
+    0.7733597529990863
+  ],
+  "center_world_m": [
+    0.38970813935068344,
+    -0.03441688276769793,
+    0.773538707690471
+  ],
+  "center_offset_m": 0.00048812801314481423,
+  "method": "sam3",
+  "prompt": "scissors",
+  "threshold": 0.35,
+  "instances": 1,
+  "score": 0.8843764662742615,
+  "step": 0,
+  "shape": [
+    640,
+    960
+  ],
+  "frame_sha256": "83b74af47cda7f89e1440e343b03f15d16daf9132e0f9160b539caf4cdb2de63"
+}

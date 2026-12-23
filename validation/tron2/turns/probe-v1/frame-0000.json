@@ -1,0 +1,44 @@
+{
+  "action": "close",
+  "proposal": "close",
+  "vetoed": false,
+  "geometry": {
+    "relation": "inside",
+    "recommended_close": 1,
+    "reason": "inside finger gap",
+    "step": 0,
+    "point_local_m": [
+      -0.0014045136737248713,
+      0.0010527351384700778,
+      -0.020640247249305802
+    ],
+    "gap_half_extents_m": [
+      0.04000000000000003,
+      0.016,
+      0.025
+    ],
+    "clearance_m": [
+      0.03859548632627516,
+      0.014947264861529922,
+      0.004359752750694199
+    ],
+    "midpoint_error_m": 2.2605655634432935e-07,
+    "margin_m": 0.002576024074541348
+  },
+  "model": "Fast-RUA-4B-SFT",
+  "weights_sha256": {
+    "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+    "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+    "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+  },
+  "system_prompt": "You control a simulated TRON2 left gripper during a pickup. Use the camera and measured geometry for this turn only. Output exactly one JSON object {\"action\":\"...\"} with one permitted action and no other keys.",
+  "instruction": "Pick up the scissors. Only decide whether to close the fingers now. Choose close if the scissors are between the open fingers, hold if they are outside or uncertain. Measured target position: inside the finger gap. The label above means the gripper is above the target. Target coordinates relative to finger center (mm): [-1.405, 1.053, -20.64]. Gap half extents (mm): [40.0, 16.0, 25.0]. Permitted actions: close, hold.",
+  "image_sha256": "cfb0ea91c847265869a51c8452a698ac75848a072a2bb98cc5a750c97a7c1fd4",
+  "raw_text": "{\"action\":\"close\"}",
+  "timings": {
+    "startup_s": 5.637212166097015,
+    "request_s": 5.745450291782618
+  },
+  "step": 0,
+  "frame_sha256": "f56018a181222a31bbf60b3ac19b12da54e36182fd7d9ce3b826799e4c955366"
+}

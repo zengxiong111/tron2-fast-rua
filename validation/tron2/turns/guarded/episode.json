@@ -1,0 +1,191 @@
+{
+  "type": "result",
+  "episode": {
+    "env": {},
+    "uid": "136659d03bb54a9a9feef7a147a4419f",
+    "actions": [
+      {
+        "gripper": "close"
+      },
+      {
+        "arm": "lift"
+      }
+    ],
+    "executed_steps": 2,
+    "num_chunks": 2,
+    "chunk_rewards": [
+      0.0,
+      1.0
+    ],
+    "done": true,
+    "success": true
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "step": 0,
+      "sample": {
+        "step": 0,
+        "q": [
+          -0.09843683987855911,
+          1.109912633895874,
+          -0.9008249044418335,
+          -1.0308467149734497,
+          -0.1853715032339096,
+          -0.08361328393220901,
+          -0.6801795959472656
+        ],
+        "sliders_m": [
+          0.0,
+          0.0
+        ],
+        "pad_midpoint": [
+          0.39079979062080383,
+          -0.036100123077631,
+          0.793999969959259
+        ]
+      },
+      "episode_id": 611422954323969,
+      "physics_step": 844,
+      "hashes": {
+        "png": "901929bd134801fac73ec8dc3cdaf8104fb57f251bb6dcb479a55ca0b58719a0",
+        "npz": "802d4093e5db4a6b2da76e503612a019b03a651b1c439c02eaa556e8bb0b2464"
+      },
+      "action": "close",
+      "decision_step": 2360,
+      "wait_s": 27.204962837975472,
+      "evidence": {
+        "action": "close",
+        "proposal": "close",
+        "vetoed": false,
+        "geometry": {
+          "relation": "inside",
+          "recommended_close": 1,
+          "reason": "inside finger gap",
+          "step": 0,
+          "point_local_m": [
+            -0.0014045136737248713,
+            0.0010527351384700778,
+            -0.020640247249305802
+          ],
+          "gap_half_extents_m": [
+            0.04000000000000003,
+            0.016,
+            0.025
+          ],
+          "clearance_m": [
+            0.03859548632627516,
+            0.014947264861529922,
+            0.004359752750694199
+          ],
+          "midpoint_error_m": 2.2605655634432935e-07,
+          "margin_m": 0.0024880021374101653
+        },
+        "model": "Fast-RUA-4B-SFT",
+        "weights_sha256": {
+          "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+          "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+          "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+        },
+        "system_prompt": "You control a simulated TRON2 left gripper during a pickup. Use the camera and measured geometry for this turn only. Output exactly one JSON object {\"action\":\"...\"} with one permitted action and no other keys.",
+        "instruction": "Pick up the scissors. Only decide whether to close the fingers now. Choose close if the scissors are between the open fingers, hold if they are outside or uncertain. Depth sensor reading: INSIDE, the scissors are between the fingers. Target coordinates relative to finger center (mm): [-1.405, 1.053, -20.64]. Gap half extents (mm): [40.0, 16.0, 25.0]. Permitted actions: close, hold.",
+        "image_sha256": "901929bd134801fac73ec8dc3cdaf8104fb57f251bb6dcb479a55ca0b58719a0",
+        "raw_text": "{\"action\":\"close\"}",
+        "timings": {
+          "startup_s": 4.875385500025004,
+          "request_s": 5.613869291264564
+        },
+        "elapsed_s": 26.987108291126788,
+        "episode_id": 611422954323969,
+        "step": 0,
+        "turn": 1,
+        "hashes": {
+          "png": "901929bd134801fac73ec8dc3cdaf8104fb57f251bb6dcb479a55ca0b58719a0",
+          "npz": "802d4093e5db4a6b2da76e503612a019b03a651b1c439c02eaa556e8bb0b2464"
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "step": 3200,
+      "sample": {
+        "step": 3200,
+        "q": [
+          -0.09843692183494568,
+          1.109912633895874,
+          -0.9008276462554932,
+          -1.0308589935302734,
+          -0.18538811802864075,
+          -0.08365693688392639,
+          -0.6801880598068237
+        ],
+        "sliders_m": [
+          0.02870950661599636,
+          0.028627827763557434
+        ],
+        "pad_midpoint": [
+          0.3908468186855316,
+          -0.036108553409576416,
+          0.7939995527267456
+        ]
+      },
+      "episode_id": 611422954323969,
+      "physics_step": 4044,
+      "hashes": {
+        "png": "6558e15cd6e9e3b015b7f13d694a77d804594e3bd00c03649d9fff87ff1afae7",
+        "npz": "61622b5ef910f0becaa31ecf13e6ca7d12b0de354c352b35f64272b68e56c515"
+      },
+      "action": "lift",
+      "decision_step": 3840,
+      "wait_s": 8.388982233998831,
+      "evidence": {
+        "action": "lift",
+        "proposal": "lift",
+        "vetoed": false,
+        "geometry": {
+          "previous": "close",
+          "travel_m": [
+            0.02870950661599636,
+            0.028627827763557434
+          ],
+          "opening_m": 0.022662665620446207,
+          "midpoint_drift_m": 4.777952963059374e-05,
+          "possible_grasp": true
+        },
+        "model": "Fast-RUA-4B-SFT",
+        "weights_sha256": {
+          "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+          "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+          "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+        },
+        "system_prompt": "You control a simulated TRON2 left gripper during a pickup. Use the camera and measured geometry for this turn only. Output exactly one JSON object {\"action\":\"...\"} with one permitted action and no other keys.",
+        "instruction": "Continue picking up the scissors. The previous command was close. Here is the new camera image. Measured finger travel in mm: [28.71, 28.628]. Remaining gap: 22.66 mm. Each finger travels 40 mm when fully closed and empty. Choose lift if both fingers moved part way and are stopped around the scissors, otherwise choose abort. Permitted actions: lift, abort.",
+        "image_sha256": "6558e15cd6e9e3b015b7f13d694a77d804594e3bd00c03649d9fff87ff1afae7",
+        "raw_text": "```json\n{\"action\":\"lift\"}\n```",
+        "timings": {
+          "startup_s": 1.913100749719888,
+          "request_s": 6.046341958921403
+        },
+        "elapsed_s": 8.144824458286166,
+        "episode_id": 611422954323969,
+        "step": 3200,
+        "turn": 2,
+        "hashes": {
+          "png": "6558e15cd6e9e3b015b7f13d694a77d804594e3bd00c03649d9fff87ff1afae7",
+          "npz": "61622b5ef910f0becaa31ecf13e6ca7d12b0de354c352b35f64272b68e56c515"
+        }
+      }
+    }
+  ],
+  "step": {
+    "episode_id": 611422954323969,
+    "physics_steps": 5400,
+    "control_cycles": 135,
+    "done": true,
+    "pickup_passed": true,
+    "reward": 1.0,
+    "lift_m": 0.1000480055809021,
+    "other_rise_m": 1.1920928955078125e-07,
+    "motion_status": "reset"
+  }
+}

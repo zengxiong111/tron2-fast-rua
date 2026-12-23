@@ -1,0 +1,83 @@
+{
+  "action": "close",
+  "proposal": "close",
+  "vetoed": false,
+  "geometry": {
+    "relation": "inside",
+    "recommended_close": 1,
+    "reason": "inside finger gap",
+    "step": 4000,
+    "point_local_m": [
+      -0.0014037571762853256,
+      0.0010529509344362068,
+      -0.02064036484623954
+    ],
+    "gap_half_extents_m": [
+      0.039999909992626335,
+      0.016,
+      0.025
+    ],
+    "clearance_m": [
+      0.03859615281634101,
+      0.014947049065563794,
+      0.00435963515376046
+    ],
+    "midpoint_error_m": 2.9742449019124475e-07,
+    "margin_m": 0.0025289548279440574
+  },
+  "model": "Fast-RUA-4B-SFT",
+  "weights_sha256": {
+    "Fast-RUA-4B-SFT-Q8_0.gguf": "f3bdac47a6992b9b97a8dced5257f7873d3fb7b1c786c83e265c4ca4cf0ca072",
+    "mmproj-Fast-RUA-4B-SFT-F16.gguf": "1112561ca64314b33da3862c924d548d1de757023ebb4cbc634e6616d72a92b5",
+    "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+  },
+  "system_prompt": "You control a simulated TRON2 left gripper during a pickup. Use the camera and measured geometry for this turn only. Output exactly one JSON object {\"action\":\"...\"} with one permitted action and no other keys.",
+  "instruction": "Pick up the scissors. Only decide whether to close the fingers now. Choose close if the scissors are between the open fingers, hold if they are outside or uncertain. Depth sensor reading: INSIDE, the scissors are between the fingers. Target coordinates relative to finger center (mm): [-1.404, 1.053, -20.64]. Gap half extents (mm): [40.0, 16.0, 25.0]. Permitted actions: close, hold.",
+  "image_sha256": "66f3ceba4cef466b6cf96d96953bd951b7a525fe376bd180f1c4fc83c5d19b56",
+  "raw_text": "{\"action\":\"close\"}",
+  "timings": {
+    "startup_s": 4.9738647090271115,
+    "request_s": 5.605053040664643
+  },
+  "step": 4000,
+  "location": {
+    "mask_pixels": 1415,
+    "depth_pixels": 1415,
+    "bbox_xyxy": [
+      723,
+      244,
+      766,
+      388
+    ],
+    "status": "located",
+    "pixel_xy": [
+      752,
+      310
+    ],
+    "optical_depth_m": 0.9955480098724365,
+    "point_world_m": [
+      0.38956874786993073,
+      -0.034848985943314426,
+      0.7733596027271159
+    ],
+    "center_world_m": [
+      0.38989863158919263,
+      -0.03447929321302008,
+      0.7735439466100088
+    ],
+    "center_offset_m": 0.0005286574034538664,
+    "method": "sam3",
+    "prompt": "scissors",
+    "threshold": 0.35,
+    "instances": 1,
+    "score": 0.9080068469047546,
+    "step": 4000,
+    "shape": [
+      640,
+      960
+    ],
+    "elapsed_s": 19.32301774993539,
+    "frame_sha256": "22cb877728fb261e63d68347e56f1696910672f2e9da7d5c0222f4e0fbf0e215"
+  },
+  "png_sha256": "66f3ceba4cef466b6cf96d96953bd951b7a525fe376bd180f1c4fc83c5d19b56"
+}

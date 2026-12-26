@@ -8,6 +8,7 @@ that frame, never Python code. No HTTP listener or shared filesystem is needed.
 
 import argparse
 import base64
+import io
 import json
 import math
 import secrets
@@ -63,6 +64,31 @@ def validate(reply, nonce, hashes, midpoint, instruction=INSTRUCTION):
     return decision["action"]
 
 
+def check_location(frame, location):
+    """Confirm a localized surface point against its actual pixel and optical depth."""
+    import numpy as np
+    from tron2_sim import RGBDFrame
+
+    if location["step"] != frame["step"].item():
+        raise ValueError("location and exposure steps differ")
+    # RoboDojo indexes pixel edges. RGBDFrame places the first center at (0, 0).
+    K = frame["K"].astype(float, copy=True)
+    K[:2, 2] -= 0.5
+    camera = RGBDFrame(frame["rgb"], frame["depth"], K, frame["world_from_camera"], frame["capture_time_s"].item())
+    u, v = location["pixel_xy"]
+    if type(u) is not int or type(v) is not int:
+        raise ValueError("expected integer column and row")
+    measured = camera.to_world((u, v))
+    point = np.asarray(location["point_world_m"])
+    if (
+        point.shape != (3,)
+        or not np.allclose(measured, point, rtol=0, atol=1e-6)
+        or not np.isclose(camera.depth_m[v, u], location["optical_depth_m"], rtol=0, atol=1e-6)
+    ):
+        raise ValueError("location disagrees with the RGB-D exposure")
+    return camera
+
+
 def serve(args):
     import numpy as np
 
@@ -90,6 +116,8 @@ def serve(args):
             raise TimeoutError("vision client did not respond")
         reply = json.loads(sys.stdin.buffer.readline(65536))
         action = validate(reply, nonce, hashes, midpoint, instruction)
+        with np.load(io.BytesIO(files["npz"]), allow_pickle=False) as frame:
+            check_location(frame, reply["location"])
         reply.pop("nonce")
         reply.update(wait_s=time.monotonic() - start, pad_midpoint_m=midpoint)
         (args.out / "inference.json").write_text(json.dumps(reply, indent=2, allow_nan=False) + "\n")

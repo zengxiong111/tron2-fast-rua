@@ -1,4 +1,4 @@
-> **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md) · [Live RGB-D, SAM3 and 4B inference / 模型实测](VISION.zh-CN.md)
+> **TRON2 fork** · [OEM gripper Harness / 原厂夹爪预演](docs/tron2/harness.zh-CN.md) · [Deployment alignment / 真机接口对照](docs/tron2/alignment.zh-CN.md) · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md) · [Live RGB-D, SAM3 and 4B inference / 模型实测](VISION.zh-CN.md)
 >
 > The TRON2 pickup uses two model calls in one RoboDojo episode. Fast-RUA first decides whether to close the fingers. A new image and measured gripper travel inform the lift decision.
 

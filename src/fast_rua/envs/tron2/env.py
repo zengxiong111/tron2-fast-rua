@@ -19,6 +19,8 @@ from fast_rua.agent_loop.protocol import InvalidAction, JsonBlockProtocol
 from fast_rua.sim.env import StatefulEnv
 from fast_rua.sim.schemas import EnvResult, ServerContext
 
+from .preflight import check_pickup
+
 INSTRUCTION = "Pick up the mint-green scissors by more than 10 cm."
 SCHEMA = {"left": ("close", "lift")}
 
@@ -170,6 +172,9 @@ class Tron2Env(StatefulEnv):
     def open(self) -> EnvResult:
         if self.closed or self.worker is not None:
             raise RuntimeError("a fresh environment is required")
+        if self.out.exists():
+            raise FileExistsError(self.out)
+        check_pickup(vision=self.vision)
         self.out.mkdir(parents=True, exist_ok=False)
         self.pipe, child = Pipe()
         try:

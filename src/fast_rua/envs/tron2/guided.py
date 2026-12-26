@@ -14,7 +14,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import infer
-from .vision import receive
+from .vision import check_location, receive
 
 SYSTEM = (
     "You control a simulated TRON2 left gripper during a pickup. "
@@ -159,6 +159,7 @@ def save(path, data):
 
 def probe(args, fk, hashes):
     """Compare both archived poses, with one fixed task and independent measurements."""
+    import numpy as np
     from tron2_robodojo.spatial import classify
 
     scene = args.archive / "empty-hand"
@@ -175,6 +176,8 @@ def probe(args, fk, hashes):
         verify_frame(dict(sample=sample, episode_id=report["episode"]["initial"]["episode_id"], step=step), files)
         if sha256(files["npz"]).hexdigest() != loc["frame_sha256"]:
             raise ValueError("location digest mismatch")
+        with np.load(io.BytesIO(files["npz"]), allow_pickle=False) as frame:
+            check_location(frame, loc)
         result = decide(1, classify(loc, sample, fk), files["png"], args, hashes)
         result.update(step=step, frame_sha256=loc["frame_sha256"])
         save(args.out / f"frame-{step:04d}.json", result)
@@ -192,6 +195,8 @@ def segment(args):
     frame = args.out / "turn-1.npz"
     with np.load(frame, allow_pickle=False) as data:
         location, _ = analyze(data, detector)
+        if location["status"] == "located":
+            check_location(data, location)
     location.update(frame_sha256=sha256(frame.read_bytes()).hexdigest())
     save(args.out / "location.json", location)
 

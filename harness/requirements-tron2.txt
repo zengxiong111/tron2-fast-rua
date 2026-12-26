@@ -1,0 +1,8 @@
+# Standalone TRON2 preview and tests. See docs/tron2/harness.zh-CN.md.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pillow==13.0.0
+httpx==0.28.1
+mujoco==3.3.7
+scipy>=1.11,<2
+pytest>=8,<10

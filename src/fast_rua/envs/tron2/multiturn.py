@@ -24,6 +24,7 @@ from pathlib import Path
 from fast_rua.agent_loop.episode import Episode
 
 from .infer import unique_object
+from .preflight import check_pickup
 
 ACTIONS = (("close", "hold"), ("lift", "abort"))
 DEADLINES = (5200, 6320)  # leave 1680 physics steps to lift
@@ -313,6 +314,9 @@ def interact(out, pipe):
 
 
 def run(out):
+    if out.exists():
+        raise FileExistsError(out)
+    check_pickup(vision=True)
     out.mkdir(parents=True, exist_ok=False)
     parent, child = Pipe()
     args = [sys.executable, "-u", "-m", "fast_rua.envs.tron2.multiturn", "--out", str(out), "--fd", str(child.fileno())]

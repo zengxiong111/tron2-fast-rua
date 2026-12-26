@@ -59,10 +59,10 @@ def main():
     parser.add_argument("--xml", type=Path)
     parser.add_argument("--vision", action="store_true")
     args = parser.parse_args()
+    # The original non-visual RoboDojo callback has no rgbd argument.
+    camera = {"rgbd": True} if args.vision else {}
     with Connection(args.fd) as pipe:
-        run_pickup(
-            PickupPolicy(pipe, live=args.vision), out=args.out, robodojo=args.robodojo, xml=args.xml, rgbd=args.vision
-        )
+        run_pickup(PickupPolicy(pipe, live=args.vision), out=args.out, robodojo=args.robodojo, xml=args.xml, **camera)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,12 @@
 # 用 Fast-RUA 验证 TRON2 单次抓取
 
+使用真机六章接口进行三路 RGB-D 观察和双臂运动学预演，见[原厂夹爪 Harness](docs/tron2/harness.zh-CN.md)。
+
 [两轮决策与空间判断](TURNS.zh-CN.md)使用闭爪后的新观测决定是否抬升。下文保留单次动作实验。
 
 本分支基于 [Fast-RUA 5fcb7f3](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1)。新增的 [Tron2Env](src/fast_rua/envs/tron2/env.py) 使用上游的 StatefulEnv、SimulatorProcess、JsonBlockProtocol 和 Episode。原 X5 接口保持不变。
+
+[接口对照与离线回放](docs/tron2/alignment.zh-CN.md)说明所需仿真分支、像素约定、夹爪行程和 SDK 抓取点。单轮与两轮入口均会在启动 Kit 前检查仿真依赖。
 
 ## 视觉决策与执行框架
 
@@ -51,6 +55,6 @@ python -m fast_rua.envs.tron2 --open-gripper --out results/open
 - [启动入口](src/fast_rua/envs/tron2/__main__.py)使用 Linux 的原生模拟器进程，单个环境、单次动作、每个回合独立初始化。`open()` 返回真实左右臂各 7 轴角度及左侧两指行程，不提供物体真值或图像。
 - 首帧后须立即调用 `step({"left": {"close": 1, "lift": 1}})`。将 `close` 改为 0 即保持开爪。只允许一次预设左臂抬升。第 160 个物理步发出夹爪指令，第 800 步发出抬升指令。[执行进程](src/fast_rua/envs/tron2/worker.py)只在首帧等待输入，最长 5 秒，等待时物理步进暂停。
 - 一次 Fast-RUA 动作对应一次 Episode 更新。RoboDojo 的 25 Hz 周期数另记于 `control_cycles`，每个周期包含 40 个 1 ms 物理步。
-- 目标固定为布局 0 的剪刀，开局已对准。尚未验证多轮策略、长时间模型等待、相机感知、随机场景、吞吐或 GRPO 训练。
+- 目标固定为布局 0 的剪刀，开局已对准。本节仅覆盖单次预设动作。视觉与两轮决策见[后续实测](TURNS.zh-CN.md)。随机场景、吞吐和 GRPO 训练仍未验证。
 
 在本仓库根目录执行 `PYTHONPATH=src python -m unittest discover -s tests/tron2 -v` 即可离线检查记录和接口。Ubuntu 上 10 项全部通过，macOS 会跳过 Linux 进程专用项。

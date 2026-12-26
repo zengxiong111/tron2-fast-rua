@@ -18,3 +18,5 @@ datasets/
 *.bin
 *.mp4
 .DS_Store
+MUJOCO_LOG.TXT
+output/fast_rua/tron2_sim/

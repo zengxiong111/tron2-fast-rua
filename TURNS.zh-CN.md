@@ -40,6 +40,8 @@
 
 ## 复现与检查
 
+先按[跨仓库接口对照](docs/tron2/alignment.zh-CN.md)检查仿真分支和 RGB-D 投影。下列版本号保留原实验环境。
+
 沿用[视觉实测的双机准备](VISION.zh-CN.md)，两台机器都更新到本仓库及 [TRON2 RoboDojo fc67a9f](https://github.com/zengxiong111/tron2-robodojo/tree/fc67a9ff1839fbf6c0d7724442f1cff3797a7df8)。推理端也要准备 [TRON2-Mani-Sim](https://github.com/zengxiong111/tron2-mani-sim/tree/codex/embedded-control-runtime) 的 DACH 模型，安装 MuJoCo、NumPy、Pillow 和 SAM3 依赖。推理端使用同一个 Python 环境，`llama-server` 在 PATH 中，`WEIGHTS` 和 `SAM3` 指向本地已获授权的权重目录。从 Fast-RUA 根目录运行，替换 SSH 别名与远端父目录。每次选择新的输出目录。
 
 ```bash

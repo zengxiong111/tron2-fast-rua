@@ -18,10 +18,22 @@ class Tron2PromptTests(unittest.TestCase):
         for term in ("base_Link", "30 mm", "contact=True", "mesh_gap_m", "no automatic evaluator"):
             self.assertIn(term, prompt)
 
+    def test_dynamic_chapters(self):
+        prompt = system_prompt("tron2", variant="dynamic")
+        self.assertEqual(re.findall(r"^# (\d+)\.", prompt, re.MULTILINE), list("123456"))
+        for term in ("base_Link", "30 mm", "contact=True", "contacts", "60 mm", "0.5 s", "motor torque"):
+            self.assertIn(term, prompt)
+        for stale in ("kinematics only", "blocks are fixed", "no automatic evaluator", "without simulating"):
+            self.assertNotIn(stale, prompt)
+
     def test_examples_match_proxy(self):
+        for variant in (None, "dynamic"):
+            with self.subTest(variant=variant):
+                self._check_examples(system_prompt("tron2", variant=variant))
+
+    def _check_examples(self, prompt):
         # Bind expressions as syntax trees so names such as xyz can stand for
         # measurements. Never execute code from a prompt in the host process.
-        prompt = system_prompt("tron2")
         snippets = re.findall(r"```python\n(.*?)```", prompt, re.DOTALL)
         self.assertTrue(snippets)
         examples = re.findall(r"`([^`\n]*robot\.[^`\n]*)`", prompt)

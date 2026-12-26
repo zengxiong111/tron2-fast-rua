@@ -66,7 +66,7 @@ class Robot(BimanualRobot):
         return _State(super().state())
 
     def gripper(self, arm, opening, *, speed=50, force=50):
-        """Set opening 0..1 or 'open'/'close'. OEM speed/force (0..100) are recorded only."""
+        """Set opening 0..1 or 'open'/'close'. Speed and force (0..100) limit the simulated drive in dynamics only."""
         result = self._call("gripper", (arm, opening), {"speed": speed, "force": force})
         return _Grip(**vars(result))
 

@@ -1,4 +1,4 @@
-"""Run a TRON2 simulation episode on Linux, or a fixed offline check on macOS/Linux."""
+"""Run a TRON2 episode on Linux or a fixed preview, pickup or pick-and-place on macOS/Linux."""
 
 import argparse
 import json
@@ -103,12 +103,25 @@ def smoke(session, out):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    parser.add_argument(
+        "--open-gripper", action="store_true", help="negative control for --pickup, keep the fingers open"
+    )
+    parser.add_argument(
+        "--dynamic", action="store_true", help="use the Arm VM and a free cube for model/script episodes"
+    )
+    parser.add_argument("--runtime", type=Path, help="prepared Mani-Sim runtime directory for dynamic episodes")
+    mode.add_argument(
+        "--pickup", action="store_true", help="run the fixed RGB-D pickup with the Arm VM and dynamic grippers"
+    )
+    mode.add_argument(
+        "--pick-place", action="store_true", help="after pickup, carry the cube 8 cm along +Y, release and retreat"
+    )
     mode.add_argument("--smoke", action="store_true", help="fixed simulation checks without the model or Python worker")
     mode.add_argument("--script", type=Path, help="run a file of # %%%% cells in the Linux worker")
     mode.add_argument("--api-base", default="http://127.0.0.1:48710/v1")
     parser.add_argument("--root", type=Path, help="DACH_TRON2A asset folder (default TRON2_OEM_ROOT)")
     parser.add_argument("--out", type=Path, default=Path("output/fast_rua/tron2_sim"))
-    parser.add_argument("--instruction", default=DEFAULT_TASK)
+    parser.add_argument("--instruction")
     parser.add_argument("--prompt", choices=("tron2",), default="tron2", help="simulated six-chapter interface")
     parser.add_argument("--model", default="fast-rua-qwen27b")
     parser.add_argument("--sam3-url", default="")
@@ -117,22 +130,42 @@ def main(argv=None):
     parser.add_argument("--budget-s", type=float, default=600)
     parser.add_argument("--images-max", type=int, choices=(12, 20), default=20)
     args = parser.parse_args(argv)
-    if not args.smoke and sys.platform != "linux":
-        parser.error("Python cells require Linux with Landlock and seccomp. Use --smoke for fixed offline checks.")
-    if args.smoke and args.sam3_url:
-        parser.error("--smoke is offline and cannot use --sam3-url")
+    if args.open_gripper and not args.pickup:
+        parser.error("--open-gripper requires --pickup")
+    if args.smoke and args.dynamic:
+        parser.error("use --pickup for a fixed controller run or --smoke for a kinematic preview")
+    fixed = args.smoke or args.pickup or args.pick_place
+    dynamic = args.dynamic or args.pickup or args.pick_place
+    if not fixed and sys.platform != "linux":
+        parser.error(
+            "Python cells require Linux with Landlock and seccomp. Use --smoke or --pickup for a fixed policy."
+        )
+    if fixed and args.sam3_url:
+        parser.error("fixed tests cannot use --sam3-url")
     if min(args.max_steps, args.max_turns, args.budget_s) <= 0 or not math.isfinite(args.budget_s):
         parser.error("budgets must be positive and finite")
 
     try:
-        from .backend import Backend
+        if dynamic:
+            from .dynamic import DynamicBackend
+            from .pickup import TASK, pickup
 
-        backend = Backend(args.root, step_limit=args.max_steps)
+            backend = DynamicBackend(args.root, runtime=args.runtime, step_limit=args.max_steps)
+            task = TASK + (" Then move it 8 cm along +Y, set it down and retreat." if args.pick_place else "")
+        else:
+            from .backend import Backend
+
+            backend = Backend(args.root, step_limit=args.max_steps)
+            task = DEFAULT_TASK
     except ModuleNotFoundError as exc:
         parser.error(f"{exc}. Install harness/requirements-tron2.txt and use the matching tron2-mani-sim checkout.")
     except FileNotFoundError as exc:
-        parser.error(f"{exc}. Set TRON2_OEM_ROOT or --root to the prepared DACH_TRON2A directory.")
-    session = Tron2Session(backend, args.instruction)
+        parser.error(f"{exc}. Check --root for DACH_TRON2A and --runtime for the prepared guest.")
+    session = Tron2Session(backend, args.instruction or task)
+    if args.pickup or args.pick_place:
+        folder, passed = pickup(session, args.out, open_gripper=args.open_gripper, place=args.pick_place)
+        print(folder / "result.json")
+        return 0 if passed else 1
     if args.smoke:
         print(smoke(session, args.out) / "result.json")
         return 0
@@ -153,11 +186,19 @@ def main(argv=None):
         sam3_url=args.sam3_url,
     )
     episode = Tron2Episode(session, settings, args.out)
-    episode.run()
+    try:
+        episode.run()
+    finally:
+        if dynamic:
+            backend.close()
+            episode.rec.write_json("trace.json", backend.driver.trace)
+            episode.rec.write_json("motions.json", backend.motions)
     record = episode.rec.dir / "result.json"
     print(record)
     result = json.loads(record.read_text())
     if result["errors"] or result["end"] not in ("finish", "episode_over"):
+        return 1
+    if dynamic and not result["success"]:
         return 1
     if args.script:
         cells = record.parent / "cells.jsonl"

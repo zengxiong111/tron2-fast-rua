@@ -22,9 +22,14 @@ class Tron2Session(Session):
     proxy = "rua_harness.benches.tron2.proxy"
 
     def __init__(self, backend, instruction):
-        super().__init__({"task_name": "tron2_sim", "instruction": instruction})
+        self.dynamic = getattr(backend, "dynamic", False)
+        task_name = "tron2_pickup" if self.dynamic else "tron2_sim"
+        super().__init__({"task_name": task_name, "instruction": instruction})
         self.backend = backend
         self.host = None
+
+    def prompt_variant(self):
+        return "dynamic" if self.dynamic else None
 
     @property
     def instruction(self):
@@ -87,13 +92,24 @@ class Tron2Session(Session):
 
     def card(self, settings):
         sam = "available" if self.perception else "disabled (use look and to_world)"
+        if self.dynamic:
+            mode = (
+                "Dynamic simulation. Use the left hand to pick up the movable red cube (40 mm per side). "
+                "The blue block is fixed. At the end, both left fingers must have maintained contact with "
+                "the red cube while it stayed at least 60 mm above its starting height for the last 0.5 s. "
+                "Check the images and robot.state().left['contacts']. The score is computed only at the end. "
+                "Each step is 40 ms. A separate gripper action costs at least 12 steps."
+            )
+        else:
+            mode = (
+                "Both colored blocks are fixed. Only rehearse approaches. Grasp and transport cannot be verified. "
+                "Each step is 40 ms. Standalone gripper costs 12 steps. There is no automatic task judge."
+            )
         card = (
             f"# TRON2 simulation\n\n{self._task()}\n"
             f"Table z = {self.initial['table_z']} m in base_Link. Head joints (rad) {self.initial['head']['joints_rad']}.\n"
             "Pictures 1–3 show head, left_wrist and right_wrist. All have rendered depth. "
-            f"find and measure are {sam}.\n"
-            "Both colored blocks are fixed. Only rehearse approaches. Grasp and transport cannot be verified. "
-            "Each step is 40 ms. Standalone gripper costs 12 steps. There is no automatic task judge."
+            f"find and measure are {sam}.\n{mode}"
         )
         return card, dict(
             self.info,
@@ -126,13 +142,23 @@ class Tron2Session(Session):
         return self.verdict
 
     def report(self, finish):
-        return {
+        result = {
             "success": None,
             "evaluation": {"source": "none"},
             "agent_report": finish,
             "motion_backend": "mujoco",
             "prompt_version": "tron2",
         }
+        if self.dynamic:
+            # Keep the score out of the verdict and every model-facing reply.
+            evaluation = self.backend.evaluation()
+            result.update(
+                success=evaluation["success"],
+                evaluation=evaluation,
+                motion_backend="mujoco_dynamic",
+                prompt_variant=self.prompt_variant(),
+            )
+        return result
 
     def close(self):
         try:

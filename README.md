@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-**English** · [简体中文](README.zh-CN.md) · [Gripper preview](#oem-gripper-preview) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
+**English** · [简体中文](README.zh-CN.md) · [Gripper preview](#oem-gripper-preview) · [Dynamic pickup](#controller-driven-pickup) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
 
 This fork connects [Fast-RUA](https://github.com/roboterax/Fast-RUA) to the TRON2 dual-arm robot in simulation. Use the MuJoCo preview to check a pose or an API call. Use the RoboDojo experiment to measure a pickup with a parallel gripper.
 
@@ -26,6 +26,23 @@ python -m rua_harness.benches.tron2 --smoke --out results/tron2-oem
 Check `smoke_passed` in the run's `result.json` and inspect `frames/`. The fixed test locates two blocks, closes and opens a gripper, moves both hands 10 cm above the blocks and returns home. It runs without an LLM, a controller VM or robot hardware. The blocks are fixed and wrist mounts are approximate. This checks kinematics only. It cannot establish grasp force or pickup success.
 
 [Harness setup and Linux model runs (Chinese)](docs/tron2/harness.zh-CN.md) · [Interface comparison (Chinese)](docs/tron2/alignment.zh-CN.md)
+
+## Controller-driven pickup
+
+After the preview setup, prepare the [V2.8.7 guest and model](https://github.com/zengxiong111/tron2-mani-sim/blob/main/README.md#ubuntu-quick-start) through `runtime/prepare.py`. Use matching checkouts with `tron2_sim/oem_runtime.py`. The [dynamic backend](harness/src/rua_harness/benches/tron2/dynamic.py) starts its own QEMU guest. On Apple Silicon set `export USE_HVF=1`. For headless Linux with EGL set `export MUJOCO_GL=egl`.
+
+```bash
+export TRON2_RUNTIME="$PWD/../tron2-mani-sim/runtime"
+python -m rua_harness.benches.tron2 --pickup --out results/oem
+python -m rua_harness.benches.tron2 --pickup --open-gripper --out results/oem
+python -m rua_harness.benches.tron2 --pick-place --out results/oem
+```
+
+The [fixed RGB-D policy](harness/src/rua_harness/benches/tron2/pickup.py) goes through the Harness robot proxy. It starts near Prepare and uses the Arm plugin to drive 14 joints. Simulated gripper motors close the four-bar jaws on a free 40 mm, 50 g cube. Pickup requires at least 60 mm of lift and uninterrupted contact on both left jaws for the final 0.5 s. The open control must leave the cube on the table. The last run carries the cube 80 mm along +Y, releases it and retracts.
+
+Inspect `result.json`, `trace.json` and `frames/`. For the open control expect `success=false` and `check_passed=true`. These scripted runs need no LLM. Use `--dynamic` with `--script` or `--api-base` on Linux to run the dynamic six-chapter pickup task. The gripper torque and friction settings are simulation assumptions. See the [run notes and limits (Chinese)](docs/tron2/harness.zh-CN.md#原厂控制器闭环抓取).
+
+[Controller trial records](validation/tron2/oem/) · [Left wrist during lift](validation/tron2/oem/lift_left_wrist.jpg) · [Head camera after release](validation/tron2/oem/settle_head.jpg)
 
 ## Two-turn pickup
 

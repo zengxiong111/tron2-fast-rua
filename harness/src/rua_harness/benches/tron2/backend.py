@@ -73,7 +73,10 @@ class Backend:
     def __init__(self, root=None, *, step_limit=15000):
         if type(step_limit) is not int or step_limit < 1:
             raise ValueError("expected a positive step limit")
-        self.model = m = load_oem_model(root or DEFAULT_ROOT, cameras=True, tabletop=True)
+        self._initialize(load_oem_model(root or DEFAULT_ROOT, cameras=True, tabletop=True), step_limit)
+
+    def _initialize(self, m, step_limit):
+        self.model = m
         self.data, self._preview = mj.MjData(m), mj.MjData(m)
         self.step, self.step_limit = 0, step_limit
         self._q = np.array((*PREPARE, 0.78, 0.0))
@@ -130,13 +133,22 @@ class Backend:
             )
         return state
 
+    def _capture_step(self):
+        return self.step
+
     def frames(self):
         if self._frames is None:
             if self._rig is None:
-                self._rig = MuJoCoRGBD(self.model, tcp_sites=("grasp30_left", "grasp30_right"), width=640, height=480)
+                self._rig = MuJoCoRGBD(
+                    self.model, joints=NAMES[:14], tcp_sites=("grasp30_left", "grasp30_right"), width=640, height=480
+                )
             state = self.state()
             observation = self._rig.try_capture(
-                self.data, episode_id=0, step_id=self.step, left_gripper=state["left"], right_gripper=state["right"]
+                self.data,
+                episode_id=0,
+                step_id=self._capture_step(),
+                left_gripper=state["left"],
+                right_gripper=state["right"],
             ).result()
             base = self.data.body("base_Link")
             T = np.eye(4)
@@ -150,6 +162,16 @@ class Backend:
             self._rig = None
         self._frames = None
 
+    def _observe(self):
+        """Dynamic hosts copy the current plant state before planning."""
+
+    def _preview_payload(self):
+        """Hook for a held object in the private collision model."""
+        return None
+
+    def _pad_contact(self, contact):
+        return False
+
     def _check(self, q, openings):
         for angles, bounds in zip(q[:14].reshape(2, 7), self._bounds):
             if (
@@ -159,9 +181,11 @@ class Backend:
             ):
                 raise _Unreachable("joint or coupled wrist limit")
         set_oem_pose(self.model, self._preview, q, openings)
+        payload = self._preview_payload()
         for contact in self._preview.contact:
             bodies = self.model.geom_bodyid[contact.geom]
-            if contact.dist < -0.0001 and self._arm_body[bodies].any():
+            moving = self._arm_body[bodies].any() or (payload is not None and payload in contact.geom)
+            if contact.dist < -0.0001 and moving and not self._pad_contact(contact):
                 names = [self.model.geom(g).name or self.model.body(b).name for g, b in zip(contact.geom, bodies)]
                 raise _Unreachable(f"collision between {names[0]} and {names[1]}")
 
@@ -197,6 +221,7 @@ class Backend:
         if np.any(abs(pos - start) > 2):
             raise _Unreachable("target outside the preview workspace")
         n = max(1, math.ceil(np.linalg.norm(pos - start) / 0.008), math.ceil(np.linalg.norm(delta) / 0.06))
+        knots = [initial]
         q, last_fingers = initial, self._openings
         for j in range(1, n + 1) if path == "line" else (n,):
             t = j / n
@@ -204,8 +229,12 @@ class Backend:
             next_fingers = self._openings + t * (fingers - self._openings)
             self._segment(q, target, last_fingers, next_fingers)
             q, last_fingers = target, next_fingers
-        steps = max(n, math.ceil(abs(q - initial).max() / 0.04))
-        return q, steps * (2 if gentle else 1)
+            knots.append(q)
+        return knots, self._cost(knots, n, gentle)
+
+    def _cost(self, knots, n, gentle):
+        steps = max(n, math.ceil(abs(knots[-1] - knots[0]).max() / 0.04))
+        return steps * (2 if gentle else 1)
 
     def _segment(self, q0, q1, a, b):
         n = max(1, math.ceil(abs(q1 - q0).max() / 0.02), math.ceil(abs(b - a).max() / 0.025))
@@ -213,9 +242,13 @@ class Backend:
             t = i / n
             self._check((1 - t) * q0 + t * q1, (1 - t) * a + t * b)
 
-    def _commit(self, q, fingers, cost):
+    def _check_budget(self, cost):
         if self.step + cost > self.step_limit:
             raise CallFailed("NotExecuted", f"Need {cost} steps, {self.step_limit - self.step} left.")
+
+    def _commit(self, knots, fingers, cost, *, grip=None):
+        self._check_budget(cost)
+        q = knots[-1] if knots else self._q
         self.step += cost
         self._q, self._openings = q, fingers
         self.data.time = 0.04 * self.step
@@ -241,7 +274,8 @@ class Backend:
         if path not in ("auto", "line", "swing") or any(type(x) is not bool for x in (dry_run, contact, gentle)):
             raise ValueError("expected auto/line/swing and boolean dry_run, contact and gentle")
         if contact:
-            raise ValueError("contact=True needs force feedback, unavailable in a kinematic preview")
+            raise ValueError("contact=True is unavailable for this backend")
+        self._observe()
         pos, before = self._pose(self.data, arm)
         target = pos.copy() if xyz is None else np.array(finite_values(getattr(xyz, "xyz", xyz), 3, "xyz"))
         if by is not None:
@@ -268,7 +302,7 @@ class Backend:
         )
         for route in ("line", "swing") if path == "auto" else (path,):
             try:
-                q, cost = self._path(arm, target, rot, route, fingers, gentle)
+                knots, cost = self._path(arm, target, rot, route, fingers, gentle)
             except _Unreachable as exc:
                 reason = str(exc)
                 continue
@@ -282,7 +316,7 @@ class Backend:
         result.steps = max(cost, GRIP_ACTIONS if grip is not None else 0)
         if dry_run:
             return result
-        self._commit(q, fingers, result.steps)
+        self._commit(knots, fingers, result.steps, grip=None if grip is None else (arm, float(fingers[i])))
         self._asked[i] = angles
         if grip is not None:
             self._goals[i], self._settings[i] = float(fingers[i]), {"speed": 50, "force": 50}
@@ -297,13 +331,14 @@ class Backend:
         if any(type(v) is not int or not 0 <= v <= 100 for v in (speed, force)):
             raise ValueError("speed and force must be OEM integers in 0..100")
         goal = _opening(opening)
+        self._observe()
         fingers = self._openings.copy()
         fingers[i] = goal
         try:
             self._segment(self._q, self._q, self._openings, fingers)
         except _Unreachable as exc:
             raise CallFailed("NotExecuted", str(exc)) from exc
-        self._commit(self._q, fingers, GRIP_ACTIONS)
+        self._commit(None, fingers, GRIP_ACTIONS, grip=(arm, goal, speed, force))
         self._goals[i], self._settings[i] = goal, {"speed": speed, "force": force}
         return Grip(
             arm,
@@ -318,31 +353,35 @@ class Backend:
 
     def home(self, arm="both"):
         selected = ARMS if arm == "both" else (ARMS[_arm(arm)],)
+        self._observe()
         q = self._q.copy()
         for a in selected:
             i = _arm(a)
             q[7 * i : 7 * i + 7] = PREPARE[7 * i : 7 * i + 7]
-        cost = math.ceil(abs(q - self._q).max() / 0.04)
+        knots = [self._q, q]
+        cost = self._cost(knots, 0, False)
         try:
             self._segment(self._q, q, self._openings, self._openings)
         except _Unreachable:
             # Direct joint interpolation can cross the two hands. Try each
             # Cartesian return separately and check the final elbow posture.
-            seed, cost = self._q, 0
+            seed, knots, cost = self._q, [self._q], 0
             try:
                 for a in selected:
                     i = _arm(a)
                     sl = slice(7 * i, 7 * i + 7)
                     if np.array_equal(seed[sl], q[sl]):
                         continue
-                    waypoint, steps = self._path(a, *self._home[i], "line", self._openings, False, seed=seed)
+                    partial, steps = self._path(a, *self._home[i], "line", self._openings, False, seed=seed)
+                    waypoint = partial[-1]
                     seed = waypoint.copy()
                     seed[sl] = q[sl]
                     self._segment(waypoint, seed, self._openings, self._openings)
-                    cost += steps + math.ceil(abs(seed - waypoint).max() / 0.04)
+                    knots.extend([*partial[1:], seed])
+                    cost += steps + self._cost([waypoint, seed], 0, False)
             except _Unreachable as exc:
                 raise CallFailed("NotExecuted", str(exc)) from exc
-        self._commit(q, self._openings, cost)
+        self._commit(knots, self._openings, cost)
         for a in selected:
             self._asked[_arm(a)] = shown_angles(self._home[_arm(a)][1])
         return Homing({a: (0.0, 0.0) for a in selected}, steps=cost, steps_left=self.step_limit - self.step)
@@ -350,5 +389,5 @@ class Backend:
     def wait(self, n):
         if isinstance(n, bool) or not isinstance(n, (int, np.integer)) or not 1 <= n <= 200:
             raise ValueError("wait(n) expects a whole number of steps, 1..200")
-        self._commit(self._q, self._openings, int(n))
+        self._commit(None, self._openings, int(n))
         return Waited(int(n), steps_left=self.step_limit - self.step)

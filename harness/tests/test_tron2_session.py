@@ -11,6 +11,7 @@ from rua_harness.benches.tron2.proxy import Robot
 from rua_harness.benches.tron2.session import Tron2Episode, Tron2Session
 from rua_harness.kernel.host import CallFailed, Stop
 from rua_harness.robot.results import Grip, Homing, Mask, Move
+from rua_harness.runtime.card import system_prompt
 from rua_harness.runtime.episode import TOOLS, Episode, Settings
 
 
@@ -184,3 +185,55 @@ def test_wire_keeps_state_and_grip_wrappers_on_worker_side(live):
         assert robot.goto("left", by=(0, 0, 0.01), dry_run=True).reached
         assert "grasp unverified" in str(robot.gripper("left", "close"))
         assert "open requested" in repr(robot.gripper("left", "open"))
+
+
+def test_preview_retains_kinematic_prompt_and_no_score(live):
+    session, robot, _ = live
+    assert session.prompt_variant() is None and robot.task.task_name == "tron2_sim"
+    assert "kinematics only" in system_prompt(session.prompt_folder(), session.prompt_variant())
+    assert "Both colored blocks are fixed" in session.card(Settings())[0]
+    assert session.report(None)["evaluation"] == {"source": "none"}
+
+
+@pytest.mark.parametrize("success", [True, False])
+def test_dynamic_pickup_keeps_score_private_until_report(success):
+    class DynamicBackend(Backend):
+        dynamic = True
+        evaluations = 0
+
+        def state(self):
+            state = super().state()
+            state["left"]["contacts"] = 2
+            return state
+
+        def evaluation(self):
+            self.evaluations += 1
+            return {"source": "test", "success": success, "private_metric": 123}
+
+    backend = DynamicBackend()
+    session = Tron2Session(backend, "Lift the red cube.")
+    settings = Settings()
+    session.open(settings, SimpleNamespace(state=lambda row: None, event=lambda row: None), lambda *args: None)
+    try:
+        robot = Robot(session.dispatch)
+        assert session.prompt_variant() == "dynamic" and robot.task.task_name == "tron2_pickup"
+        assert "lift and hold" in system_prompt(session.prompt_folder(), session.prompt_variant())
+        card, metadata = session.card(settings)
+        assert "60 mm" in card and "0.5 s" in card and "fixed" in card
+        assert "Both colored blocks are fixed" not in card
+        assert robot.state().left["contacts"] == 2 and robot.state().left.holding is None
+        assert "private_metric" not in repr((card, metadata, robot.task, robot.state().left.feedback))
+        with pytest.raises(CallFailed, match="unavailable"):
+            session.dispatch("evaluation", (), {})
+        assert not session.over and session.conclude(1.0) == {"step": 0, "step_limit": 100}
+    finally:
+        session.close()
+
+    # Episode closes the session before asking for its report. A model claiming
+    # completion must have no influence on the final contact and height checks.
+    assert backend.evaluations == 0
+    finish = {"status": "done", "summary": "Finished."}
+    report = session.report(finish)
+    assert backend.evaluations == 1
+    assert report["success"] is success and report["evaluation"]["private_metric"] == 123
+    assert report["agent_report"] == finish and report["prompt_variant"] == "dynamic"

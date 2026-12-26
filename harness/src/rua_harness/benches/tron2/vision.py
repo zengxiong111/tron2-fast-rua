@@ -21,6 +21,16 @@ class ObservationHost(ArmHost):
             self.scene = DepthScene(settings.sam3_url, cams=list(self.cams), check_cam=self.check_cam, log=log)
             self.scene.bind(self.views)
 
+    def _refresh(self):
+        # Pin the latest synchronized exposure for projection and SAM3.
+        # Explicit image requests may refresh even while the arm is idle.
+        if self.session.dynamic:
+            self._views = None
+
+    def _image(self, cam):
+        self._refresh()
+        return super()._image(cam)
+
     def views(self, cams=None):
         step = self.session.step
         if self._views is None or self._views[0] != step:
@@ -34,8 +44,15 @@ class ObservationHost(ArmHost):
                 if frame.rgb.shape != (h, w, 3) or frame.rgb.dtype != np.uint8:
                     raise ValueError(f"inconsistent RGB and depth for {name}")
                 camera = Camera.from_cv(name, frame.K, frame.T_world_camera, w, h)
+                stamp = frame.capture_time_s if self.session.dynamic else step
                 views[name] = DepthView(
-                    name, frame.rgb, frame.depth_m, camera, np.zeros((h, w), bool), step=step, frame_id=f"{step}/{name}"
+                    name,
+                    frame.rgb,
+                    frame.depth_m,
+                    camera,
+                    np.zeros((h, w), bool),
+                    step=step,
+                    frame_id=f"{stamp}/{name}",
                 )
             self._views = step, views
         views = self._views[1]
@@ -49,6 +66,8 @@ class ObservationHost(ArmHost):
                 raise Refused("Stale mask. Find the object again after moving.")
 
     def _look(self, *args, masks=None, **kwargs):
+        if masks is None:
+            self._refresh()
         self._current(masks)
         return super()._look(*args, masks=masks, **kwargs)
 

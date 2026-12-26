@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-[English](README.md) · **简体中文** · [夹爪预演](#原厂夹爪预演) · [抓取实测](#两轮抓取实验) · [Fast-RUA 安装](#安装)
+[English](README.md) · **简体中文** · [夹爪预演](#原厂夹爪预演) · [闭环抓取](#原厂控制器闭环抓取) · [抓取实测](#两轮抓取实验) · [Fast-RUA 安装](#安装)
 
 本仓库将 [Fast-RUA](https://github.com/roboterax/Fast-RUA) 接入 TRON2 双臂仿真。检查姿态或调试动作接口时，可用 MuJoCo 预演。要测量平行夹爪能否提起剪刀，可运行 RoboDojo 实验。
 
@@ -26,6 +26,23 @@ python -m rua_harness.benches.tron2 --smoke --out results/tron2-oem
 在本次运行的 `result.json` 中检查 `smoke_passed`，在 `frames/` 中查看图像。固定脚本定位两个方块，测试夹爪闭合和张开，让双手分别悬停在方块上方 10 cm 处，最后归位。全程无需大模型、控制器虚拟机或机器人硬件。方块固定，腕部相机外参为近似值。该测试只检查运动学，无法验证夹持力或抓取成功率。
 
 [Harness 配置与 Linux 模型运行](docs/tron2/harness.zh-CN.md) · [真机接口对照](docs/tron2/alignment.zh-CN.md)
+
+## 原厂控制器闭环抓取
+
+完成预演环境配置后，按 [V2.8.7 安装说明](https://github.com/zengxiong111/tron2-mani-sim/blob/main/README.zh-CN.md#快速复现)执行到 `runtime/prepare.py`，准备虚拟机和模型。配套的 Mani-Sim 需包含 `tron2_sim/oem_runtime.py`。[动力学后端](harness/src/rua_harness/benches/tron2/dynamic.py)自行启动 QEMU。Apple Silicon 上先执行 `export USE_HVF=1`，使用 EGL 的无显示器 Linux 主机上执行 `export MUJOCO_GL=egl`。
+
+```bash
+export TRON2_RUNTIME="$PWD/../tron2-mani-sim/runtime"
+python -m rua_harness.benches.tron2 --pickup --out results/oem
+python -m rua_harness.benches.tron2 --pickup --open-gripper --out results/oem
+python -m rua_harness.benches.tron2 --pick-place --out results/oem
+```
+
+[固定 RGB-D 策略](harness/src/rua_harness/benches/tron2/pickup.py)通过 Harness 的机器人代理下发动作。从 Prepare 附近起步，由原厂 Arm 插件控制双臂 14 轴，仿真电机驱动四连杆夹爪抓取边长 40 mm、质量 50 g 的自由方块。抓取要求最后 0.5 秒内双指持续接触，且方块升高至少 60 mm。开爪对照要求方块留在桌面。最后一条命令会继续沿 +Y 搬运 80 mm，松爪并撤回。
+
+查看 `result.json`、`trace.json` 和 `frames/`。开爪对照的预期是 `success=false` 且 `check_passed=true`。固定脚本无需大模型。Linux 上可用 `--dynamic` 搭配 `--script` 或 `--api-base` 执行动态版六章抓取任务。夹爪力矩和接触摩擦均为仿真设定，详见[运行记录和限制](docs/tron2/harness.zh-CN.md#原厂控制器闭环抓取)。
+
+[闭环实测记录](docs/tron2/harness.zh-CN.md#闭环实测记录) · [抬升时的左腕视角](validation/tron2/oem/lift_left_wrist.jpg) · [放置后的头部视角](validation/tron2/oem/settle_head.jpg)
 
 ## 两轮抓取实验
 

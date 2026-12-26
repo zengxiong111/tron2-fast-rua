@@ -1,20 +1,47 @@
-> **TRON2 fork** · [OEM gripper Harness / 原厂夹爪预演](docs/tron2/harness.zh-CN.md) · [Deployment alignment / 真机接口对照](docs/tron2/alignment.zh-CN.md) · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md) · [Live RGB-D, SAM3 and 4B inference / 模型实测](VISION.zh-CN.md)
->
-> The TRON2 pickup uses two model calls in one RoboDojo episode. Fast-RUA first decides whether to close the fingers. A new image and measured gripper travel inform the lift decision.
+# TRON2 Fast-RUA
 
-## TRON2 architecture · 两轮视觉决策
+**English** · [简体中文](README.zh-CN.md) · [Gripper preview](#oem-gripper-preview) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
+
+This fork connects [Fast-RUA](https://github.com/roboterax/Fast-RUA) to the TRON2 dual-arm robot in simulation. Use the MuJoCo preview to check a pose or an API call. Use the RoboDojo experiment to measure a pickup with a parallel gripper.
+
+## OEM gripper preview
+
+The [TRON2 Harness](harness/src/rua_harness/benches/tron2) uses the [six-chapter prompt](harness/prompts/tron2), three RGB-D cameras and the four-bar grippers from [TRON2-Mani-Sim](https://github.com/zengxiong111/tron2-mani-sim/tree/main). It follows the [deployment interface](https://github.com/bcTiann/Fast-RUA-TRON2/tree/67b8b5ffa7c4a6dbe4f1d0c485ed43976e578ef0). Positions are in metres in `base_Link`. The grasp point is 30 mm along the SDK TCP's local negative Z axis.
+
+Run from this repository's root on macOS or Linux with Python 3.12. The first three commands prepare fresh sibling checkouts. Skip them if you already have matching versions. The mesh installer downloads the external assets.
+
+```bash
+git clone https://github.com/zengxiong111/tron2-mani-sim.git ../tron2-mani-sim
+git clone https://github.com/bcTiann/Fast-RUA-TRON2.git ../Fast-RUA-TRON2
+git -C ../Fast-RUA-TRON2 checkout 67b8b5ffa7c4a6dbe4f1d0c485ed43976e578ef0
+python3.12 -m venv .venvs/tron2
+source .venvs/tron2/bin/activate
+python -m pip install -r harness/requirements-tron2.txt
+python ../Fast-RUA-TRON2/harness/scripts/tron2/fetch_mujoco_assets.py
+export TRON2_OEM_ROOT="$PWD/../Fast-RUA-TRON2/harness/src/rua_harness/assets/tron2/DACH_TRON2A"
+export PYTHONPATH="$PWD/harness/src:$PWD/../tron2-mani-sim"
+python -m rua_harness.benches.tron2 --smoke --out results/tron2-oem
+```
+
+Check `smoke_passed` in the run's `result.json` and inspect `frames/`. The fixed test locates two blocks, closes and opens a gripper, moves both hands 10 cm above the blocks and returns home. It runs without an LLM, a controller VM or robot hardware. The blocks are fixed and wrist mounts are approximate. This checks kinematics only. It cannot establish grasp force or pickup success.
+
+[Harness setup and Linux model runs (Chinese)](docs/tron2/harness.zh-CN.md) · [Interface comparison (Chinese)](docs/tron2/alignment.zh-CN.md)
+
+## Two-turn pickup
+
+In one RoboDojo episode, Fast-RUA first decides whether to close the fingers around the scissors. A fresh image and measured finger travel inform the second decision to lift or abort. The gripper starts aligned and the lift path is fixed.
 
 [![A calibrated RGB-D point informs the first gripper decision. A fresh frame and finger travel inform a second decision to lift or abort.](docs/tron2/turns.svg)](docs/tron2/turns.svg)
 
-[Two-turn trials / 两轮实测](TURNS.zh-CN.md) · [Client](src/fast_rua/envs/tron2/guided.py) · [Host](src/fast_rua/envs/tron2/multiturn.py) · [Single-action baseline](docs/tron2/architecture.svg) · [RoboDojo architecture](https://github.com/zengxiong111/tron2-robodojo/blob/tron2/docs/tron2/architecture.svg)
+[Setup (Chinese)](TRON2.zh-CN.md) · [RGB-D and SAM3 trials (Chinese)](VISION.zh-CN.md) · [Two-turn results (Chinese)](TURNS.zh-CN.md) · [Client](src/fast_rua/envs/tron2/guided.py) · [Host](src/fast_rua/envs/tron2/multiturn.py) · [Single-action baseline](docs/tron2/architecture.svg) · [RoboDojo architecture](https://github.com/zengxiong111/tron2-robodojo/blob/tron2/docs/tron2/architecture.svg)
 
 ---
 
 <div align="center">
 
-# <img src="assets/logo.svg" width="32" height="42" align="absmiddle" alt="" /> Fast-RUA: Post-Training a Real-Time Robot-Use Agent
+## <img src="assets/logo.svg" width="32" height="42" align="absmiddle" alt="" /> Fast-RUA: Post-Training a Real-Time Robot-Use Agent
 
-Official repository for **["Fast-RUA: Post-Training a Real-Time Robot-Use Agent"](https://arxiv.org/abs/2612.06021)**.
+The following sections cover the upstream [Fast-RUA project](https://github.com/roboterax/Fast-RUA) and its **[paper](https://arxiv.org/abs/2612.06021)**.
 
 <a href="https://arxiv.org/abs/2612.06021"><img src="assets/badges/arxiv.svg" height="22" alt="arXiv: 2612.06021" /></a>
 <a href="https://roboterax.github.io/Fast-RUA/"><img src="assets/badges/project-page.svg" height="22" alt="Project Page" /></a>
@@ -24,7 +51,7 @@ Official repository for **["Fast-RUA: Post-Training a Real-Time Robot-Use Agent"
 
 </div>
 
-## News
+## Upstream news
 
 - **[2026-12-13]** We updated **Fast-RUA-SFT-Action-Reasoning** with improved data quality. Available on [Hugging Face](https://huggingface.co/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning) and [ModelScope](https://www.modelscope.cn/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning).
 - **[2026-12-11]** We added a [guide for integrating new robot hardware with Fast-RUA](docs/real_robot_adaptation.md), covering single- and dual-arm setups, camera calibration, and a staged workflow for building adapters with coding agents and validating them on your own hardware.
@@ -255,11 +282,9 @@ Fast-RUA/
 
 ## Community
 
-[Fast-RUA WeChat groups · 微信交流群](https://roboterax.github.io/Fast-RUA/join/?v=9b6f150d#group-5)
+[Fast-RUA WeChat groups](https://roboterax.github.io/Fast-RUA/join/?v=9b6f150d#group-5)
 
 Scan the QR code to join **Group 5** and discuss Fast-RUA. **Group 4 is full**. Groups 1–3 require an invitation from a current member.
-
-欢迎扫码加入**五群**交流提问。**四群已满**，一至三群需由群成员邀请加入。
 
 <p>
   <a href="https://roboterax.github.io/Fast-RUA/join/?v=9b6f150d#group-5"><img src="https://roboterax.github.io/Fast-RUA/join/group-5.jpg?v=9b6f150d" alt="Fast-RUA 交流群（五群）· Scan to join Group 5" width="23%" align="top"></a>

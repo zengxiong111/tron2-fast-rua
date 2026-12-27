@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-**English** · [简体中文](README.zh-CN.md) · [Gripper preview](#oem-gripper-preview) · [Dynamic pickup](#controller-driven-pickup) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
+**English** · [简体中文](README.zh-CN.md) · [Gripper preview](#oem-gripper-preview) · [Dynamic pickup](#controller-driven-pickup) · [Model-driven pick and place](#model-driven-pick-and-place) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
 
 This fork connects [Fast-RUA](https://github.com/roboterax/Fast-RUA) to the TRON2 dual-arm robot in simulation. Use the MuJoCo preview to check a pose or an API call. Use the RoboDojo experiment to measure a pickup with a parallel gripper.
 
@@ -43,6 +43,27 @@ The [fixed RGB-D policy](harness/src/rua_harness/benches/tron2/pickup.py) goes t
 Inspect `result.json`, `trace.json` and `frames/`. For the open control expect `success=false` and `check_passed=true`. These scripted runs need no LLM. Use `--dynamic` with `--script` or `--api-base` on Linux to run the dynamic six-chapter pickup task. The gripper torque and friction settings are simulation assumptions. See the [run notes and limits (Chinese)](docs/tron2/harness.zh-CN.md#原厂控制器闭环抓取).
 
 [Controller trial records](validation/tron2/oem/) · [Left wrist during lift](validation/tron2/oem/lift_left_wrist.jpg) · [Head camera after release](validation/tron2/oem/settle_head.jpg)
+
+## Model-driven pick and place
+
+Complete the controller setup above. In a second terminal, set `weights` to your local checkpoint directory and start a llama.cpp server with multimodal and GBNF support.
+
+```bash
+weights=/path/to/Fast-RUA-4B-SFT
+model=Fast-RUA-4B-SFT
+llama-server --offline --host 127.0.0.1 --port 18187 --alias "$model" \
+  --model "$weights/$model-Q8_0.gguf" --mmproj "$weights/mmproj-$model-F16.gguf" \
+  --chat-template-file "$weights/chat_template.jinja" --threads 4 --ctx-size 16384 \
+  --parallel 1 --reasoning off --skip-chat-parsing
+```
+
+Run this in the terminal configured for simulation.
+
+```bash
+python -m rua_harness.benches.tron2 --agent --max-turns 14 --out results/agent
+```
+
+Fast-RUA identifies the red cube in the head image and selects one action per turn from wrist RGB, pose, finger feedback and action history. The Harness proposes two saturated objects, projects the chosen pixel using depth and supplies grasp poses and an 80 mm transfer offset. This mode is specific to the two-block scene and executes no generated Python. Review `transcript.json` and `pictures/` for model inputs and outputs. The [judge](harness/src/rua_harness/benches/tron2/judge.py) scores continuous grip, lift, transport, release, settling and retreat from `trace.json` and `final.json`.
 
 ## Two-turn pickup
 

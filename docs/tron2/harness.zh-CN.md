@@ -76,6 +76,15 @@ TRON2_RUN_OEM_VM=1 python -m pytest -q harness/tests
 
 搬运记录中 `evaluation.release.success=false` 表示释放后不再满足空中保持条件。全任务是否完成看顶层 `success`，对照是否符合预期看 `check_passed`。
 
+## 模型自主搬放
+
+按[中文首页](../../README.zh-CN.md#模型自主搬放)启动本机 llama.cpp，再运行 `--agent`。该选项自动启用动力学。默认服务是 `http://127.0.0.1:18187/v1`，默认模型是 `Fast-RUA-4B-SFT`。可通过 `--api-base` 和 `--model` 指定支持同一语法约束的服务。服务将收到仿真图像和文字观察。
+
+1. [策略](../../harness/src/rua_harness/benches/tron2/agent.py)用饱和度和亮度筛选两个候选区域。模型看头部相机的桌面裁剪图，选择左侧或右侧的红块。Harness 用候选区域的中位像素和配对深度反投影。该裁剪和候选条件仅适用于当前布景。
+2. 每次推理都使用新左腕图、末端所在区域、夹爪开合与接触、已完成动作列表。九个动作名每轮全部可选，按字母排序。动作参数由观测到的表面坐标、固定姿态和任务偏移确定。Harness 将模型选择转成一次白名单调用，不执行模型代码。抓持搬运动作要求双指接触，异常时不会切换到固定策略。
+3. `--max-turns` 计入首次视觉选择和结束决策。`--budget-s` 限制模型决策时间，已下发的控制器动作会执行到返回。仿真在推理期间继续运行。控制器通信超时会使本轮失败。
+4. 检查 `transcript.json` 的提示词、原始回复、调用参数、返回值及对应的 `pictures/*.png`。用 `judge.evaluate(trace, final)` 读取同一轮的 `trace.json` 和 `final.json` 可重算评分。模型的 FINISH 只结束决策。评分要求抬升至少 60 mm、双指连续夹持至少 0.5 s 并保持到横移结束、在目标 10 mm 内松爪、静止至少 0.5 s 并撤手。仿真真值用于碰撞校验和评分，不传给模型。
+
 ## 用 Linux Harness 跑模型
 
 Linux 工作进程需要 Landlock 和 seccomp。模型服务通过兼容 OpenAI 的网关提供，默认模型名为 `fast-rua-qwen27b`。可加 `--sam3-url` 使用独立的 SAM3 服务。也可用 `--script 文件.py` 代替网关，按 `# %%` 分隔持续 Python 单元。

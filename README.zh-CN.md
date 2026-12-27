@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-[English](README.md) · **简体中文** · [夹爪预演](#原厂夹爪预演) · [闭环抓取](#原厂控制器闭环抓取) · [抓取实测](#两轮抓取实验) · [Fast-RUA 安装](#安装)
+[English](README.md) · **简体中文** · [夹爪预演](#原厂夹爪预演) · [闭环抓取](#原厂控制器闭环抓取) · [模型自主搬放](#模型自主搬放) · [抓取实测](#两轮抓取实验) · [Fast-RUA 安装](#安装)
 
 本仓库将 [Fast-RUA](https://github.com/roboterax/Fast-RUA) 接入 TRON2 双臂仿真。检查姿态或调试动作接口时，可用 MuJoCo 预演。要测量平行夹爪能否提起剪刀，可运行 RoboDojo 实验。
 
@@ -43,6 +43,27 @@ python -m rua_harness.benches.tron2 --pick-place --out results/oem
 查看 `result.json`、`trace.json` 和 `frames/`。开爪对照的预期是 `success=false` 且 `check_passed=true`。固定脚本无需大模型。Linux 上可用 `--dynamic` 搭配 `--script` 或 `--api-base` 执行动态版六章抓取任务。夹爪力矩和接触摩擦均为仿真设定，详见[运行记录和限制](docs/tron2/harness.zh-CN.md#原厂控制器闭环抓取)。
 
 [闭环实测记录](docs/tron2/harness.zh-CN.md#闭环实测记录) · [抬升时的左腕视角](validation/tron2/oem/lift_left_wrist.jpg) · [放置后的头部视角](validation/tron2/oem/settle_head.jpg)
+
+## 模型自主搬放
+
+沿用上面的动力学环境。在另一个终端把 `weights` 改为本机权重目录，启动支持多模态和 GBNF 的 llama.cpp 服务。
+
+```bash
+weights=/path/to/Fast-RUA-4B-SFT
+model=Fast-RUA-4B-SFT
+llama-server --offline --host 127.0.0.1 --port 18187 --alias "$model" \
+  --model "$weights/$model-Q8_0.gguf" --mmproj "$weights/mmproj-$model-F16.gguf" \
+  --chat-template-file "$weights/chat_template.jinja" --threads 4 --ctx-size 16384 \
+  --parallel 1 --reasoning off --skip-chat-parsing
+```
+
+在已配置仿真环境的终端运行以下命令。
+
+```bash
+python -m rua_harness.benches.tron2 --agent --max-turns 14 --out results/agent
+```
+
+模型从头部画面中选择红块，再根据腕部图像、夹爪反馈、当前位姿和动作历史逐次选择动作。Harness 用饱和度提取两个候选点，用深度计算坐标，提供固定的抓取姿态和 80 mm 搬运偏移。此模式限定为双块桌面任务，不执行模型生成的 Python。查看 [推理记录和评分说明](docs/tron2/harness.zh-CN.md#模型自主搬放)。
 
 ## 两轮抓取实验
 

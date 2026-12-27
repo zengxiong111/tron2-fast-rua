@@ -1,4 +1,4 @@
-"""Run a TRON2 episode on Linux or a fixed preview, pickup or pick-and-place on macOS/Linux."""
+"""Run TRON2 model or baseline episodes on macOS/Linux. Python cells require Linux."""
 
 import argparse
 import json
@@ -118,12 +118,15 @@ def main(argv=None):
     )
     mode.add_argument("--smoke", action="store_true", help="fixed simulation checks without the model or Python worker")
     mode.add_argument("--script", type=Path, help="run a file of # %%%% cells in the Linux worker")
-    mode.add_argument("--api-base", default="http://127.0.0.1:48710/v1")
+    mode.add_argument(
+        "--agent", action="store_true", help="model-driven dynamic pick and place via constrained actions"
+    )
+    parser.add_argument("--api-base")
     parser.add_argument("--root", type=Path, help="DACH_TRON2A asset folder (default TRON2_OEM_ROOT)")
     parser.add_argument("--out", type=Path, default=Path("output/fast_rua/tron2_sim"))
     parser.add_argument("--instruction")
     parser.add_argument("--prompt", choices=("tron2",), default="tron2", help="simulated six-chapter interface")
-    parser.add_argument("--model", default="fast-rua-qwen27b")
+    parser.add_argument("--model")
     parser.add_argument("--sam3-url", default="")
     parser.add_argument("--max-steps", type=int, default=15000)
     parser.add_argument("--max-turns", type=int, default=36)
@@ -135,8 +138,12 @@ def main(argv=None):
     if args.smoke and args.dynamic:
         parser.error("use --pickup for a fixed controller run or --smoke for a kinematic preview")
     fixed = args.smoke or args.pickup or args.pick_place
-    dynamic = args.dynamic or args.pickup or args.pick_place
-    if not fixed and sys.platform != "linux":
+    dynamic = args.agent or args.dynamic or args.pickup or args.pick_place
+    if args.api_base and (fixed or args.script):
+        parser.error("--api-base requires a model episode")
+    if args.agent and (args.instruction or args.sam3_url):
+        parser.error("--agent uses the scored red cube task and native RGB-D only")
+    if not fixed and not args.agent and sys.platform != "linux":
         parser.error(
             "Python cells require Linux with Landlock and seccomp. Use --smoke or --pickup for a fixed policy."
         )
@@ -151,7 +158,9 @@ def main(argv=None):
             from .pickup import TASK, pickup
 
             backend = DynamicBackend(args.root, runtime=args.runtime, step_limit=args.max_steps)
-            task = TASK + (" Then move it 8 cm along +Y, set it down and retreat." if args.pick_place else "")
+            task = TASK + (
+                " Then move it 8 cm along +Y, set it down and retreat." if args.pick_place or args.agent else ""
+            )
         else:
             from .backend import Backend
 
@@ -162,6 +171,19 @@ def main(argv=None):
     except FileNotFoundError as exc:
         parser.error(f"{exc}. Check --root for DACH_TRON2A and --runtime for the prepared guest.")
     session = Tron2Session(backend, args.instruction or task)
+    if args.agent:
+        from .agent import run_agent
+
+        folder, passed = run_agent(
+            session,
+            args.out,
+            args.api_base or "http://127.0.0.1:18187/v1",
+            args.model or "Fast-RUA-4B-SFT",
+            args.max_turns,
+            args.budget_s,
+        )
+        print(folder / "result.json")
+        return 0 if passed else 1
     if args.pickup or args.pick_place:
         folder, passed = pickup(session, args.out, open_gripper=args.open_gripper, place=args.pick_place)
         print(folder / "result.json")
@@ -169,13 +191,14 @@ def main(argv=None):
     if args.smoke:
         print(smoke(session, args.out) / "result.json")
         return 0
-    if urlsplit(args.api_base).hostname in ("127.0.0.1", "localhost", "::1"):
+    api_base = args.api_base or "http://127.0.0.1:48710/v1"
+    if urlsplit(api_base).hostname in ("127.0.0.1", "localhost", "::1"):
         os.environ.setdefault("OPENAI_API_KEY", "local")
     settings = Settings(
         script=str(args.script or ""),
-        api_base=args.api_base,
+        api_base=api_base,
         api_key_file="",
-        model=args.model,
+        model=args.model or "fast-rua-qwen27b",
         max_tokens=4096,
         stream=False,
         ladder=False,

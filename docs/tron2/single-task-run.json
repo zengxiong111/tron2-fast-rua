@@ -1,0 +1,414 @@
+{
+  "episode": "single-task-cabinet",
+  "model": "Fast-RUA-4B-SFT",
+  "quantization": "Q8_0",
+  "visual_projector": "F16",
+  "task": "Take the metal workpiece out of the cabinet and place it on the wooden table.",
+  "cabinet_usdc_sha256": "d0913e19df1c94c13484cd749e0f9eaf13d4d6401d51bf19d8b0868bd19c826b",
+  "robot_usdc_sha256": "13d46111ba4ca98b1372b7165382688aaef7254bcd4cd9d973794ac618df8750",
+  "model_cameras": [
+    "head",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "image_size": [
+    640,
+    480
+  ],
+  "enable_thinking": false,
+  "motor_decoder": "root ::= \"{\\\"op\\\":\\\"arm\\\"\" \",\\\"arm\\\":\" side \",\\\"forward_mm\\\":\" signed \",\\\"left_mm\\\":\" signed \",\\\"up_mm\\\":\" signed \",\\\"pitch_deg\\\":\" signed \",\\\"yaw_deg\\\":\" signed \",\\\"roll_deg\\\":\" signed \"}\" | \"{\\\"op\\\":\\\"base\\\"\" \",\\\"forward_mm\\\":\" signed \",\\\"left_mm\\\":\" signed \",\\\"up_mm\\\":\" signed \"}\" | \"{\\\"op\\\":\\\"finish\\\"\" \"}\" | \"{\\\"op\\\":\\\"gripper\\\"\" \",\\\"arm\\\":\" side \",\\\"opening_pct\\\":\" percent \"}\" | \"{\\\"op\\\":\\\"pixel\\\"\" \",\\\"arm\\\":\" side \",\\\"camera\\\":\" camera \",\\\"x1000\\\":\" pixel \",\\\"y1000\\\":\" pixel \",\\\"offset_z_mm\\\":\" signed \",\\\"pitch_deg\\\":\" signed \",\\\"yaw_deg\\\":\" signed \",\\\"roll_deg\\\":\" signed \"}\" | \"{\\\"op\\\":\\\"stop\\\"\" \"}\"\nside ::= \"\\\"left\\\"\" | \"\\\"right\\\"\"\ncamera ::= \"\\\"head\\\"\" | \"\\\"left_wrist\\\"\" | \"\\\"right_wrist\\\"\"\nsigned ::= \"-\"? integer\ninteger ::= \"0\" | [1-9] [0-9]? [0-9]?\npixel ::= integer | \"1000\"\npercent ::= \"0\" | [1-9] [0-9]? | \"100\"",
+  "trials": [
+    {
+      "id": "free",
+      "trace_sha256": "cd7960ebb0ad8c7a5ea85834175fc37c28de9e8008e79ff1cfe867a87482495c",
+      "first_exposure": 1105,
+      "final_exposure": 2765,
+      "decoder": "free",
+      "temperature": 0.0,
+      "initial_seed": 0,
+      "previous_turn_limit": 11,
+      "budget": 12,
+      "requests_verified": 1,
+      "jpeg_inputs": 3,
+      "reason": "no_motor_command",
+      "calls": 1,
+      "commands": 0,
+      "rejected": 1,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1105,
+          "request_sha256": "6da726308e28449d5198d1507f45e5d5feba5093c72401f2075689b7febb5f3b",
+          "prompt_tokens": 935,
+          "reply": "I’ll take the metal workpiece from the cabinet and place it on the wooden table.\n\n1.  **Locate the workpiece:** I’ll identify the specific metal workpiece within the cabinet.\n2.  **Grip the workpiece:** I’ll use the grippers to securely grasp the workpiece.\n3.  **Move to the table:** I’ll carefully move the workpiece out of the cabinet and towards the wooden table.\n4.  **Place on the table:** I’ll release the workpiece onto the wooden table.",
+          "applied": null,
+          "reject": "Expecting value: line 1 column 1 (char 0)"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "trace_sha256": "0367533a4851c9ebaf2b24c42130212e715553bd09fcad992bc2a5841aaa2ae8",
+      "first_exposure": 1365,
+      "final_exposure": 24040,
+      "decoder": "motor",
+      "temperature": 0.0,
+      "initial_seed": 0,
+      "previous_turn_limit": 13,
+      "budget": 14,
+      "requests_verified": 14,
+      "jpeg_inputs": 42,
+      "reason": "step_budget",
+      "calls": 14,
+      "commands": 14,
+      "rejected": 0,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1365,
+          "request_sha256": "809eba0eff321e7ecaf9b7581678661b4dd022d73e6fb300a436829bbb9e93d2",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 3035,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 3045,
+          "request_sha256": "e6ebe1304545e17390c645f935598776c133673c1b93582c2a507e8af93c4669",
+          "prompt_tokens": 1870,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 4545,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 4555,
+          "request_sha256": "eefeb7ca5503b8e8f2eed9bbad0b46b132279135350d354f95348c0dd29fa5fd",
+          "prompt_tokens": 2805,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 6035,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 6045,
+          "request_sha256": "8d24d6021e5048221fd43aeb1b2ed371bce333b7d9cb2729c5cda6ede1251947",
+          "prompt_tokens": 3740,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 7555,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 7560,
+          "request_sha256": "de4fa21c8867dcf2eaa145795f1feb1d8d352c102ad44ff341fb20573b813cf9",
+          "prompt_tokens": 4675,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 9100,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 9110,
+          "request_sha256": "0f5fc3347143e93cc55f769839a6189f5bea571dc45e5cfb928a0566d29774db",
+          "prompt_tokens": 5610,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 10630,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 10635,
+          "request_sha256": "3dd57ad575b08a9036d153e59f43a8553b52d20102d08713c23fa4319dee71b4",
+          "prompt_tokens": 6545,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 12115,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 12125,
+          "request_sha256": "f6358d28388e0d314b248b25a063d3a7d6b24eb0e96b035d6e7fed4a83894a69",
+          "prompt_tokens": 7480,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 13715,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 13720,
+          "request_sha256": "8a99d9af62b8547699efcc23374532e302a038c51229fb0228c8f5a02579b75e",
+          "prompt_tokens": 8415,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 15285,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 15295,
+          "request_sha256": "5768405631e503d6c5c7324adfc60e26ea7d8b6ca9cf2d7e6a3c67568b8a4a92",
+          "prompt_tokens": 9350,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 16880,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 16885,
+          "request_sha256": "50130fb98337c057ffad8bc62dd29fd98c92a9f8b2b0b29965f5074a32acb820",
+          "prompt_tokens": 10285,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 18515,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 18525,
+          "request_sha256": "5391a1ccbd8c130b2a59e85bc27c8496c4e18c2bac6b2227611906d6b60b55a4",
+          "prompt_tokens": 11220,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 20115,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 20120,
+          "request_sha256": "0434eda9a6bf1da0732f3028964a485636260820b0b5a3d43307ef2da544be87",
+          "prompt_tokens": 12155,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 21735,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 21745,
+          "request_sha256": "1d231ba0b9e31aa8071b3e3290b3db01ff8fed7e569da4b743305128439f8c4b",
+          "prompt_tokens": 13090,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 23350,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sample",
+      "trace_sha256": "3951c1abc6ee646dc5ed7016f7b293c14968843e3fd83cd3ec00b7a6161883e8",
+      "first_exposure": 4795,
+      "final_exposure": 29370,
+      "decoder": "motor",
+      "temperature": 0.7,
+      "initial_seed": 42,
+      "previous_turn_limit": 0,
+      "budget": 14,
+      "requests_verified": 14,
+      "jpeg_inputs": 42,
+      "reason": "step_budget",
+      "calls": 14,
+      "commands": 11,
+      "rejected": 3,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 4795,
+          "request_sha256": "51c195c94d6fd5a6dd0739d08422ead94bde495a6d1ce365cc6e0e7bbcc5f1f3",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"pixel\",\"arm\":\"right\",\"camera\":\"left_wrist\",\"x1000\":0,\"y1000\":0,\"offset_z_mm\":0,\"pitch_deg\":90,\"yaw_deg\":0,\"roll_deg\":0}",
+          "applied": null,
+          "reject": "IK did not converge within the arm limits"
+        },
+        {
+          "step_id": 6735,
+          "request_sha256": "00d0aca842bfaad405bcdd3c27322a7123dac5b7f759d6f006b501799ee3f4e8",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 8485,
+          "opening_pct": [
+            100.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 8490,
+          "request_sha256": "645208351adeedd9202af236b0ae1b44c58aa237a03245fc09ab22c9bde083d3",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 10215,
+          "opening_pct": [
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "step_id": 10225,
+          "request_sha256": "17e5916c115281cbc15d612dc7e7d452203f94aea518f27f8ab7698b912696df",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":65}",
+          "applied": "gripper",
+          "motor_step": 11925,
+          "opening_pct": [
+            65.0,
+            0.0
+          ]
+        },
+        {
+          "step_id": 11930,
+          "request_sha256": "92a65740bd8fd1e41c057bcd5dd452b0ee6473879a8a546f0c480be35cb766e6",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 13575,
+          "opening_pct": [
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "step_id": 13580,
+          "request_sha256": "718942ddbe799599e62c841aae281030939a04a059df111239b34f11d1e94e6e",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":60}",
+          "applied": "gripper",
+          "motor_step": 15330,
+          "opening_pct": [
+            100.0,
+            60.0
+          ]
+        },
+        {
+          "step_id": 15340,
+          "request_sha256": "261cc975faeadac95e4d8ec37c1723dddb937b5ba08133f106e2a92b1de3db98",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 17000,
+          "opening_pct": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "step_id": 17005,
+          "request_sha256": "9ce3019d017678284001b74f52845cbfe635e4c4e459e11010df159e4eb135fe",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":50}",
+          "applied": "gripper",
+          "motor_step": 18615,
+          "opening_pct": [
+            0.0,
+            50.0
+          ]
+        },
+        {
+          "step_id": 18620,
+          "request_sha256": "86491b19ec4f7e6e1429a5fc6b19e93d08c53b01244c40201cc162ba3fdcd1fc",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":40}",
+          "applied": "gripper",
+          "motor_step": 20290,
+          "opening_pct": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "step_id": 20295,
+          "request_sha256": "f5eeca3c86138a745b9d8828b8c559744378473176d3b5f1c3f8aaee66898655",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":30}",
+          "applied": "gripper",
+          "motor_step": 21925,
+          "opening_pct": [
+            0.0,
+            30.0
+          ]
+        },
+        {
+          "step_id": 21935,
+          "request_sha256": "ec62771f3dd0a63468b3088fec724385a2be5414014a74b376dfef4b5d57df1d",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 23625,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 23630,
+          "request_sha256": "d30313d2e698c14809e89bba260b021a1fd48e60de02a66927d0cbb7c1e08851",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"pixel\",\"arm\":\"right\",\"camera\":\"left_wrist\",\"x1000\":104,\"y1000\":100,\"offset_z_mm\":0,\"pitch_deg\":0,\"yaw_deg\":0,\"roll_deg\":0}",
+          "applied": null,
+          "reject": "IK did not converge within the arm limits"
+        },
+        {
+          "step_id": 25345,
+          "request_sha256": "fe2d9bf44b57c862d4710ad389b53a49ec4fc9066f19271c13a6da1d2dc55e39",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"pixel\",\"arm\":\"left\",\"camera\":\"right_wrist\",\"x1000\":830,\"y1000\":510,\"offset_z_mm\":500,\"pitch_deg\":0,\"yaw_deg\":0,\"roll_deg\":0}",
+          "applied": null,
+          "reject": "invalid or excessive arm displacement"
+        },
+        {
+          "step_id": 27030,
+          "request_sha256": "79c09721086ad0d330df43750eed44ba648be48755b00825c0318fab32440d17",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 28680,
+          "opening_pct": [
+            100.0,
+            100.0
+          ]
+        }
+      ]
+    }
+  ]
+}

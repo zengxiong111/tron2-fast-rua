@@ -6,6 +6,14 @@
 
 ## Isaac Sim 柜内取件放桌
 
+### 单句指令与三路原图
+
+**本次三轮实验均未取出 500 克工件。** [单句任务客户端](docs/tron2/single-task.md#中文)只给 Fast-RUA-4B-SFT 一句任务和原生头部、双腕图像。自由回答时，模型描述了计划。固定输出格式并保留历史时，模型连续 14 次要求闭合左夹爪。只看最新三张图并开启采样后，模型给出 11 条夹爪命令和 3 个未通过运动检查的目标。全程没有底盘指令。[29 次模型调用](docs/tron2/single-task-run.json)与[独立物理记录](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json)可用轨迹摘要逐轮对应。
+
+### 之前有几何引导的搬放实验
+
+此前客户端会提供可行动作及预期效果，每次询问位移时也会给出期望距离。
+
 **Fast-RUA-4B-SFT** 根据 Isaac 原生头部和双腕彩色图像、深度测量及机器人反馈，选择工件、斜向抓姿、底盘运动和桌面落点。Harness 按可达性、横梁净空和夹指载荷筛选动作，模型从候选抓姿与离散位移中选择。策略没有固定动作顺序，也不接收预设桌位。
 
 先按 [Mani-Sim 实时相机指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)启动 PhysX 和 RTX 服务，再按[运行说明](docs/tron2/native-cabinet.md#中文)启动 `rua_harness.benches.tron2.native_cabinet`。原厂 V2.8.7 控制器驱动双臂，Mani-Sim 控制轮组、升降柱和夹指。

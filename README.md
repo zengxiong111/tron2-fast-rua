@@ -6,6 +6,14 @@ This fork connects [Fast-RUA](https://github.com/roboterax/Fast-RUA) to the TRON
 
 ## Cabinet to table in Isaac Sim
 
+### One instruction and unannotated camera frames
+
+**The 500 g part stayed in the cabinet in all three new trials.** [Fast-RUA-4B-SFT received one task sentence](docs/tron2/single-task.md) and the original head and wrist images. Free decoding produced a written plan. With a fixed motor format and full history, it requested left gripper closure 14 times. Sampling from the latest view produced 11 gripper commands and three infeasible arm targets. None of the three trials produced a base command. [All 29 model calls](docs/tron2/single-task-run.json) match the [independent PhysX records](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json) by trace digest.
+
+### Earlier transfer with geometric guidance
+
+The earlier client supplied feasible actions, their predicted effects and the desired displacement in every distance question.
+
 **Fast-RUA-4B-SFT** uses native Isaac head and wrist images, depth measurements and robot feedback to select the part, angled grasp, chassis motion and landing area. The Harness checks reachability, rail clearance and finger loads. The model chooses among feasible poses and discrete travel distances without a fixed action sequence or supplied table coordinates.
 
 Start PhysX and RTX with the [Mani-Sim camera guide](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md), then follow the [client instructions](docs/tron2/native-cabinet.md) for `rua_harness.benches.tron2.native_cabinet`. The official V2.8.7 controller drives the arms. Mani-Sim controls the wheels, lift and fingers.

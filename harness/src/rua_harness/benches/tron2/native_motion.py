@@ -13,7 +13,7 @@ from tron2_sim.oem_gripper import DEFAULT_ROOT, _compile, _model_tree, set_oem_p
 from tron2_sim.oem_mobile import attach_dam
 from tron2_sim.reset import arm_limits
 
-from ..pose import rotation_of
+from ..pose import angles_of, rotation_of
 from .backend import Backend, _arm, _Unreachable
 from .dynamic import _intervals, _trajectory
 
@@ -42,6 +42,7 @@ class _Robot(Backend):
         self._initialize(_compile(tree, cameras=False), 0)
         self.cloud = None
         self._planes = {}
+        self.contact_zones = {}
         self.colliders = np.flatnonzero(self._arm_body[self.model.geom_bodyid] & (self.model.geom_contype != 0))
 
     def _near_mesh(self, geom, points, margin):
@@ -60,19 +61,25 @@ class _Robot(Backend):
                 return True
         return False
 
-    def _check(self, q, openings):
+    def _check(self, q, openings, *, translation=None):
         super()._check(q, openings)
         if self.cloud is None:
             return
         # Conservative oriented boxes around OEM collision meshes.
         margin = 0.003
         centres, rot, extents = _boxes(self.model, self._preview, self.colliders, margin)
+        if translation is not None:
+            centres += translation
         neighbours = self.cloud.query_ball_point(centres, np.linalg.norm(extents, axis=1))
         for i, indices in enumerate(neighbours):
             if indices:
-                local = (self.cloud.data[indices] - centres[i]) @ rot[i]
-                inside = local[(np.abs(local) <= extents[i]).all(axis=1)]
                 geom = self.colliders[i]
+                points = self.cloud.data[indices]
+                if geom in self.contact_zones:
+                    centre, radius = self.contact_zones[geom]
+                    points = points[np.linalg.norm(points - centre, axis=1) > radius]
+                local = (points - centres[i]) @ rot[i]
+                inside = local[(np.abs(local) <= extents[i]).all(axis=1)]
                 if len(inside) and self._near_mesh(geom, inside + self.model.geom_aabb[geom, :3], margin):
                     raise _Unreachable("arm intersects RGB-D obstacle points")
 
@@ -126,17 +133,19 @@ class NativeMotion:
             raise ValueError("obstacle_points_base must be finite Nx3")
         robot = self._robot
         robot.cloud = cKDTree(cloud, copy_data=True) if cloud.size else None
+        robot.contact_zones.clear()
         robot._q, robot._openings = q, openings
         robot.data.qpos[self._mobile] = mobile
         set_oem_pose(robot.model, robot.data, q, openings)
         robot._preview.qpos[:] = robot.data.qpos
         self._ready = True
 
-    def obstacles(self, frame, target):
-        """Return Nx3 points in the exposure's base_Link, excluding robot and grasp target.
+    def obstacles(self, frame, target=None):
+        """Return Nx3 points in the exposure's base_Link, excluding the robot and optional target.
 
         Call update with the exposure's feedback first. T maps OpenCV to world;
-        target is the visual top centre in world metres. Re-express the points
+        target is the visual top centre in world metres. Leave it unset to
+        keep all observed non-robot geometry. Re-express the points
         in the current base frame if the chassis moves before planning.
         """
         from .native_vision import _geometry
@@ -147,19 +156,20 @@ class NativeMotion:
         d, rays, origin = _geometry(depth, k, transform)
         if rgb.shape != (*d.shape, 3):
             raise ValueError("RGB and depth must be aligned")
-        target = np.array(finite_values(target, 3, "target"))
         v, u = np.nonzero(np.isfinite(d) & (d > 0))
         if not len(u):
             raise ValueError("no valid depth")
         world = origin + (np.c_[u, v, np.ones(len(u))] @ rays.T) * d[v, u, None]
-        # Estimate the visible top's radius within the measured jaw aperture.
-        # An invalid/occluded target never clears a blind hole in the cloud.
-        delta = world - target
-        radius = np.linalg.norm(delta[:, :2], axis=1)
-        near = (radius <= self._half_gap) & (np.abs(delta[:, 2]) < 0.003)
-        if near.sum() >= 8 and radius[near].min() < 0.006:
-            size = min(self._half_gap, np.quantile(radius[near], 0.99) + 0.003)
-            world = world[(radius > size) | (delta[:, 2] > 0.003) | (delta[:, 2] < -size)]
+        if target is not None:
+            target = np.array(finite_values(target, 3, "target"))
+            # Estimate the visible top's radius within the measured jaw aperture.
+            # An invalid/occluded target never clears a blind hole in the cloud.
+            delta = world - target
+            radius = np.linalg.norm(delta[:, :2], axis=1)
+            near = (radius <= self._half_gap) & (np.abs(delta[:, 2]) < 0.003)
+            if near.sum() >= 8 and radius[near].min() < 0.006:
+                size = min(self._half_gap, np.quantile(radius[near], 0.99) + 0.003)
+                world = world[(radius > size) | (delta[:, 2] > 0.003) | (delta[:, 2] < -size)]
         base = self._world_base
         points = (world - base[:3, 3]) @ base[:3, :3]
         points = points[np.linalg.norm(points, axis=1) <= 1.5]
@@ -189,6 +199,52 @@ class NativeMotion:
         self.tcp(arm)
         xyz, axes = self._robot._pose(self._robot.data, arm)
         return xyz + axes @ self._pad[arm]
+
+    @property
+    def lift_range(self):
+        return tuple(self._robot.model.joint("lift_Joint").range)
+
+    def angles(self, arm):
+        """Measured tool pitch, yaw and roll in degrees."""
+        self.tcp(arm)
+        return angles_of(self._robot._pose(self._robot.data, arm)[1])
+
+    def plan_pad(self, arm, centre, angles):
+        """Plan a direct move of the pad midpoint, without a pre-approach."""
+        self.tcp(arm)
+        xyz = np.asarray(centre) - rotation_of(*angles) @ self._pad[arm]
+        pitch, yaw, roll = angles
+        return self.plan(dict(arm=arm, xyz=xyz, pitch=pitch, yaw=yaw, roll=roll), approach=False)
+
+    def account_for_contact(self, row):
+        """A closed, loaded jaw may carry the surface between its own fingers.
+
+        Keep those samples as obstacles to all other links. The exception only
+        applies within one mechanical half-opening of the measured pad centre.
+        It never identifies an object or changes a motion target.
+        """
+        r = self._robot
+        r.contact_zones.clear()
+        if not {"net_jaw_contacts_n", "requested_openings"} <= row.keys():
+            return
+        for i, arm in enumerate(("left", "right")):
+            loads = row["net_jaw_contacts_n"][2 * i : 2 * i + 2]
+            if min(loads) > 1.0 and row["requested_openings"][i] < row["openings"][i]:
+                centre = self.pad_center(arm)
+                for geom in r.colliders:
+                    name = r.model.body(r.model.geom_bodyid[geom]).name
+                    if name.startswith(f"grasper_{'LR'[i]}_jaw_"):
+                        r.contact_zones[geom] = (centre, self._half_gap)
+
+    def check_drive(self, translations):
+        """Check both arms against measured points at successive chassis/torso offsets."""
+        self.tcp()
+        r = self._robot
+        try:
+            for offset in translations:
+                r._check(r._q, r._openings, translation=offset)
+        except _Unreachable as exc:
+            raise ValueError(str(exc)) from exc
 
     def candidates(self, target_base_xyz, arm="left"):
         """Endpoint-feasible tilted grasps around a measured top surface, in degrees and metres."""
@@ -222,7 +278,7 @@ class NativeMotion:
                 )
         return result
 
-    def plan(self, candidate) -> JointTrajectory:
+    def plan(self, candidate, *, approach=True) -> JointTrajectory:
         """Check an interpolated Cartesian move from the latest measured pose."""
         arm = candidate.get("arm", "left")
         start = self.tcp(arm)
@@ -234,7 +290,7 @@ class NativeMotion:
             robot._check(robot._q, robot._openings)
             knots = [robot._q]
             waypoints = [xyz]
-            if start[2] - xyz[2] > 0.06 and np.linalg.norm(start[:2] - xyz[:2]) > 0.05:
+            if approach and start[2] - xyz[2] > 0.06 and np.linalg.norm(start[:2] - xyz[:2]) > 0.05:
                 waypoints.insert(0, xyz + [0, 0, 0.035])
             for point in waypoints:
                 segment, _ = robot._path(arm, point, rot, "line", robot._openings, True, seed=knots[-1])

@@ -1,8 +1,18 @@
 # TRON2 Fast-RUA
 
-**English** · [简体中文](README.zh-CN.md) · [Gripper preview](#oem-gripper-preview) · [Dynamic pickup](#controller-driven-pickup) · [Model-driven pick and place](#model-driven-pick-and-place) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
+**English** · [简体中文](README.zh-CN.md) · [Isaac cabinet transfer](#cabinet-to-table-in-isaac-sim) · [Gripper preview](#oem-gripper-preview) · [Dynamic pickup](#controller-driven-pickup) · [Model-driven pick and place](#model-driven-pick-and-place) · [Pickup trials](#two-turn-pickup) · [Fast-RUA setup](#installation)
 
 This fork connects [Fast-RUA](https://github.com/roboterax/Fast-RUA) to the TRON2 dual-arm robot in simulation. Use the MuJoCo preview to check a pose or an API call. Use the RoboDojo experiment to measure a pickup with a parallel gripper.
+
+## Cabinet to table in Isaac Sim
+
+**Fast-RUA-4B-SFT** uses native Isaac head and wrist images, depth measurements and robot feedback to select the part, angled grasp, chassis motion and landing area. The Harness checks reachability, rail clearance and finger loads. The model chooses among feasible poses and discrete travel distances without a fixed action sequence or supplied table coordinates.
+
+Start PhysX and RTX with the [Mani-Sim camera guide](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md), then follow the [client instructions](docs/tron2/native-cabinet.md) for `rua_harness.benches.tron2.native_cabinet`. The official V2.8.7 controller drives the arms. Mani-Sim controls the wheels, lift and fingers.
+
+The [fourth trial](docs/tron2/native-cabinet-run.json) recorded 23 model calls and 12 action decisions. The model chose 50° pitch and −55° yaw to extract a **500 g** part with the left gripper. After two leftward moves it selected a new landing area and requested a 153 mm correction to the right. The Harness rejected an early `FINISH` while the gripper still held the part. The model chose to release on the next observation. [Independent physics checks](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/native-cabinet.json) confirmed **1.108 s** of stable placement.
+
+The first three development attempts did not complete the task. All four used the same sampled table position, an open cabinet, a fixed head and a translating base. This result covers one simulated layout.
 
 ## OEM gripper preview
 
@@ -94,6 +104,8 @@ Start 16 cm behind the work position. Fast-RUA chooses forward, backward or stop
 
 ### Cabinet extraction
 
+The command below runs the 260 g MuJoCo extraction example. For the 500 g full-body transfer use the [native Isaac camera client](#cabinet-to-table-in-isaac-sim).
+
 Use the DAM, camera and model setup above. The guard starts open. One of five fixtures holds a free stepped puck. Defaults of 68 mm upper diameter, 34 mm height, 260 g mass and 0.6 friction are assumptions. The model selects a bay and subsequent actions. Depth localizes the visible disk. The trial ends holding the part outside the cabinet and checks grip, height and clearance.
 
 ```bash
@@ -101,6 +113,9 @@ python -m rua_harness.benches.tron2.cabinet --dam-xml "$DAM_XML" --diameter 68 -
 ```
 
 [Trial results and limitations (Chinese)](docs/tron2/cabinet.zh-CN.md)
+
+The [live Isaac Sim cabinet client](docs/tron2/isaac-cabinet.md) uses a 500 g puck with a friction coefficient of 0.25.
+The [angled pickup and placement baseline](docs/tron2/angled-cabinet.md) uses a fixed table and action prerequisites.
 
 ## Two-turn pickup
 

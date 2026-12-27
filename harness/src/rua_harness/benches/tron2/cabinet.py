@@ -64,13 +64,101 @@ def locate(frame, slot):
     return (pts.max(0) + pts.min(0)) / 2
 
 
-def run(args):
-    cfg = Cabinet(
-        diameter=args.diameter / 1000, mass=args.mass / 1000, friction=args.friction, height=args.height / 1000
+def _score(cfg, final, trace):
+    x, y, z = final["red_block_m"]
+    tail = [r for r in trace if r["step_id"] >= final["step_id"] - 500] + [final]
+    held = all(min(r["left"]["pad_forces_n"]) > 0 for r in tail)
+    margin = cfg.front - x - cfg.diameter / 2
+    return dict(
+        success=held and margin > 0.01 and z > cfg.center[2] + 0.02,
+        held=held,
+        clearance_m=margin,
+        final_m=[x, y, z],
+        rise_m=z - cfg.center[2],
     )
-    backend = DynamicBackend(dam_xml=args.dam_xml, cabinet=cfg)
-    session = Tron2Session(backend, "Extract silver puck from open cabinet")
-    rec = Records(args.out, session.info, name="cabinet")
+
+
+def _standard(robot, decide, turns, target, world, p, backend):
+    n = round((p[0] - 0.478 - 0.007) / 0.004)
+    slide = float(np.clip(-0.445 - p[2], 0, 0.08))
+    if not 25 <= n <= 50:
+        raise ValueError("outside docking range")
+    history = []
+    state = "starting position"
+    for _ in range(12):
+        arm = robot.state().left
+        contacts = arm["contacts"]
+        obs = robot.image("head" if not history else "left_wrist")
+        prompt = f"{MENU}\nCompleted: {', '.join(history) or 'none'}\nCurrent position: {state}. Finger contacts: {contacts}.\nNext action:"
+        name = decide(
+            prompt,
+            cv2.resize(obs, (224, 168)),
+            ["ABORT", "CLOSE", "DESCEND", "DOCK", "FINISH", "INSERT", "LIFT", "STAGE", "WITHDRAW"],
+        )
+        if name == "FINISH":
+            break
+        if name in history or name == "ABORT":
+            raise ValueError("policy stopped or repeated")
+        # Contact can change while the policy is choosing an action.
+        if name in ("LIFT", "WITHDRAW") and robot.state().left["contacts"] != 2:
+            raise ValueError("missing bilateral contact")
+        if name in ("DOCK", "WITHDRAW"):
+            if (name == "DOCK" and history) or (name == "WITHDRAW" and "LIFT" not in history):
+                raise ValueError("invalid chassis motion")
+            kwargs = dict(
+                vx=0.10 if name == "DOCK" else -0.09, vy=0, wz=0, lift=slide, n=int(n) if name == "DOCK" else 61
+            )
+            turns[-1]["call"] = dict(tool="drive", args=kwargs)
+            result = robot.drive(**kwargs)
+            if max(map(abs, result["wheels_rad_s"])) > 0.1:
+                raise ValueError("brake failed")
+            state = "docked" if name == "DOCK" else "outside cabinet"
+        else:
+            if "DOCK" not in history:
+                raise ValueError("not docked")
+            rot, offset = world(robot.state().mobile)
+            x, y, z = rot.inv().apply(target - offset)
+            y += 0.009
+            poses = {
+                "STAGE": ([0.32, y, z + 0.050], "staged pose"),
+                "INSERT": ([x, y, z + 0.050], "above puck"),
+                "DESCEND": ([x, y, z + 0.005], "grasp depth"),
+                "LIFT": ([x, y, z + getattr(backend, "lift_offset_m", 0.050)], "lifted clear of ring"),
+            }
+            if name == "CLOSE":
+                call = dict(tool="gripper", args=dict(arm="left", opening="close", force=80, speed=35))
+                state = "grasp depth, close commanded"
+            else:
+                pos, state = poses[name]
+                call = dict(
+                    tool="goto",
+                    args=dict(arm="left", xyz=pos, pitch=60, yaw=-90, roll=0, path="line", gentle=True),
+                )
+            turns[-1]["call"] = call
+            result = dispatch(robot, json.dumps(call)).result
+            if not result.get("ok", True):
+                turns[-1].update(result=result, step=backend._feedback["step_id"])
+                raise RuntimeError(f"motion failed: {result}")
+        turns[-1].update(result=result, step=backend._feedback["step_id"])
+        history.append(name)
+    else:
+        raise RuntimeError("turn budget")
+
+
+def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabinet"):
+    cfg = Cabinet(
+        diameter=args.diameter / 1000,
+        mass=args.mass / 1000,
+        friction=args.friction,
+        height=args.height / 1000,
+        side_table=getattr(args, "angled", False),
+    )
+    backend = backend_factory(dam_xml=args.dam_xml, cabinet=cfg)
+    session = Tron2Session(
+        backend,
+        "Place the cabinet puck on the side table" if cfg.side_table else "Extract silver puck from open cabinet",
+    )
+    rec = Records(args.out, session.info, name=record_name)
     turns = []
     report = dict(success=False, scene=asdict(cfg), model=args.model)
     print(rec.dir, flush=True)
@@ -84,10 +172,11 @@ def run(args):
                 return choose(client, args.model, rec, turns, prompt, rgb, options, deadline)
 
             frame = backend.frames()["head"]
+            # Match the image's base pose, even if the chassis settles during inference.
+            start = backend._feedback["mobile"]
             rec.frames("start", {"head": frame.rgb})
             slot = int(decide(FIND, rack_view(frame), list("12345"))) - 1
             p = locate(frame, slot)
-            start = robot.state().mobile
             turns[-1].update(surface=p.tolist())
 
             def world(s):
@@ -98,83 +187,17 @@ def run(args):
 
             rot, offset = world(start)
             target = rot.apply(p) + offset
-            n = round((p[0] - 0.478 - 0.007) / 0.004)
-            slide = float(np.clip(-0.445 - p[2], 0, 0.08))
-            if not 25 <= n <= 50:
-                raise ValueError("outside docking range")
-            history = []
-            state = "starting position"
-            for _ in range(12):
-                arm = robot.state().left
-                contacts = arm["contacts"]
-                obs = robot.image("head" if not history else "left_wrist")
-                prompt = f"{MENU}\nCompleted: {', '.join(history) or 'none'}\nCurrent position: {state}. Finger contacts: {contacts}.\nNext action:"
-                name = decide(
-                    prompt,
-                    cv2.resize(obs, (224, 168)),
-                    ["ABORT", "CLOSE", "DESCEND", "DOCK", "FINISH", "INSERT", "LIFT", "STAGE", "WITHDRAW"],
-                )
-                if name == "FINISH":
-                    break
-                if name in history or name == "ABORT":
-                    raise ValueError("policy stopped or repeated")
-                if name in ("LIFT", "WITHDRAW") and contacts != 2:
-                    raise ValueError("missing bilateral contact")
-                if name in ("DOCK", "WITHDRAW"):
-                    if (name == "DOCK" and history) or (name == "WITHDRAW" and "LIFT" not in history):
-                        raise ValueError("invalid chassis motion")
-                    kwargs = dict(
-                        vx=0.10 if name == "DOCK" else -0.09, vy=0, wz=0, lift=slide, n=int(n) if name == "DOCK" else 61
-                    )
-                    turns[-1]["call"] = dict(tool="drive", args=kwargs)
-                    result = robot.drive(**kwargs)
-                    if max(map(abs, result["wheels_rad_s"])) > 0.1:
-                        raise ValueError("brake failed")
-                    state = "docked" if name == "DOCK" else "outside cabinet"
-                else:
-                    if "DOCK" not in history:
-                        raise ValueError("not docked")
-                    rot, offset = world(robot.state().mobile)
-                    x, y, z = rot.inv().apply(target - offset)
-                    poses = {
-                        "STAGE": ([0.32, y + 0.009, z + 0.050], "staged pose"),
-                        "INSERT": ([x, y + 0.009, z + 0.050], "above puck"),
-                        "DESCEND": ([x, y + 0.009, z + 0.005], "grasp depth"),
-                        "LIFT": ([x, y + 0.009, z + 0.050], "lifted clear of ring"),
-                    }
-                    if name == "CLOSE":
-                        call = dict(tool="gripper", args=dict(arm="left", opening="close", force=80, speed=35))
-                        state = "grasp depth, close commanded"
-                    else:
-                        pos, state = poses[name]
-                        call = dict(
-                            tool="goto",
-                            args=dict(arm="left", xyz=pos, pitch=60, yaw=-90, roll=0, path="line", gentle=True),
-                        )
-                    turns[-1]["call"] = call
-                    result = dispatch(robot, json.dumps(call)).result
-                    if not result.get("ok", True):
-                        raise RuntimeError("motion failed")
-                turns[-1].update(result=result, step=backend._feedback["step_id"])
-                history.append(name)
+            if getattr(args, "angled", False):
+                from .angled_cabinet import control
+
+                settings = dict(zip(("pitch", "yaw", "roll", "dx", "dy", "dz", "lift_m"), args.approach))
+                report["approach"] = settings
+                control(robot, decide, turns, target, world, **settings)
             else:
-                raise RuntimeError("turn budget")
+                _standard(robot, decide, turns, target, world, p, backend)
         backend.driver.wait(15)
         backend.close()
-        final = backend._feedback
-        rec.write_json("final.json", final)
-        trace = backend.driver.trace
-        x, y, z = final["red_block_m"]
-        tail = [r for r in trace if r["step_id"] >= final["step_id"] - 500] + [final]
-        held = all(min(r["left"]["pad_forces_n"]) > 0 for r in tail)
-        margin = cfg.front - x - cfg.diameter / 2
-        report.update(
-            success=held and margin > 0.01 and z > cfg.center[2] + 0.02,
-            held=held,
-            clearance_m=margin,
-            final_m=[x, y, z],
-            rise_m=z - cfg.center[2],
-        )
+        report.update(score(cfg, backend._feedback, backend.driver.trace))
         print(report, flush=True)
     except Exception as exc:
         report["error"] = str(exc)
@@ -183,6 +206,7 @@ def run(args):
         try:
             session.close()
         finally:
+            rec.write_json("final.json", backend._feedback)
             rec.write_json("trace.json", backend.driver.trace)
             rec.write_json("transcript.json", turns)
             rec.write_json("result.json", dict(report, motions=backend.motions))
@@ -190,17 +214,31 @@ def run(args):
     return report["success"]
 
 
-if __name__ == "__main__":
+def main(argv=None, *, backend_factory=DynamicBackend, score=_score, record_name="cabinet", scene=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--dam-xml", type=Path, required=True)
-    parser.add_argument("--out", type=Path, default=Path("results/cabinet"))
+    parser.add_argument("--out", type=Path, default=Path("results") / record_name)
     parser.add_argument("--api-base", default="http://127.0.0.1:18187/v1")
     parser.add_argument("--model", default="Fast-RUA-4B-SFT")
-    parser.add_argument("--diameter", type=float, default=68, help="mm")
-    parser.add_argument("--height", type=float, default=34, help="mm")
-    parser.add_argument("--mass", type=float, default=260, help="grams")
-    parser.add_argument("--friction", type=float, default=0.6)
+    cfg = scene or Cabinet()
+    for key, unit in (("diameter", "mm"), ("height", "mm"), ("mass", "grams"), ("friction", None)):
+        value = getattr(cfg, key) * (1000 if unit else 1)
+        parser.add_argument(f"--{key}", type=float, default=value, choices=[value] if scene else None, help=unit)
+    if scene is not None:
+        parser.add_argument("--angled", action="store_true", help="Tilted approach and column-assisted lift")
+        parser.add_argument(
+            "--approach",
+            type=float,
+            nargs=7,
+            metavar=("PITCH", "YAW", "ROLL", "DX", "DY", "DZ", "LIFT"),
+            default=(50.0, -55.0, 0.0, -0.005162, 0.007372, 0.002, 0.034),
+            help="Degrees and metres, for --angled",
+        )
     camera_option(parser)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     with camera_selection(args.camera_bundle):
-        raise SystemExit(0 if run(args) else 1)
+        return 0 if run(args, backend_factory=backend_factory, score=score, record_name=record_name) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

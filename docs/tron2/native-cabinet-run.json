@@ -1,0 +1,93 @@
+{
+  "episode": "native-cabinet-500g",
+  "attempt": 4,
+  "trace_sha256": "95ba406230309dc74b9fbdd0615386463c43fe94a5687863079d74dc775cfc13",
+  "model": "Fast-RUA-4B-SFT",
+  "inferences": 23,
+  "action_decisions": 12,
+  "rgbd_frames": 36,
+  "initial_top_center_error_mm": 0.559,
+  "decisions": [
+    {
+      "step_id": 1565,
+      "action": "DOCK",
+      "source_proposal": 1,
+      "requested_mm": 147,
+      "measured_chassis_delta_xy_mm": [
+        152.3,
+        -0.0
+      ]
+    },
+    {
+      "step_id": 5285,
+      "action": "REACH",
+      "pitch_deg": 50,
+      "yaw_deg": -55
+    },
+    {
+      "step_id": 9759,
+      "action": "CLOSE"
+    },
+    {
+      "step_id": 10764,
+      "action": "RAISE",
+      "requested_mm": 38
+    },
+    {
+      "step_id": 12914,
+      "action": "BACK",
+      "requested_mm": 308,
+      "measured_chassis_delta_xy_mm": [
+        -313.0,
+        0.0
+      ]
+    },
+    {
+      "step_id": 17674,
+      "action": "LEFT",
+      "requested_mm": 333,
+      "measured_chassis_delta_xy_mm": [
+        25.1,
+        323.9
+      ]
+    },
+    {
+      "step_id": 21319,
+      "action": "LEFT",
+      "support_proposal": 1,
+      "requested_mm": 442,
+      "measured_chassis_delta_xy_mm": [
+        10.7,
+        451.0
+      ]
+    },
+    {
+      "step_id": 25904,
+      "action": "RIGHT",
+      "support_proposal": 1,
+      "requested_mm": 153,
+      "measured_chassis_delta_xy_mm": [
+        -4.2,
+        -158.3
+      ]
+    },
+    {
+      "step_id": 29429,
+      "action": "LOWER",
+      "requested_mm": 25
+    },
+    {
+      "step_id": 31599,
+      "action": "FINISH",
+      "refused": "still gripping the workpiece"
+    },
+    {
+      "step_id": 32039,
+      "action": "OPEN"
+    },
+    {
+      "step_id": 32934,
+      "action": "FINISH"
+    }
+  ]
+}

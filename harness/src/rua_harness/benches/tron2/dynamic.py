@@ -73,6 +73,10 @@ class DynamicBackend(Backend):
             if rig is not None:
                 rig.close()
             raise
+        self._start_driver(step_limit, rig)
+
+    def _start_driver(self, step_limit, rig=None):
+        """Attach the planning copy to an initialized physics driver."""
         self.motions = []
         self._closed = False
         self._failure = None

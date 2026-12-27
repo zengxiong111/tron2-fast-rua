@@ -1,8 +1,18 @@
 # TRON2 Fast-RUA
 
-[English](README.md) · **简体中文** · [夹爪预演](#原厂夹爪预演) · [闭环抓取](#原厂控制器闭环抓取) · [模型自主搬放](#模型自主搬放) · [抓取实测](#两轮抓取实验) · [Fast-RUA 安装](#安装)
+[English](README.md) · **简体中文** · [Isaac 取件放桌](#isaac-sim-柜内取件放桌) · [夹爪预演](#原厂夹爪预演) · [闭环抓取](#原厂控制器闭环抓取) · [模型自主搬放](#模型自主搬放) · [抓取实测](#两轮抓取实验) · [Fast-RUA 安装](#安装)
 
 本仓库将 [Fast-RUA](https://github.com/roboterax/Fast-RUA) 接入 TRON2 双臂仿真。检查姿态或调试动作接口时，可用 MuJoCo 预演。要测量平行夹爪能否提起剪刀，可运行 RoboDojo 实验。
+
+## Isaac Sim 柜内取件放桌
+
+**Fast-RUA-4B-SFT** 根据 Isaac 原生头部和双腕彩色图像、深度测量及机器人反馈，选择工件、斜向抓姿、底盘运动和桌面落点。Harness 按可达性、横梁净空和夹指载荷筛选动作，模型从候选抓姿与离散位移中选择。策略没有固定动作顺序，也不接收预设桌位。
+
+先按 [Mani-Sim 实时相机指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)启动 PhysX 和 RTX 服务，再按[运行说明](docs/tron2/native-cabinet.md#中文)启动 `rua_harness.benches.tron2.native_cabinet`。原厂 V2.8.7 控制器驱动双臂，Mani-Sim 控制轮组、升降柱和夹指。
+
+[第四轮决策记录](docs/tron2/native-cabinet-run.json)包含 23 次推理和 12 次动作决策。模型选择俯仰 50°、偏航 −55°，用左夹爪取出 **500 克**工件。两次左移后，模型从新视角重新选点，选择向右修正 153 毫米。系统拦截了仍夹持时的 `FINISH` 请求，模型再次观察后选择松爪。[独立物理评测](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/native-cabinet.json)确认工件在桌面连续稳定了 **1.108 秒**。
+
+前三轮调试未完成任务。四轮使用同一随机桌位，柜门预先打开，头部固定，底盘只做平移。这个结果只覆盖该仿真布局。
 
 ## 原厂夹爪预演
 
@@ -94,6 +104,8 @@ python -m rua_harness.benches.tron2 --agent --dam-xml "$DAM_XML" --mirror --max-
 
 ### 柜中取件
 
+以下为 MuJoCo 的 260 克取件示例。要运行 500 克整机闭环搬放，请使用 [Isaac 原生相机入口](#isaac-sim-柜内取件放桌)。
+
 沿用上面的 DAM、相机和模型服务。柜门预先打开，五个孔位中的一个装有自由阶梯圆件。默认上部直径 68 mm、高 34 mm、质量 260 g、摩擦系数 0.6，均为照片估算或仿真假设。头部 RGB 选择孔位，深度拟合可见圆面，模型逐轮选择动作。退出后检查双指接触、抬升和柜口余量。任务到持件退出结束。
 
 ```bash
@@ -101,6 +113,9 @@ python -m rua_harness.benches.tron2.cabinet --dam-xml "$DAM_XML" --diameter 68 -
 ```
 
 [取件实测与局限](docs/tron2/cabinet.zh-CN.md)
+
+[Isaac Sim 在线取件客户端](docs/tron2/isaac-cabinet.md#中文)使用 500 g 工件，摩擦系数为 0.25。
+[斜向取件与旁桌放置基线](docs/tron2/angled-cabinet.md#中文)使用固定桌位和动作前置条件。
 
 ## 两轮抓取实验
 

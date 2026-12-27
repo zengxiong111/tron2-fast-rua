@@ -12,6 +12,7 @@ import numpy as np
 
 from ...runtime.episode import Settings
 from ...runtime.records import Records
+from .camera_options import camera_option, camera_selection
 from .proxy import Robot
 from .session import Tron2Episode, Tron2Session
 
@@ -126,13 +127,20 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, default=Path("output/fast_rua/tron2_sim"))
     parser.add_argument("--instruction")
     parser.add_argument("--prompt", choices=("tron2",), default="tron2", help="simulated six-chapter interface")
+    parser.add_argument("--mirror", action="store_true", help="mirror DAM cube layout for right-hand transfer")
+    parser.add_argument("--dam-xml", type=Path, help="DAM_TRON2A/xml/robot.xml for mobile --agent")
     parser.add_argument("--model")
     parser.add_argument("--sam3-url", default="")
     parser.add_argument("--max-steps", type=int, default=15000)
     parser.add_argument("--max-turns", type=int, default=36)
     parser.add_argument("--budget-s", type=float, default=600)
     parser.add_argument("--images-max", type=int, choices=(12, 20), default=20)
+    camera_option(parser)
     args = parser.parse_args(argv)
+    if args.mirror and not args.dam_xml:
+        parser.error("--mirror requires --dam-xml")
+    if args.dam_xml and not args.agent:
+        parser.error("--dam-xml requires --agent")
     if args.open_gripper and not args.pickup:
         parser.error("--open-gripper requires --pickup")
     if args.smoke and args.dynamic:
@@ -153,19 +161,24 @@ def main(argv=None):
         parser.error("budgets must be positive and finite")
 
     try:
-        if dynamic:
-            from .dynamic import DynamicBackend
-            from .pickup import TASK, pickup
+        with camera_selection(args.camera_bundle):
+            if dynamic:
+                from .dynamic import DynamicBackend
+                from .pickup import TASK, pickup
 
-            backend = DynamicBackend(args.root, runtime=args.runtime, step_limit=args.max_steps)
-            task = TASK + (
-                " Then move it 8 cm along +Y, set it down and retreat." if args.pick_place or args.agent else ""
-            )
-        else:
-            from .backend import Backend
+                backend = DynamicBackend(
+                    args.root, runtime=args.runtime, step_limit=args.max_steps, dam_xml=args.dam_xml, mirror=args.mirror
+                )
+                task = TASK + (
+                    " Then move it 8 cm along +Y, set it down and retreat." if args.pick_place or args.agent else ""
+                )
+                if args.mirror:
+                    task = task.replace("left gripper", "right gripper").replace("+Y", "-Y")
+            else:
+                from .backend import Backend
 
-            backend = Backend(args.root, step_limit=args.max_steps)
-            task = DEFAULT_TASK
+                backend = Backend(args.root, step_limit=args.max_steps)
+                task = DEFAULT_TASK
     except ModuleNotFoundError as exc:
         parser.error(f"{exc}. Install harness/requirements-tron2.txt and use the matching tron2-mani-sim checkout.")
     except FileNotFoundError as exc:

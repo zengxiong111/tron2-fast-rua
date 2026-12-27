@@ -57,7 +57,7 @@ TRON2_RUN_OEM_VM=1 python -m pytest -q harness/tests
 | `--pick-place` | 抓取达标后沿基座 +Y 搬运 80 mm，途中保持双指夹持。下降、松爪、撤回，再等待 0.6 秒。搬运水平误差和最终三维位置误差均小于 10 mm，最终高度与初始值相差小于 1 mm，指块接触力归零 |
 
 - [动作后端](../../harness/src/rua_harness/benches/tron2/dynamic.py)将经过限位与碰撞采样的 IK 路点送入 ServoJ，使用反馈判定到位。控制器内部的 `diagnostics.unchecked` 表示未注册其可选路径验证回调。Harness 在提交前独立检查路径，驱动另查腕部联动限位。预检允许指夹与目标接触，夹持时在独立副本里预测负载随手部运动的位置。真实仿真中的物体始终由接触、摩擦与重力驱动。
-- 原厂 Arm 插件控制手臂。宿主用速度受限的 PD 控制夹爪，`speed=50` 时参考全行程用时 0.30 秒，`force=50` 对应 1 N·m 转矩上限。指块滑动摩擦系数为 1.0，扭转摩擦参数为 0.005 m。以上均为仿真设定。固定头部和腕相机外参未做真机标定。
+- 原厂 Arm 插件控制手臂。宿主用速度受限的 PD 控制夹爪，`speed=50` 时参考全行程用时 0.30 秒，`force=50` 对应 1 N·m 转矩上限。指块滑动摩擦系数为 1.0，扭转摩擦参数为 0.005 m。以上均为仿真设定。相机挂载来源见 camera_profile.json。
 - 物理线程按 1 ms 仿真步交换反馈，推理期间也持续运行。`dry_run=True` 不下发控制目标，不扣动作预算。`step` 是名义 40 ms 动作单位，不包含规划、渲染和稳定等待。实际时间见 `evaluation` 和 `trace.json`。
 - `robot.state().left["contacts"]` 只统计与外物接触的夹指数。触桌也可能读到 2。红块真值、专用接触力和评测结果不作为策略输入。每次 `image` 或无掩码 `look` 更新同步观测，后续反投影沿用该帧。
 - 每次运行生成 `result.json`、`states.jsonl`、`events.jsonl`、三路 `frames/` 和每 40 ms 采样的 `trace.json`。固定策略不调用语言模型。Linux 的 `--dynamic` 可与 `--script` 或 `--api-base` 配合使用，加载动态版六章提示词，目标为抓起并保持。预演和动力学都拒绝 `contact=True`。
@@ -99,7 +99,7 @@ python -m rua_harness.benches.tron2 --prompt tron2 \
 
 ## 静态预演与真机的边界
 
-- `robot.state()` 的抓取点位于 SDK TCP 局部 −Z 方向 30 mm 处，单位 m，坐标系为 `base_Link`。关节角为 rad，工具角为度。两臂从部署版 Prepare 姿态开始，头部俯仰 0.78 rad。底座固定，腕部相机外参为示意值。
+- `robot.state()` 的抓取点位于 SDK TCP 局部 −Z 方向 30 mm 处，单位 m，坐标系为 `base_Link`。关节角为 rad，工具角为度。两臂从部署版 Prepare 姿态开始，头部俯仰 0.78 rad。默认底座固定，移动模式下相机随底座运动。
 - `robot.goto` 支持绝对、相对、姿态、同步夹爪、预演和慢速计步。直线模式对位置和旋转插值，逐点求解有界 IK。摆动模式对关节插值。自动模式先试直线。按关节最大增量 0.02 rad 和开度最大增量 0.025 采样，检查联动腕限位、双臂、桌面和方块碰撞。离散检查与计步均为仿真估计，无法代替真机规划和现场检查。
 - `robot.gripper` 使用 0 到 1 的开度。独立的 `speed` 和 `force` 参数为 0 到 100 的整数，默认均为 50，只记录设置。开度宽度使用部署版分段估计，`robot.state().left["mesh_gap_m"]` 是刚性网格间隙。全开请求返回 `holding=False`，其他请求返回 `None`。
 - `robot.home` 保留开度。`robot.wait` 按 40 ms 计步。`contact=True` 会被拒绝。运动学预演不处理软指、接触力、滑落、原厂控制器响应或真实时间。

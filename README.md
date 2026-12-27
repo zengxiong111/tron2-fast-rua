@@ -23,9 +23,22 @@ export PYTHONPATH="$PWD/harness/src:$PWD/../tron2-mani-sim"
 python -m rua_harness.benches.tron2 --smoke --out results/tron2-oem
 ```
 
-Check `smoke_passed` in the run's `result.json` and inspect `frames/`. The fixed test locates two blocks, closes and opens a gripper, moves both hands 10 cm above the blocks and returns home. It runs without an LLM, a controller VM or robot hardware. The blocks are fixed and wrist mounts are approximate. This checks kinematics only. It cannot establish grasp force or pickup success.
+Check `smoke_passed` in the run's `result.json` and inspect `frames/`. The fixed test locates two blocks, closes and opens a gripper, moves both hands 10 cm above the blocks and returns home. It runs without an LLM, a controller VM or robot hardware. The blocks are fixed. This checks kinematics only. It cannot establish grasp force or pickup success.
 
 [Harness setup and Linux model runs (Chinese)](docs/tron2/harness.zh-CN.md) · [Interface comparison (Chinese)](docs/tron2/alignment.zh-CN.md)
+
+### Head and wrist cameras
+
+The three RGB-D views accept the [deployment calibration bundle](https://github.com/bcTiann/Fast-RUA-TRON2/blob/67b8b5ffa7c4a6dbe4f1d0c485ed43976e578ef0/harness/src/rua_harness/real/tron2/calibration.py). Set `TRON2_CAMERA_BUNDLE` to `calibration_bundle.json` and keep the original intrinsic and extrinsic JSON files beside it. Calibration data stays outside Git. After explicit selection, discovery checks the default path below and then `~/.local/share/tron2/active/sp_vision/data/final_calibration_20261209/calibration_bundle.json`. Missing automatic paths select nominal geometry. Invalid explicit paths fail. Set `TRON2_CAMERA_BUNDLE=nominal` for the previous views.
+
+`head`, `left_wrist` and `right_wrist` follow the head pitch and two wrist roll links. Poses use exposure-time joints and calibration offsets. Rectified frames use color-camera intrinsics and optical Z depth in metres. Optical axes point right, down and forward. The simulated DAM shares DACH upper-body mounts and uses the moving `base_Link` transform. A different physical unit needs its own calibration.
+
+```bash
+export TRON2_CAMERA_BUNDLE="$HOME/tron2_camera_calibration/sp_vision/data/final_calibration_20261209/calibration_bundle.json"
+python -m rua_harness.benches.tron2 --smoke --camera-bundle "$TRON2_CAMERA_BUNDLE" --out results/cameras
+```
+
+Check the source and bundle fingerprint in `camera_profile.json` and exposure poses in `events.jsonl`.
 
 ## Controller-driven pickup
 
@@ -64,6 +77,30 @@ python -m rua_harness.benches.tron2 --agent --max-turns 14 --out results/agent
 ```
 
 Fast-RUA identifies the red cube in the head image and selects one action per turn from wrist RGB, pose, finger feedback and action history. The Harness proposes two saturated objects, projects the chosen pixel using depth and supplies grasp poses and an 80 mm transfer offset. This mode is specific to the two-block scene and executes no generated Python. Review `transcript.json` and `pictures/` for model inputs and outputs. The [judge](harness/src/rua_harness/benches/tron2/judge.py) scores continuous grip, lift, transport, release, settling and retreat from `trace.json` and `final.json`.
+
+### DAM mobile manipulator
+
+Keep the model service, OEM grasper meshes and V2.8.7 guest configured above. Use a Mani-Sim checkout with `tron2_sim/oem_mobile.py`. Fetch the [DAM description](https://github.com/limxdynamics/tron2-robot-description/tree/0b68a827353edadec31fcbc06a6c731310654a45/tron2a/DAM_TRON2A) below or skip the Git steps and set `DAM_XML="$TRON2_RUNTIME/build/DAM_TRON2A/xml/robot.xml"` for the matching firmware assets.
+
+```bash
+git clone https://github.com/limxdynamics/tron2-robot-description.git ../tron2-robot-description
+git -C ../tron2-robot-description checkout 0b68a827353edadec31fcbc06a6c731310654a45
+export DAM_XML="$PWD/../tron2-robot-description/tron2a/DAM_TRON2A/xml/robot.xml"
+python -m rua_harness.benches.tron2 --agent --dam-xml "$DAM_XML" --max-turns 14 --out results/mobile
+python -m rua_harness.benches.tron2 --agent --dam-xml "$DAM_XML" --mirror --max-turns 14 --out results/mobile
+```
+
+Start 16 cm behind the work position. Fast-RUA chooses forward, backward or stop from head RGB and measured depth. The Harness computes travel and slide targets. Mani-Sim drives and brakes the chassis. A fresh red cube selection determines the arm. The default trial transfers 8 cm along +Y with the left arm. `--mirror` swaps the blocks and tests the right arm along −Y. Each trial uses one hand after a straight approach to a fixed workbench. Inspect `evaluation.mobile` in `result.json`, world-frame placement error and the decisions in `transcript.json`.
+
+### Cabinet extraction
+
+Use the DAM, camera and model setup above. The guard starts open. One of five fixtures holds a free stepped puck. Defaults of 68 mm upper diameter, 34 mm height, 260 g mass and 0.6 friction are assumptions. The model selects a bay and subsequent actions. Depth localizes the visible disk. The trial ends holding the part outside the cabinet and checks grip, height and clearance.
+
+```bash
+python -m rua_harness.benches.tron2.cabinet --dam-xml "$DAM_XML" --diameter 68 --height 34 --mass 260 --friction 0.6 --out results/cabinet
+```
+
+[Trial results and limitations (Chinese)](docs/tron2/cabinet.zh-CN.md)
 
 ## Two-turn pickup
 

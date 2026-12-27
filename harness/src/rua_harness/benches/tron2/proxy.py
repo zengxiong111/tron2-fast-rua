@@ -39,6 +39,7 @@ class _State(Status):
         super().__init__(data["step"], data["step_limit"], {s: _Arm(s, data[s]) for s in ("left", "right")})
         self.head = data["head"]
         self.table_z = data["table_z"]
+        self.mobile = data.get("mobile")
 
     def __getitem__(self, arm):
         return self.head if arm == "head" else self.arms[arm]
@@ -107,3 +108,11 @@ class Robot(BimanualRobot):
     def home(self, arm="both"):
         """Return selected arm(s) to Prepare."""
         return super().home(arm)
+
+
+class MobileRobot(Robot):
+    """Simulation-only DAM controls outside the deployment interface."""
+
+    def drive(self, vx, vy, wz, lift, n):
+        """DAM chassis m/s, rad/s, slide m (positive down), 40 ms intervals then brake."""
+        return self._call("drive", (vx, vy, wz, lift, n), {})

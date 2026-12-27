@@ -20,6 +20,7 @@ from ...kernel.host import CallFailed
 from ...motion.driver import GRIP_ACTIONS, MotionError, parse_opening
 from ...robot.results import Grip, Homing, Move, Waited
 from ..pose import angles_of, rotation_of, shown_angles, turn_deg
+from .vision import camera_capture
 
 # Fast-RUA-TRON2 67b8b5f: native_actions.PREPARE, real_session._SDK_FROM_RUA_TOOL.
 ARMS = ("left", "right")
@@ -84,6 +85,7 @@ class Backend:
         self._goals = [None, None]
         self._settings = [None, None]
         self._rig = self._frames = None
+        self._camera_log = None
         self._joints = np.array([m.joint(name).id for name in NAMES[:14]]).reshape(2, 7)
         self._bounds = m.jnt_range[self._joints].copy()
         # Deployment IK has narrower shoulder roll limits than this MJCF.
@@ -136,12 +138,29 @@ class Backend:
     def _capture_step(self):
         return self.step
 
+    def record_cameras(self, rec):
+        """Use the compiled model's profile, even if CLI environment overrides have expired."""
+        from tron2_sim.oem_camera import camera_profile
+
+        rec.write_json("camera_profile.json", camera_profile(self.model))
+        self._camera_log = rec.event
+        self._frames = None
+
+    @staticmethod
+    def _camera_rig(model, *, process=False):
+        return MuJoCoRGBD(
+            model,
+            joints=NAMES[:14],
+            tcp_sites=("grasp30_left", "grasp30_right"),
+            width=640,
+            height=480,
+            process=process,
+        )
+
     def frames(self):
         if self._frames is None:
             if self._rig is None:
-                self._rig = MuJoCoRGBD(
-                    self.model, joints=NAMES[:14], tcp_sites=("grasp30_left", "grasp30_right"), width=640, height=480
-                )
+                self._rig = self._camera_rig(self.model)
             state = self.state()
             observation = self._rig.try_capture(
                 self.data,
@@ -153,7 +172,10 @@ class Backend:
             base = self.data.body("base_Link")
             T = np.eye(4)
             T[:3, :3], T[:3, 3] = base.xmat.reshape(3, 3), base.xpos
-            self._frames = {name: observation.camera_in_base(name, T) for name in CAMERAS}
+            frames = {name: observation.camera_in_base(name, T) for name in CAMERAS}
+            if self._camera_log is not None:
+                self._camera_log(camera_capture(self.step, observation, T, frames))
+            self._frames = frames
         return self._frames
 
     def close(self):
@@ -161,6 +183,7 @@ class Backend:
             self._rig.close()
             self._rig = None
         self._frames = None
+        self._camera_log = None
 
     def _observe(self):
         """Dynamic hosts copy the current plant state before planning."""

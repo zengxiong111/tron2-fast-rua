@@ -28,7 +28,8 @@ def _score(frame):
     initial = frame["initial_red_block_m"]
     final = frame["red_block_m"]
     lift = final[2] - initial[2]
-    forces = frame["left"]["pad_forces_n"]
+    arm = frame.get("task_arm", "left")
+    forces = frame[arm]["pad_forces_n"]
     hold = frame["continuous_hold_s"]
     return {
         "source": "mujoco_contacts",
@@ -38,7 +39,7 @@ def _score(frame):
         "initial_red_block_m": initial,
         "final_red_block_m": final,
         "lift_m": lift,
-        "left_pad_forces_n": forces,
+        f"{arm}_pad_forces_n": forces,
         "continuous_hold_s": hold,
         "physics_step": frame["step_id"],
         "sim_time_s": frame["sim_time_s"],
@@ -51,17 +52,33 @@ class DynamicBackend(Backend):
 
     dynamic = True
 
-    def __init__(self, root=None, *, runtime=None, step_limit=15000):
+    def __init__(self, root=None, *, runtime=None, step_limit=15000, dam_xml=None, mirror=False, cabinet=None):
         from tron2_sim.oem_runtime import OEMRuntime
 
         if type(step_limit) is not int or step_limit < 1:
             raise ValueError("expected a positive step limit")
-        self.driver = OEMRuntime(root, runtime=runtime, initial_q=PREPARE)
+        self.mobile = dam_xml is not None
+        rig = None
+
+        def prepare(model):
+            nonlocal rig
+            rig = self._camera_rig(model, process=True)
+
+        opts = {"dam_xml": dam_xml, "prepare_model": prepare, "mirror": mirror}
+        if cabinet is not None:
+            opts["cabinet"] = cabinet
+        try:
+            self.driver = OEMRuntime(root, runtime=runtime, initial_q=PREPARE, **opts)
+        except BaseException:
+            if rig is not None:
+                rig.close()
+            raise
         self.motions = []
         self._closed = False
         self._failure = None
         try:
             self._initialize(self.driver.model, step_limit)
+            self._rig = rig
             self._block = self.model.geom("red_block").id
             self._pads = {
                 self.model.geom(f"grasper_{side}_jaw_{finger}_Link").id
@@ -70,6 +87,8 @@ class DynamicBackend(Backend):
             }
             self._observe()
         except BaseException:
+            if rig is not None:
+                rig.close()
             self.driver.close()
             raise
 
@@ -106,9 +125,24 @@ class DynamicBackend(Backend):
         mj.mj_forward(self.model, d)
         return self._block
 
+    def drive(self, vx, vy, wz, lift, n):
+        if not self.mobile or type(n) is not int or not 1 <= n <= 100:
+            raise ValueError("expected DAM and 1..100 intervals")
+        self._check_budget(n + 20)
+        result = self.driver.drive(vx, vy, wz, lift, n)
+        self.step += n + 20
+        self._frames = None
+        self._observe()
+        return result
+
     def state(self):
         self._observe()
         state = super().state()
+        if self.mobile:
+            base = self.data.body("base_Link")
+            table = self.data.geom("table")
+            state["table_z"] = float((table.xpos[2] + self.model.geom("table").size[2] - base.xpos[2]) / base.xmat[8])
+            state["mobile"] = self._feedback["mobile"]
         for i, arm in enumerate(ARMS):
             state[arm]["contacts"] = self._feedback[arm]["contacts"]
             state[arm]["opening"] = float(self._openings[i])

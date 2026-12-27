@@ -23,9 +23,22 @@ export PYTHONPATH="$PWD/harness/src:$PWD/../tron2-mani-sim"
 python -m rua_harness.benches.tron2 --smoke --out results/tron2-oem
 ```
 
-在本次运行的 `result.json` 中检查 `smoke_passed`，在 `frames/` 中查看图像。固定脚本定位两个方块，测试夹爪闭合和张开，让双手分别悬停在方块上方 10 cm 处，最后归位。全程无需大模型、控制器虚拟机或机器人硬件。方块固定，腕部相机外参为近似值。该测试只检查运动学，无法验证夹持力或抓取成功率。
+在本次运行的 `result.json` 中检查 `smoke_passed`，在 `frames/` 中查看图像。固定脚本定位两个方块，测试夹爪闭合和张开，让双手分别悬停在方块上方 10 cm 处，最后归位。全程无需大模型、控制器虚拟机或机器人硬件。方块固定。该测试只检查运动学，无法验证夹持力或抓取成功率。
 
 [Harness 配置与 Linux 模型运行](docs/tron2/harness.zh-CN.md) · [真机接口对照](docs/tron2/alignment.zh-CN.md)
+
+### 头部与双腕相机
+
+三路 RGB-D 使用[真机标定包格式](https://github.com/bcTiann/Fast-RUA-TRON2/blob/67b8b5ffa7c4a6dbe4f1d0c485ed43976e578ef0/harness/src/rua_harness/real/tron2/calibration.py)。将 `TRON2_CAMERA_BUNDLE` 指向 `calibration_bundle.json`，并保留同目录的原始内外参 JSON。标定文件不随仓库分发。自动查找顺序为显式配置、下方默认路径、`~/.local/share/tron2/active/sp_vision/data/final_calibration_20261209/calibration_bundle.json`。找不到自动路径时使用名义参数。显式指定无效文件会报错。设置 `TRON2_CAMERA_BUNDLE=nominal` 可复现旧视角。
+
+`head`、`left_wrist`、`right_wrist` 对应头部俯仰连杆和两侧腕部滚转连杆。按曝光时的关节反馈及标定补偿计算光学位姿。图像采用去畸变后的彩色相机内参，深度沿相机 Z 轴，单位为米。OpenCV 光学坐标为右、下、前。DAM 仿真沿用 DACH 上半身安装关系，移动时用当前 `base_Link` 变换。此配置不代表另一台机器已做实测标定。
+
+```bash
+export TRON2_CAMERA_BUNDLE="$HOME/tron2_camera_calibration/sp_vision/data/final_calibration_20261209/calibration_bundle.json"
+python -m rua_harness.benches.tron2 --smoke --camera-bundle "$TRON2_CAMERA_BUNDLE" --out results/cameras
+```
+
+检查 `camera_profile.json` 的来源与标定指纹，及 `events.jsonl` 中每次曝光的相机位姿。
 
 ## 原厂控制器闭环抓取
 
@@ -64,6 +77,30 @@ python -m rua_harness.benches.tron2 --agent --max-turns 14 --out results/agent
 ```
 
 模型从头部画面中选择红块，再根据腕部图像、夹爪反馈、当前位姿和动作历史逐次选择动作。Harness 用饱和度提取两个候选点，用深度计算坐标，提供固定的抓取姿态和 80 mm 搬运偏移。此模式限定为双块桌面任务，不执行模型生成的 Python。查看 [推理记录和评分说明](docs/tron2/harness.zh-CN.md#模型自主搬放)。
+
+### DAM 移动双臂
+
+沿用上面的模型服务、原厂夹爪网格和 V2.8.7 虚拟机。使用含 `tron2_sim/oem_mobile.py` 的 Mani-Sim。下列命令下载[原厂移动模型](https://github.com/limxdynamics/tron2-robot-description/tree/0b68a827353edadec31fcbc06a6c731310654a45/tron2a/DAM_TRON2A)。已准备固件版 DAM 时，可跳过克隆和检出，改用 `DAM_XML="$TRON2_RUNTIME/build/DAM_TRON2A/xml/robot.xml"`。
+
+```bash
+git clone https://github.com/limxdynamics/tron2-robot-description.git ../tron2-robot-description
+git -C ../tron2-robot-description checkout 0b68a827353edadec31fcbc06a6c731310654a45
+export DAM_XML="$PWD/../tron2-robot-description/tron2a/DAM_TRON2A/xml/robot.xml"
+python -m rua_harness.benches.tron2 --agent --dam-xml "$DAM_XML" --max-turns 14 --out results/mobile
+python -m rua_harness.benches.tron2 --agent --dam-xml "$DAM_XML" --mirror --max-turns 14 --out results/mobile
+```
+
+机器人从工作位后方 16 cm 出发。Fast-RUA 根据头部图像和深度选择前进、后退或停止。Harness 计算行程和升降量，Mani-Sim 驱动底盘并制动。停稳后重新定位红块，按图像侧别选择手臂。默认左臂向 +Y 搬放 8 cm，`--mirror` 对调方块并测试右臂向 −Y 搬放。每轮只用一只手。查看 `result.json` 的 `evaluation.mobile`、世界坐标落点误差和 `transcript.json` 的逐轮决策。当前任务只覆盖直线接近固定工作台。
+
+### 柜中取件
+
+沿用上面的 DAM、相机和模型服务。柜门预先打开，五个孔位中的一个装有自由阶梯圆件。默认上部直径 68 mm、高 34 mm、质量 260 g、摩擦系数 0.6，均为照片估算或仿真假设。头部 RGB 选择孔位，深度拟合可见圆面，模型逐轮选择动作。退出后检查双指接触、抬升和柜口余量。任务到持件退出结束。
+
+```bash
+python -m rua_harness.benches.tron2.cabinet --dam-xml "$DAM_XML" --diameter 68 --height 34 --mass 260 --friction 0.6 --out results/cabinet
+```
+
+[取件实测与局限](docs/tron2/cabinet.zh-CN.md)
 
 ## 两轮抓取实验
 

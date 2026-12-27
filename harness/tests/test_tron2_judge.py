@@ -122,3 +122,37 @@ def test_inconsistent_trace_is_a_failed_verdict(failure):
     assert not verdict["success"]
     assert verdict["reason"] == "invalid_trace"
     json.dumps(verdict, allow_nan=False)
+
+
+@pytest.mark.parametrize("fault", ["none", "static", "rolling", "drift", "mixed"])
+def test_mobile_requires_dock_world_frame_and_brakes(fault):
+    rows = _episode()
+    for i, r in enumerate(rows):
+        r.update(
+            task_arm="left",
+            object_frame="world",
+            hand_world=r["left"],
+            mobile=dict(
+                chassis_pose=[0 if i == 0 else 0.16, 0, 0, 1, 0, 0, 0],
+                lift_m=0 if i == 0 else 0.0566,
+                wheels_rad_s=[0] * 4,
+            ),
+        )
+    import copy
+
+    prefix = [copy.deepcopy(rows[1]) for _ in range(7)]
+    for r in prefix:
+        r["left"]["pad_forces_n"] = [0, 0]
+    rows[1:1] = prefix
+    for i, r in enumerate(rows):
+        r.update(step_id=(i + 1) * 40, sim_time_s=(i + 1) * 0.04)
+    if fault == "static":
+        rows[0]["mobile"]["chassis_pose"][0] = 0.16
+    elif fault == "rolling":
+        rows[8]["mobile"]["wheels_rad_s"][1] = 0.2
+    elif fault == "drift":
+        rows[-1]["mobile"]["chassis_pose"][0] = 0.19
+    elif fault == "mixed":
+        rows[5].pop("object_frame")
+    score = evaluate(rows, rows[-1])
+    assert score["success"] == (fault == "none"), score

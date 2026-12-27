@@ -13,7 +13,7 @@ from ...runtime.episode import Settings
 from ...runtime.records import Records
 from .judge import evaluate
 from .policy_tools import dispatch
-from .proxy import Robot
+from .proxy import MobileRobot, Robot
 
 VISION = "Look at the two cubes on the table. Which one is RED, the left or right cube in the photo? Reply only with left or right."
 MENU = """You control a left robot gripper. Choose ONE next action for this task.
@@ -43,23 +43,26 @@ def candidates(rgb):
     return sorted(points)
 
 
-def actions(surface):
+def actions(surface, hand="left"):
+    sign = 1 if hand == "left" else -1
     x, y, z = surface
 
     def move(dy, dz, gentle=True):
         return dict(
             tool="goto",
-            args=dict(arm="left", xyz=[x, y + dy, z + dz], pitch=90, yaw=-90, roll=0, path="line", gentle=gentle),
+            args=dict(
+                arm=hand, xyz=[x, y + sign * dy, z + dz], pitch=90, yaw=-90 * sign, roll=0, path="line", gentle=gentle
+            ),
         )
 
     return dict(
         APPROACH=move(0, 0.1, False),
         DESCEND=move(0, -0.005),
-        CLOSE=dict(tool="gripper", args=dict(arm="left", opening="close")),
+        CLOSE=dict(tool="gripper", args=dict(arm=hand, opening="close")),
         LIFT=move(0, 0.1),
         TRANSPORT=move(0.08, 0.1),
         LOWER=move(0.08, -0.002),
-        RELEASE=dict(tool="gripper", args=dict(arm="left", opening="open")),
+        RELEASE=dict(tool="gripper", args=dict(arm=hand, opening="open")),
         RETREAT=move(0.08, 0.1, False),
         FINISH=dict(tool="finish", args=dict(status="done", summary="Finished")),
     )
@@ -103,7 +106,40 @@ def choose(client, model, rec, turns, prompt, rgb, options, deadline):
     return name
 
 
-def control(robot, client, model, rec, turns, instruction, max_turns, deadline):
+def dock(robot, client, model, rec, turns, deadline):
+    rgb = robot.image("head")
+    points = candidates(rgb)
+    xyz = [robot.to_world("head", xy).xyz for xy in points]
+    if any(p is None for p in xyz):
+        raise ValueError("missing docking depth")
+    x, _, z = np.mean(xyz, axis=0)
+    prompt = (
+        f"Drive a mobile robot to a workbench. The cubes are {x * 100:.0f} cm ahead. "
+        "The desired distance is 47 cm. FORWARD reduces distance. BACKWARD increases distance. "
+        "STOP if within 2 cm of desired distance. Which driving direction? Answer one word."
+    )
+    name = choose(
+        client, model, rec, turns, prompt, cv2.resize(rgb, (320, 240)), ["BACKWARD", "FORWARD", "STOP"], deadline
+    )
+    dx = float(x - 0.47)
+    if abs(dx) > 0.22 or abs(dx) < 0.02 or name == "STOP" or (name == "FORWARD") != (dx > 0):
+        raise RuntimeError("docking command does not approach the target")
+    # Calibrated stopping distance includes ~7 mm of roll during braking.
+    args = dict(
+        vx=0.1 if name == "FORWARD" else -0.1,
+        vy=0,
+        wz=0,
+        lift=float(np.clip(-0.44 - z, 0, 0.08)),
+        n=round((abs(dx) - 0.007) / 0.004),
+    )
+    turns[-1].update(points=points, surfaces=xyz, call=dict(tool="drive", args=args))
+    feedback = robot.drive(**args)
+    turns[-1]["result"] = feedback
+    if max(map(abs, feedback["wheels_rad_s"])) > 0.1:
+        raise RuntimeError("chassis did not brake")
+
+
+def control(robot, client, model, rec, turns, instruction, max_turns, deadline, *, mobile=False):
     rgb = robot.image("head")
     points = candidates(rgb)
     if any(not (170 <= x < 490 and 295 <= y < 451) for x, y in points):
@@ -114,10 +150,12 @@ def control(robot, client, model, rec, turns, instruction, max_turns, deadline):
     turns[-1].update(candidates=points, pixel=xy, surface_m=surface)
     if surface is None:
         raise ValueError("no valid depth")
-    menu = actions(surface)
+    hand = side if mobile else "left"
+    menu = actions(surface, hand)
+    prompt_menu = MENU.replace("left robot", f"{hand} robot")
     history = []
-    for _ in range(1, max_turns):
-        arm = robot.state().left
+    for _ in range(len(turns), max_turns):
+        arm = getattr(robot.state(), hand)
         pose = "start"
         for label, key in zip(
             ("source hover", "source bottom", "destination hover", "destination bottom"),
@@ -127,10 +165,10 @@ def control(robot, client, model, rec, turns, instruction, max_turns, deadline):
                 pose = label
         grip = "holding cube" if arm["contacts"] == 2 else "open" if arm.gripper > 0.8 else "empty or partial contact"
         prompt = (
-            f"{MENU}\nTask: {instruction}\nCompleted: {', '.join(history) or 'none'}"
+            f"{prompt_menu}\nTask: {instruction}\nCompleted: {', '.join(history) or 'none'}"
             f"\nCurrent position: {pose}. Gripper: {grip}. Finger contacts: {arm['contacts']}.\nNext action:"
         )
-        image = cv2.resize(robot.image("left_wrist"), (224, 168))
+        image = cv2.resize(robot.image(f"{hand}_wrist"), (224, 168))
         name = choose(client, model, rec, turns, prompt, image, sorted(menu), deadline)
         if history and history[-1] == name:
             raise RuntimeError("repeated command")
@@ -158,7 +196,14 @@ def run_agent(session, out, api_base, model, max_turns, budget_s):
         session.open(Settings(), rec, lambda kind, image, caption: rec.frames(kind, {"all": image}))
         rec.frames("start", session.frames())
         with httpx.Client(base_url=api_base, trust_env=False) as client:
-            control(Robot(session.dispatch), client, model, rec, turns, session.instruction, max_turns, deadline)
+            robot = (MobileRobot if backend.mobile else Robot)(session.dispatch)
+            if backend.mobile:
+                report["platform"] = "DAM_TRON2A"
+                if max_turns < 2:
+                    raise TimeoutError("insufficient turns for docking")
+                dock(robot, client, model, rec, turns, deadline)
+                rec.frames("docked", session.frames())
+            control(robot, client, model, rec, turns, session.instruction, max_turns, deadline, mobile=backend.mobile)
         rec.frames("end", session.frames())
         backend.close()
         rec.write_json("final.json", backend._feedback)

@@ -39,6 +39,8 @@ class Tron2Session(Session):
         self.rec = rec
         self.initial = self.backend.state()
         rec.state(self.initial)
+        if hasattr(self.backend, "record_cameras"):
+            self.backend.record_cameras(rec)
         self.host = ObservationHost(self, settings, rec.event, attach)
         self.perception = self.host.scene is not None
         self.first = self.host.pictures()
@@ -72,7 +74,8 @@ class Tron2Session(Session):
             return self.host.dispatch(name, args, kwargs)
         if name == "task":
             return self._task()
-        if name not in ("state", "goto", "gripper", "home", "wait"):
+        drive = name == "drive" and getattr(self.backend, "mobile", False)
+        if not drive and name not in ("state", "goto", "gripper", "home", "wait"):
             raise CallFailed("RobotError", f"robot.{name} is unavailable")
         before = self.step
         try:

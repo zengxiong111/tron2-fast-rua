@@ -5,8 +5,35 @@ import numpy as np
 from ...errors import Refused
 from ...robot.results import Mask, Thing, mask_items
 from ...vision.cameras import Camera, check_cam
-from ...vision.rgbd import DepthScene, DepthView
+from ...vision.rgbd import FAR, NEAR, DepthScene, DepthView, _pixel
 from ..armhost import ArmHost
+
+
+def camera_capture(step, observation, T_world_base, frames):
+    """Match the deployment observer's report using simulation time at exposure."""
+    cameras = {}
+    for name, frame in frames.items():
+        depth = frame.depth_m
+        stamp = round(frame.capture_time_s * 1e9)
+        cameras[name] = dict(
+            timestamp_ns=stamp,
+            depth_timestamp_ns=stamp,
+            joint_skew_ms=0,
+            rgb_depth_skew_ms=0,
+            frame_id=f"{frame.capture_time_s}/{name}",
+            image_size=list(depth.shape[::-1]),
+            camera_in_base_cv=frame.T_world_camera,
+            rectified_intrinsics=frame.K,
+            valid_depth_fraction=float(((depth > NEAR) & (depth < FAR)).mean()),
+        )
+    return dict(
+        kind="camera_capture",
+        step=step,
+        capture_step=observation.step_id,
+        capture_time_s=observation.sim_time_s,
+        T_world_base=T_world_base,
+        cameras=cameras,
+    )
 
 
 class ObservationHost(ArmHost):
@@ -44,7 +71,6 @@ class ObservationHost(ArmHost):
                 if frame.rgb.shape != (h, w, 3) or frame.rgb.dtype != np.uint8:
                     raise ValueError(f"inconsistent RGB and depth for {name}")
                 camera = Camera.from_cv(name, frame.K, frame.T_world_camera, w, h)
-                stamp = frame.capture_time_s if self.session.dynamic else step
                 views[name] = DepthView(
                     name,
                     frame.rgb,
@@ -52,11 +78,30 @@ class ObservationHost(ArmHost):
                     camera,
                     np.zeros((h, w), bool),
                     step=step,
-                    frame_id=f"{stamp}/{name}",
+                    frame_id=f"{frame.capture_time_s}/{name}",
                 )
             self._views = step, views
         views = self._views[1]
         return views if cams is None else {name: views[name] for name in cams}
+
+    def _image_pixel(self, cam, xy):
+        camera = self.views()[self.check_cam(cam)].camera
+        x, y = _pixel(xy, "to_world: give a pixel (x, y)")
+        if not (0 <= x < camera.width and 0 <= y < camera.height):
+            raise Refused(
+                f"to_world: pixel ({x:g}, {y:g}) is outside {camera.name} image ({camera.width} × {camera.height})"
+            )
+        return x, y
+
+    def _to_world(self, cam, xy, *, z=None, pair=None):
+        # Deployment checks both pixels even for plane intersections and triangulation.
+        if pair is not None:
+            if z is not None:
+                raise Refused("to_world: z and pair are mutually exclusive")
+            if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+                raise Refused("to_world: pair must be (camera, (x, y))")
+            pair = pair[0], self._image_pixel(*pair)
+        return super()._to_world(cam, self._image_pixel(cam, xy), z=z, pair=pair)
 
     def _current(self, masks):
         for item in mask_items(masks):

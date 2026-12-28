@@ -17,7 +17,7 @@ def audit(folder, dam_xml):
         return json.loads((folder / (stem + ".json")).read_bytes())
 
     result, rows, final = read("result"), read("trace"), read("final")
-    cfg = Station(**result["scene"])
+    cfg = Station.recorded(result["scene"])
     checks = score(cfg, final, rows)
     with camera_selection("nominal"):
         adapter, _ = build_oem_scene(dam_xml=dam_xml, cabinet=cfg)

@@ -75,3 +75,21 @@ def test_cone_band_does_not_enable_plate_grips():
     assert ConeBandBackend.contact_surfaces - ProfileBackend.contact_surfaces == {"boss1"}
     with pytest.raises(ValueError, match="requires cone"):
         ConeBandBackend(dam_xml=None, cabinet=Station(profile="plate", height=0.056))
+
+
+def test_compact_pitch_and_legacy_replay():
+    def items(cfg):
+        return {name: pos for name, _, pos, *_ in cfg.geometry()}
+
+    old = items(Station.recorded({"shelf": 0.73}))
+    new = items(Station())
+    for key in ("table", "ring1_0", "sensor1", "side_top", "lens", "post0_0"):
+        assert old[key] == new[key]
+    for key in ("shelf0", "lip0", "vent0_1", "stop0_0", "cap0_0"):
+        assert new[key][2] - old[key][2] == pytest.approx(0.04)
+    for key in ("shelf2", "lip2", "vent2_2", "fastener2_1", "stop0_1", "cap0_1", "shelf3", "cap0_2"):
+        assert new[key][2] - old[key][2] == pytest.approx(-0.12)
+    assert new["lip2"][2] - 0.019 - 0.73 == pytest.approx(0.26)
+    assert items(Station(upper_pitch=0.28))["shelf2"][2] == pytest.approx(0.997)
+    with pytest.raises(ValueError):
+        Station(lower_pitch=0.4)

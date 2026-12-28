@@ -18,7 +18,7 @@ from .camera_options import camera_selection
 def render_trial(folder, dam, output, font_path):
     rows = json.loads((folder / "trace.json").read_text())
     report = json.loads((folder / "result.json").read_text())
-    cfg = Station(**report["scene"])
+    cfg = Station.recorded(report["scene"])
     with camera_selection("nominal"):
         a, _ = build_oem_scene(dam_xml=dam, cabinet=cfg)
     m, d = a.model, a.data

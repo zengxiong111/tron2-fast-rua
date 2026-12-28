@@ -34,10 +34,10 @@ ABORT: stop if grip failed.
 Do not repeat completed actions. Reply with next action name only."""
 
 
-def rack_view(frame):
+def rack_view(frame, shift=(0, 0, 0)):
     """Bound the row using the calibrated optical pose and nominal fixture layout."""
     h, w = frame.rgb.shape[:2]
-    uv = np.array([frame.to_pixel([0.63, y, -0.516]) for y in (0.35, -0.35)])
+    uv = np.array([frame.to_pixel((np.array([0.63, y, -0.516]) + shift).tolist()) for y in (0.35, -0.35)])
     x0, x1 = sorted(np.rint(uv[:, 0]).astype(int))
     center = round(float(uv[:, 1].mean()))
     r = round(0.12 * (x1 - x0))
@@ -46,14 +46,14 @@ def rack_view(frame):
     return cv2.resize(frame.rgb[center - r : center + r, x0:x1], (502, 122))
 
 
-def locate(frame, slot):
+def locate(frame, slot, shift=(0, 0, 0)):
     """Fit the visible disk in the selected bin of a calibrated five-position rack."""
     d = frame.depth_m
     v, u = np.indices(d.shape)
     ray = np.stack([u, v, np.ones_like(u)], -1) @ np.linalg.inv(frame.K).T
     T = frame.T_world_camera
     xyz = (ray * d[..., None]) @ T[:3, :3].T + T[:3, 3]
-    x, y, z = xyz.transpose(2, 0, 1)
+    x, y, z = (xyz - shift).transpose(2, 0, 1)
     mask = (abs(y - (2 - slot) * 0.14) < 0.056) & (x > 0.56) & (x < 0.70) & (z > -0.52) & (z < -0.465)
     if mask.sum() < 120:
         raise ValueError("no raised disk in selected bay")
@@ -171,12 +171,17 @@ def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabi
             def decide(prompt, rgb, options):
                 return choose(client, args.model, rec, turns, prompt, rgb, options, deadline)
 
+            shift = np.zeros(3)
+            if getattr(args, "scout", False):
+                origin = np.array(robot.state().mobile["base_pose"][:3])
+                report["scout"] = robot.drive(-0.10, 0, 0, 0.07, 44)
+                shift = origin - np.array(report["scout"]["base_pose"][:3])
             frame = backend.frames()["head"]
             # Match the image's base pose, even if the chassis settles during inference.
             start = backend._feedback["mobile"]
             rec.frames("start", {"head": frame.rgb})
-            slot = int(decide(FIND, rack_view(frame), list("12345"))) - 1
-            p = locate(frame, slot)
+            slot = int(decide(FIND, rack_view(frame, shift), list("12345"))) - 1
+            p = locate(frame, slot, shift)
             turns[-1].update(surface=p.tolist())
 
             def world(s):
@@ -187,12 +192,18 @@ def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabi
 
             rot, offset = world(start)
             target = rot.apply(p) + offset
+            if getattr(args, "scout", False):
+                report["return"] = robot.drive(0.1, 0, 0, 0, 44)
+                rot, offset = world(report["return"])
+                p = rot.inv().apply(target - offset)
             if getattr(args, "angled", False):
                 from .angled_cabinet import control
 
                 settings = dict(zip(("pitch", "yaw", "roll", "dx", "dy", "dz", "lift_m"), args.approach))
                 if getattr(args, "hover_m", 0):
                     settings["hover_m"] = args.hover_m
+                    if getattr(args, "entry_m", 0):
+                        settings["entry_m"] = args.entry_m
                 report["approach"] = settings
                 control(robot, decide, turns, target, world, **settings)
                 if after_release is not None:

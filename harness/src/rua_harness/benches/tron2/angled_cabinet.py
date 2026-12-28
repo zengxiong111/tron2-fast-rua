@@ -61,7 +61,21 @@ def _transfer(robot, turn, goal_y, raised):
 
 
 def control(
-    robot, decide, turns, target, world, *, pitch, yaw, roll=0, dx=0, dy=0.009, dz=0.005, lift_m=0.034, hover_m=0
+    robot,
+    decide,
+    turns,
+    target,
+    world,
+    *,
+    pitch,
+    yaw,
+    roll=0,
+    dx=0,
+    dy=0.009,
+    dz=0.005,
+    lift_m=0.034,
+    hover_m=0,
+    entry_m=0,
 ):
     """Use the observed world-space surface point and current base pose for each reach."""
     history = []
@@ -109,22 +123,23 @@ def control(
             stage = "docked, fingers open"
         elif name == "DESCEND":
             if hover_m:
-                waypoint = dict(
-                    tool="goto",
-                    args=dict(
-                        arm="left",
-                        xyz=(p + [dx, dy, dz + hover_m]).tolist(),
-                        pitch=pitch,
-                        yaw=yaw,
-                        roll=roll,
-                        path="line",
-                        gentle=True,
-                    ),
-                )
-                approach = dispatch(robot, json.dumps(waypoint)).result
-                turn["approach"] = dict(call=waypoint, result=approach)
-                if not approach.get("ok", False):
-                    raise RuntimeError(f"approach failed: {approach}")
+                for offset in [entry_m, 0] if entry_m else [0]:
+                    waypoint = dict(
+                        tool="goto",
+                        args=dict(
+                            arm="left",
+                            xyz=(p + [dx - offset, dy, dz + hover_m]).tolist(),
+                            pitch=pitch,
+                            yaw=yaw,
+                            roll=roll,
+                            path="line",
+                            gentle=True,
+                        ),
+                    )
+                    approach = dispatch(robot, json.dumps(waypoint)).result
+                    turn["entry" if offset else "approach"] = dict(call=waypoint, result=approach)
+                    if not approach.get("ok", False):
+                        raise RuntimeError(f"approach failed: {approach}")
             xyz = (p + [dx, dy, dz]).tolist()
             call = dict(
                 tool="goto",

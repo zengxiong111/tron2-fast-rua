@@ -1,0 +1,29 @@
+{
+  "task": "scan",
+  "profile": "disc",
+  "mass_kg": 1.0,
+  "model": "Fast-RUA-4B-SFT",
+  "placement_audited": false,
+  "axis_hits_part": false,
+  "sampled_robot_contacts": [],
+  "supported": false,
+  "samples": 838,
+  "checks": {
+    "success": false,
+    "hand_clear": false,
+    "placed": false,
+    "placement_only": true,
+    "final_m": [
+      0.12518445311674836,
+      0.5425457790581195,
+      0.03499407761784432
+    ],
+    "offset_m": 0.2387473945621821,
+    "held_at_station": false,
+    "released": false,
+    "stable": false,
+    "valid_trace": true,
+    "device_confirmed": false,
+    "pack_complete": false
+  }
+}

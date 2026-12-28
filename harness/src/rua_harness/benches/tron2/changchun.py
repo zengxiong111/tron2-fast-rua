@@ -21,9 +21,18 @@ class Station(Cabinet):
     y: float = 0.78
 
     profile: str = "disc"
+    lower_pitch: float = 0.240
+    upper_pitch: float = 0.300
+
+    @classmethod
+    def recorded(cls, scene):
+        # Runs saved before the pitch fields used Mani-Sim's original fixed levels.
+        return cls(**({"lower_pitch": scene["shelf"] - 0.45, "upper_pitch": 1.15 - scene["shelf"]} | scene))
 
     def __post_init__(self):
         super().__post_init__()
+        if not (0.12 <= self.lower_pitch <= self.shelf - 0.445 and 0.12 <= self.upper_pitch <= 1.285 - self.shelf):
+            raise ValueError("shelf spacing outside cabinet")
         if self.task not in ("scan", "pack") or self.profile not in ("disc", "cone", "plate"):
             raise ValueError("unknown station or workpiece")
         if self.profile != "disc" and (self.height != 0.056 or self.diameter != 0.068):
@@ -60,7 +69,23 @@ class Station(Cabinet):
                 geom.set("mass", str(self.mass * v / sum(volumes)))
 
     def geometry(self):
-        items = super().geometry()
+        # Shift entire shelf assemblies. The working surface, its rings, the
+        # cabinet frame and side station stay in their original coordinates.
+        shifts = {
+            0: self.shelf - self.lower_pitch - 0.45,
+            2: self.shelf + self.upper_pitch - 1.15,
+            3: self.shelf + self.upper_pitch - 1.15,
+        }
+        items = []
+        for name, shape, pos, size, color, yaw, solid in super().geometry():
+            prefix, _, suffix = name.partition("_")
+            level = 1
+            if prefix.startswith(("shelf", "lip", "vent", "fastener")):
+                level = int(prefix[-1])
+            elif prefix.startswith(("stop", "cap")):
+                level = (0, 2, 3)[int(suffix)]
+            x0, y0, z0 = pos
+            items.append((name, shape, (x0, y0, z0 + shifts.get(level, 0)), size, color, yaw, solid))
 
         def box(name, xyz, size, color):
             items.append((name, "box", xyz, size, color, 0, True))
@@ -188,6 +213,8 @@ def score(cfg, final, trace):
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--lower-pitch-mm", type=float, default=240, help="Bottom to working surface")
+    p.add_argument("--upper-pitch-mm", type=float, default=300, help="Working surface to shelf above")
     p.add_argument("--task", choices=["scan", "pack"], default="scan")
     p.add_argument("--profile", choices=["disc", "cone", "plate"], default="disc")
     p.add_argument("--lower-band", action="store_true", help="Probe the straight band below the cone")
@@ -196,7 +223,13 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--api-base", default="http://127.0.0.1:18187/v1")
     p.add_argument("--model", default="Fast-RUA-4B-SFT")
-    p.set_defaults(angled=True, hover_m=0.030, approach=(50.0, -55.0, 0.0, -0.005162, 0.007372, 0.002, 0.034))
+    p.set_defaults(
+        angled=True,
+        scout=True,
+        entry_m=0.135,
+        hover_m=0.023,
+        approach=(25.0, -55.0, 0.0, -0.005162, 0.007372, 0.002, 0.034),
+    )
     args = p.parse_args()
     if args.lower_band:
         if args.profile != "cone":
@@ -213,6 +246,8 @@ def main():
                 record_name=args.task,
                 fixture=Station(
                     task=args.task,
+                    lower_pitch=args.lower_pitch_mm / 1000,
+                    upper_pitch=args.upper_pitch_mm / 1000,
                     mass=args.mass_kg,
                     profile=args.profile,
                     height=0.034 if args.profile == "disc" else 0.056,

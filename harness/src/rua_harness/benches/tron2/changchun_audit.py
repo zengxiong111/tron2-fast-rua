@@ -26,6 +26,13 @@ def audit(folder, dam_xml):
     fixture = {m.geom(name).id for name, *_ in cfg.geometry()}
     table = m.geom("side_top").id
     hits = set()
+    part_hits = set()
+    # The disc normally touches the work surface, seat and destination.
+    obstacles = {
+        m.geom(name).id
+        for name, *_ in cfg.geometry()
+        if name.startswith(("sensor", "wire", "bracket", "lip", "shelf", "post", "bolt"))
+    }
     support = []
     for row in rows:
         d.qpos[:] = row["qpos"]
@@ -41,6 +48,8 @@ def audit(folder, dam_xml):
                 continue
             if m.geom_bodyid[b] == part:
                 supported |= a == table
+                if a in obstacles and contact.dist < 0:
+                    part_hits.add(m.geom(a).name)
             elif m.geom_bodyid[b] != 0 and contact.dist < 0:
                 hits.add((m.geom(a).name, m.body(m.geom_bodyid[b]).name))
         support.append(supported)
@@ -50,7 +59,14 @@ def audit(folder, dam_xml):
         hit = np.array([-1], dtype=np.int32)
         mj.mj_ray(m, d, np.array([cfg.x, cfg.y, cfg.shelf + 0.357]), np.array([0.0, 0.0, -1.0]), None, 1, -1, hit)
         visible = bool(hit[0] >= 0 and m.geom_bodyid[hit[0]] == part)
-    ok = bool(result["success"] and checks["success"] and not hits and all(support[-10:]) and visible is not False)
+    ok = bool(
+        result["success"]
+        and checks["success"]
+        and not hits
+        and not part_hits
+        and all(support[-10:])
+        and visible is not False
+    )
     return dict(
         task=cfg.task,
         profile=cfg.profile,
@@ -59,6 +75,7 @@ def audit(folder, dam_xml):
         placement_audited=ok,
         axis_hits_part=visible,
         sampled_robot_contacts=sorted(hits),
+        sampled_part_obstacles=sorted(part_hits),
         supported=all(support[-10:]),
         samples=len(rows),
         checks=checks,

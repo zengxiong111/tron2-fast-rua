@@ -34,3 +34,7 @@ def test_location_and_crop_follow_calibration(monkeypatch):
         assert locate(cam, 1) == pytest.approx([0.63, 0.14, -0.505])
         with pytest.raises(ValueError):
             locate(cam, 2)
+        # A rail hides the back half. The visible points' bounding box is biased.
+        cam.depth_m[u > cx] = 1.0
+        assert locate(cam, 1)[0] < 0.62
+        assert locate(cam, 1, radius=25 * 0.5 / 400) == pytest.approx([0.63, 0.14, -0.505])

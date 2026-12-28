@@ -76,6 +76,7 @@ def control(
     lift_m=0.034,
     hover_m=0,
     entry_m=0,
+    narrow=False,
 ):
     """Use the observed world-space surface point and current base pose for each reach."""
     history = []
@@ -115,7 +116,8 @@ def control(
         call = None
         if name == "DOCK" and not history:
             goal_y = mobile["base_pose"][1] + 0.640
-            n = round((p[0] - 0.478 - 0.007) / 0.004)
+            reach = 0.456 if narrow else 0.478
+            n = round((p[0] - reach - 0.007) / 0.004)
             slide = float(np.clip(-0.445 - p[2], 0, 0.08))
             if not 25 <= n <= 50 or slide < lift_m:
                 raise ValueError("outside docking or column travel range")
@@ -147,7 +149,7 @@ def control(
             )
             stage = "grasp depth"
         elif name == "CLOSE":
-            call = dict(tool="gripper", args=dict(arm="left", opening="close", force=80, speed=35))
+            call = dict(tool="gripper", args=dict(arm="left", opening="close", force=100 if narrow else 80, speed=35))
             stage = "grasp depth, close commanded"
         elif name == "LIFT":
             # Positive lift_Joint lowers the torso. Keep the arm configuration fixed.
@@ -157,7 +159,13 @@ def control(
                 raise ValueError("insufficient measured column travel")
             stage = "puck lifted inside cabinet"
         elif name == "WITHDRAW":
-            _drive(robot, turn, vx=-0.09, lift=raised, n=88)
+            if narrow:
+                for speed, steps in [(0.060, 77), (0.09, 32)]:
+                    if robot.state().left["contacts"] != 2:
+                        raise ValueError("lost contact during withdrawal")
+                    _drive(robot, turn, vx=-speed, lift=raised, n=steps)
+            else:
+                _drive(robot, turn, vx=-0.09, lift=raised, n=88)
             stage = "outside cabinet, holding puck away from side table"
         elif name == "TRANSFER":
             if (rot.apply(state.left.at) + offset)[0] > 0.30:

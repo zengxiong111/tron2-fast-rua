@@ -38,6 +38,8 @@ class Robot:
             self.slide = lift
         self.base[2] = 1.2666 - self.slide
         self.base[0] += vx * n * 0.04
+        if vx < 0 and self.failure == "withdraw":
+            self.hand["contacts"] = 0
         if vy:
             if self.failure == "slip":
                 self.hand["contacts"] = 1
@@ -60,7 +62,7 @@ class Robot:
         return Grip(arm, 0.85 if opening == "close" else 1, 0.068, None)
 
 
-def run(robot, actions):
+def run(robot, actions, **settings):
     turns = []
     choices = iter(actions.split())
 
@@ -88,6 +90,7 @@ def run(robot, actions):
         dx=-0.005162,
         dy=0.007372,
         dz=0.002,
+        **settings,
     )
     return turns
 
@@ -119,4 +122,31 @@ def test_no_release_after_failed_motion(failure, message):
     robot = Robot(failure)
     with pytest.raises(ValueError, match=message):
         run(robot, "DOCK DESCEND CLOSE LIFT WITHDRAW TRANSFER LOWER RELEASE FINISH")
+    assert robot.grips == ["close"]
+
+
+def test_narrow_entry_and_stopped_withdrawal():
+    robot = Robot()
+    turns = run(
+        robot,
+        "DOCK DESCEND CLOSE LIFT WITHDRAW TRANSFER LOWER RELEASE FINISH",
+        narrow=True,
+        hover_m=0.012,
+        entry_m=0.158,
+        lift_m=0.024,
+    )
+    reach = turns[1]
+    entry = reach["entry"]["call"]["args"]["xyz"]
+    hover = reach["approach"]["call"]["args"]["xyz"]
+    assert hover[0] - entry[0] == pytest.approx(0.158)
+    assert hover[2] - reach["call"]["args"]["xyz"][2] == pytest.approx(0.012)
+    assert len(turns[4]["segments"]) == 2
+    assert robot.drives[2][2] == pytest.approx(robot.drives[0][2] - 0.024)
+
+
+def test_stop_at_cabinet_if_grip_lost():
+    robot = Robot("withdraw")
+    with pytest.raises(ValueError, match="lost contact during withdrawal"):
+        run(robot, "DOCK DESCEND CLOSE LIFT WITHDRAW", narrow=True)
+    assert sum(vx < 0 for vx, *_ in robot.drives) == 1
     assert robot.grips == ["close"]

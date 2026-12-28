@@ -110,6 +110,14 @@ class ProfileBackend(DynamicBackend):
 
     contact_surfaces = frozenset({"boss3", "boss4", "boss5", "boss6", "boss7", "boss8"})
 
+    def __init__(self, *, dam_xml, cabinet):
+        if cabinet.upper_pitch < 0.300:
+            # Keep both wrists clear of the front rail before the first wheel command.
+            q = list(self.initial_q)
+            q[0] = q[7] = 0.52
+            self.initial_q = tuple(q)
+        super().__init__(dam_xml=dam_xml, cabinet=cabinet)
+
     def _pad_contact(self, contact):
         if super()._pad_contact(contact):
             return True
@@ -235,6 +243,10 @@ def main():
         approach=(25.0, -55.0, 0.0, -0.005162, 0.007372, 0.002, 0.034),
     )
     args = p.parse_args()
+    args.narrow = args.upper_pitch_mm < 300
+    if args.narrow:
+        args.entry_m, args.hover_m = 0.158, 0.012
+        args.approach = (0.0, -35.0, 0.0, -0.00737, 0.00516, -0.001, 0.044)
     if args.lower_band:
         if args.profile != "cone":
             p.error("--lower-band applies only to cone")

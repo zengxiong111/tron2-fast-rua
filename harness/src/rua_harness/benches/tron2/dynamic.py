@@ -51,6 +51,7 @@ class DynamicBackend(Backend):
     """Plan on scratch data, never on the running controller's physics state."""
 
     dynamic = True
+    initial_q = PREPARE
 
     def __init__(self, root=None, *, runtime=None, step_limit=15000, dam_xml=None, mirror=False, cabinet=None):
         from tron2_sim.oem_runtime import OEMRuntime
@@ -68,7 +69,7 @@ class DynamicBackend(Backend):
         if cabinet is not None:
             opts["cabinet"] = cabinet
         try:
-            self.driver = OEMRuntime(root, runtime=runtime, initial_q=PREPARE, **opts)
+            self.driver = OEMRuntime(root, runtime=runtime, initial_q=self.initial_q, **opts)
         except BaseException:
             if rig is not None:
                 rig.close()

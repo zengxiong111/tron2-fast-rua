@@ -46,7 +46,7 @@ def rack_view(frame, shift=(0, 0, 0)):
     return cv2.resize(frame.rgb[center - r : center + r, x0:x1], (502, 122))
 
 
-def locate(frame, slot, shift=(0, 0, 0)):
+def locate(frame, slot, shift=(0, 0, 0), *, radius=None):
     """Fit the visible disk in the selected bin of a calibrated five-position rack."""
     d = frame.depth_m
     v, u = np.indices(d.shape)
@@ -61,7 +61,11 @@ def locate(frame, slot, shift=(0, 0, 0)):
     pts = xyz[mask & (abs(z - high) < 0.001)]
     if len(pts) < 100:
         raise ValueError("not enough planar samples")
-    return (pts.max(0) + pts.min(0)) / 2
+    center = (pts.max(0) + pts.min(0)) / 2
+    if radius is not None:
+        # The rail can occlude the rear half of the top. Use its visible front rim.
+        center[0] = pts[:, 0].min() + radius
+    return center
 
 
 def _score(cfg, final, trace):
@@ -174,14 +178,16 @@ def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabi
             shift = np.zeros(3)
             if getattr(args, "scout", False):
                 origin = np.array(robot.state().mobile["base_pose"][:3])
-                report["scout"] = robot.drive(-0.10, 0, 0, 0.07, 44)
+                scout_lift = 0.145 if getattr(args, "narrow", False) else 0.07
+                report["scout"] = robot.drive(-0.10, 0, 0, scout_lift, 44)
                 shift = origin - np.array(report["scout"]["base_pose"][:3])
             frame = backend.frames()["head"]
             # Match the image's base pose, even if the chassis settles during inference.
             start = backend._feedback["mobile"]
             rec.frames("start", {"head": frame.rgb})
             slot = int(decide(FIND, rack_view(frame, shift), list("12345"))) - 1
-            p = locate(frame, slot, shift)
+            disc = getattr(args, "narrow", False) and cfg.profile == "disc"
+            p = locate(frame, slot, shift, radius=cfg.diameter / 2 if disc else None)
             turns[-1].update(surface=p.tolist())
 
             def world(s):
@@ -204,6 +210,8 @@ def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabi
                     settings["hover_m"] = args.hover_m
                     if getattr(args, "entry_m", 0):
                         settings["entry_m"] = args.entry_m
+                if getattr(args, "narrow", False):
+                    settings["narrow"] = True
                 report["approach"] = settings
                 control(robot, decide, turns, target, world, **settings)
                 if after_release is not None:

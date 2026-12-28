@@ -1,5 +1,7 @@
 # One instruction from three Isaac cameras
 
+[Visual grounding and high-level control](visual-grounding.md) · [单句视觉定位与闭环搬放](visual-grounding.md#中文)
+
 [中文](#中文) · [Client](../../harness/src/rua_harness/benches/tron2/native_single_task.py) · [Motor adapter](../../harness/src/rua_harness/benches/tron2/native_servo.py) · [Decisions](single-task-run.json) · [Independent PhysX results](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json)
 
 > Take the metal workpiece out of the cabinet and place it on the wooden table.

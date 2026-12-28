@@ -8,7 +8,8 @@
 | --- | --- | --- |
 | Preview the grippers | [Quick preview](../README.md#oem-gripper-preview) | [原厂夹爪预演](../README.zh-CN.md#原厂夹爪预演) |
 | Set up the model, cameras and mobile base | [Simulation setup](tron2/setup.md) | [仿真任务与模型服务](tron2/setup.zh-CN.md) |
-| Run Isaac with one task sentence | [One instruction](tron2/single-task.md) | [单句指令](tron2/single-task.md#中文) |
+| Locate a part and place it on a table | [Visual grounding](tron2/visual-grounding.md) | [单句视觉定位与搬放](tron2/visual-grounding.md#中文) |
+| Send direct motor commands | [One instruction](tron2/single-task.md) | [单句指令](tron2/single-task.md#中文) |
 | Run Isaac with feasible action candidates | [Geometric guidance](tron2/native-cabinet.md) | [几何引导](tron2/native-cabinet.md#中文) |
 
 ## Upstream Fast-RUA

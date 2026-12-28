@@ -46,6 +46,7 @@ class _Robot(Backend):
         self.cloud = None
         self._planes = {}
         self.contact_zones = {}
+        self.held_samples = {}
         self.colliders = np.flatnonzero(self._arm_body[self.model.geom_bodyid] & (self.model.geom_contype != 0))
         missing = {"D405_L", "D405_R", "plate_L", "plate_R"} - {self.model.geom(i).name for i in self.colliders}
         if missing:
@@ -80,6 +81,8 @@ class _Robot(Backend):
         for i, indices in enumerate(neighbours):
             if indices:
                 geom = self.colliders[i]
+                if geom in self.held_samples:
+                    indices = np.asarray(indices)[~self.held_samples[geom][indices]]
                 points = self.cloud.data[indices]
                 if geom in self.contact_zones:
                     centre, radius = self.contact_zones[geom]
@@ -160,6 +163,7 @@ class NativeMotion:
         robot = self._robot
         robot.cloud = cKDTree(cloud, copy_data=True) if cloud.size else None
         robot.contact_zones.clear()
+        robot.held_samples.clear()
         robot._q, robot._openings = q, openings
         robot.data.qpos[self._mobile] = mobile
         set_oem_pose(robot.model, robot.data, q, openings)
@@ -253,6 +257,7 @@ class NativeMotion:
         """
         r = self._robot
         r.contact_zones.clear()
+        r.held_samples.clear()
         if not {"net_jaw_contacts_n", "requested_openings"} <= row.keys():
             return
         for i, arm in enumerate(("left", "right")):
@@ -263,6 +268,25 @@ class NativeMotion:
                     name = r.model.body(r.model.geom_bodyid[geom]).name
                     if name.startswith(f"grasper_{'LR'[i]}_jaw_"):
                         r.contact_zones[geom] = (centre, self._half_gap)
+
+    def mark_held_samples(self, arm, mask):
+        """A verified payload moves with its fingers. Keep it solid to all other links."""
+        r = self._robot
+        side = "LR"[_arm(arm)]
+        if r.cloud is None or mask.shape != (len(r.cloud.data),) or mask.dtype != bool:
+            raise ValueError("payload mask must match this exposure")
+        jaws = [
+            geom
+            for geom in r.contact_zones
+            if r.model.body(r.model.geom_bodyid[geom]).name.startswith(f"grasper_{side}_jaw_")
+        ]
+        if len(jaws) != 2:
+            raise ValueError("need bilateral finger load")
+        local = r.cloud.data[mask] - self.pad_center(arm)
+        if np.any(np.linalg.norm(local, axis=1) > 1.6 * self._half_gap):
+            raise ValueError("payload samples outside gripper")
+        for geom in jaws:
+            r.held_samples[geom] = mask.copy()
 
     def check_drive(self, translations):
         """Check both arms against measured points at successive chassis/torso offsets."""

@@ -1,0 +1,607 @@
+{
+  "episode": "single-task-visual",
+  "model": "Fast-RUA-4B-SFT",
+  "quantization": "Q8_0",
+  "visual_projector": "F16",
+  "task": "Take the metal workpiece out of the cabinet and place it on the wooden table.",
+  "cabinet_usdc_sha256": "d0913e19df1c94c13484cd749e0f9eaf13d4d6401d51bf19d8b0868bd19c826b",
+  "robot_usdc_sha256": "8863871babe0b14d5cef737fcc3f407132d8360b8969d747b55bfa07be1e84b6",
+  "model_cameras": [
+    "head",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "image_size": [
+    640,
+    480
+  ],
+  "enable_thinking": false,
+  "trials": [
+    {
+      "id": "direct",
+      "trace_sha256": "fdcec5d9cf9649614287557b3369ca93d1535ac75c10cab90d254a71f2922efa",
+      "first_exposure": 1525,
+      "final_exposure": 32515,
+      "decoder": "motor",
+      "task_first": true,
+      "temperature": 0.7,
+      "initial_seed": 42,
+      "budget": 14,
+      "requests_verified": 14,
+      "jpeg_inputs": 42,
+      "reason": "step_budget",
+      "calls": 14,
+      "commands": 13,
+      "rejected": 1,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1525,
+          "request_sha256": "2ed618ed5f73d0980bcd019119226054547ecb9fe33923b82f1f365998aa1372",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":100}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 5175,
+          "request_sha256": "158012a58c2178871b5ae63adfe3481cf32bfa12dd2c1ef2bb5aade050fccb53",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":45}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 6985,
+          "request_sha256": "8df10bcd6b8177b3a2e524bd387a135a984df035a20f3622d75fab2b82a3695d",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 8600,
+          "request_sha256": "e1359309234501b074fa60390760a031fee091ca8455baedd2baeb4eac589d75",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 10205,
+          "request_sha256": "402c81285c3a0c4a64f5ad3e4aa0e3bf21c3e83765f030acad55fe9b6cdcb286",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 11680,
+          "request_sha256": "95ef6a3d124c8e21d48e9932c8637caf9d67e7ee2003e3cb14e1dba3e8f83f4c",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 14085,
+          "request_sha256": "395bafac5282ff5a0e823eb874462c23280d92d99d9a43f02600aca08f4a2087",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 16500,
+          "request_sha256": "e4f9056632d55a5d41bee92338c80c55ea541890d8603e6baf062473f7c5e8cb",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":98}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 18770,
+          "request_sha256": "8855da6b8bb763e242a6ec8e52b75aa7189b4e28d89d65ea763afa1e36e903d6",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"pixel\",\"arm\":\"left\",\"camera\":\"left_wrist\",\"x1000\":233,\"y1000\":812,\"offset_z_mm\":0,\"pitch_deg\":0,\"yaw_deg\":0,\"roll_deg\":0}",
+          "applied": null,
+          "reject": "arm intersects RGB-D obstacle points"
+        },
+        {
+          "step_id": 21150,
+          "request_sha256": "28efa8ffb2c675f64e214bb9af2328f1472e44c00ebab44566e38dcbec55f37f",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 23785,
+          "request_sha256": "a545625152577f51e6bd99cdc70391ce8e42bdab6e1ca528a079fb2e4142d01e",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":25}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 25255,
+          "request_sha256": "214a4e7ddd5f7474873c86548495e2a85dad7eaef0738e217aa09f2ed435f427",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 26785,
+          "request_sha256": "f570e8a8bc613ba1f6cac79116c8e7906cccdc79e3ea9a54285daa9d0ff0a8a3",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":75}",
+          "applied": "gripper"
+        },
+        {
+          "step_id": 29465,
+          "request_sha256": "9a98425eeab31e5f4fb1b8236aefcb0931522f5a654a84af3f37b5482c560137",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper"
+        }
+      ],
+      "previous_turn_limit": 0,
+      "grounding": [
+        {
+          "frame": 8,
+          "camera": "left_wrist",
+          "kind": "model_pixel",
+          "hit_visible": false,
+          "to_nearest_visible_px": 341.4923,
+          "to_body_center_px": 381.8567,
+          "to_top_center_px": 366.6342,
+          "depth_point_to_solid_mm": 443.2728,
+          "depth_point_to_top_center_mm": 469.3139
+        }
+      ]
+    },
+    {
+      "id": "grounded",
+      "trace_sha256": "f09eb86ffc4f74cb9482844f1630f4cba2320adbaa07192ae269a4d30f25d324",
+      "first_exposure": 1345,
+      "final_exposure": 23487,
+      "decoder": "grounded",
+      "task_first": true,
+      "temperature": 0.0,
+      "initial_seed": 42,
+      "budget": 20,
+      "requests_verified": 1,
+      "jpeg_inputs": 3,
+      "exposures": 9,
+      "reason": "refused",
+      "calls": 1,
+      "commands": 7,
+      "completed_intents": 2,
+      "rejected": 1,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1345,
+          "request_sha256": "b40e6c2ccc39501e6e8b634e4f5f41bf41c288b7fe0ac27b2c67bfac4fbe8a59",
+          "prompt_tokens": 935,
+          "reply": "{\"object\":\"metal workpiece\",\"head_point_2d\":[408,722],\"destination\":\"wooden table\",\"robot_actions\":[\"pick up the metal workpiece from the cabinet\",\"carry the metal workpiece to the wooden table\",\"place the metal workpiece on the wooden table\"]}"
+        }
+      ],
+      "motor_feedback": [
+        {
+          "exposure": 1345,
+          "skill": "grasp",
+          "command": "drive",
+          "step": 5840
+        },
+        {
+          "exposure": 5845,
+          "skill": "grasp",
+          "command": "move",
+          "step": 9067
+        },
+        {
+          "exposure": 9072,
+          "skill": "grasp",
+          "command": "gripper",
+          "step": 9632
+        },
+        {
+          "exposure": 9637,
+          "skill": "transport",
+          "command": "drive",
+          "step": 11202
+        },
+        {
+          "exposure": 11212,
+          "skill": "transport",
+          "command": "drive",
+          "step": 15547
+        },
+        {
+          "exposure": 15552,
+          "skill": "transport",
+          "command": "drive",
+          "step": 18642
+        },
+        {
+          "exposure": 18652,
+          "skill": "transport",
+          "command": "drive",
+          "step": 22282
+        }
+      ],
+      "grounding": [
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "model_pixel",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 9.957,
+          "to_top_center_px": 6.3985,
+          "depth_point_to_solid_mm": 0.0,
+          "depth_point_to_top_center_mm": 17.6498
+        },
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 3.8755,
+          "to_top_center_px": 0.3161,
+          "confidence": 1.0,
+          "estimated_top_to_true_top_mm": 0.5772,
+          "depth_point_to_solid_mm": 0.0479,
+          "depth_point_to_top_center_mm": 0.8192
+        },
+        {
+          "frame": 2,
+          "camera": "left_wrist",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 8.9802,
+          "to_top_center_px": 1.2343,
+          "confidence": 0.7462,
+          "estimated_top_to_true_top_mm": 0.3306,
+          "depth_point_to_solid_mm": 0.0,
+          "depth_point_to_top_center_mm": 0.5455
+        }
+      ],
+      "named_destinations": false,
+      "verified_payload_contacts": false,
+      "image_min_tokens_override": null,
+      "reject": "arm intersects RGB-D obstacle points"
+    },
+    {
+      "id": "transfer",
+      "trace_sha256": "b15b2c5e3c113edf297a018814718f0361384c31061a4ddec37767e922643b04",
+      "first_exposure": 2750,
+      "final_exposure": 5560,
+      "decoder": "grounded",
+      "task_first": true,
+      "temperature": 0.0,
+      "initial_seed": 42,
+      "budget": 20,
+      "requests_verified": 1,
+      "jpeg_inputs": 3,
+      "exposures": 2,
+      "reason": "refused",
+      "calls": 1,
+      "commands": 0,
+      "completed_intents": 0,
+      "rejected": 1,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 2750,
+          "request_sha256": "4f26ff386c8ee6f47437fe0101311e973d50d4b1e160e2fd4f5d1c5088493274",
+          "prompt_tokens": 935,
+          "reply": "{\"object\":\"metal workpiece\",\"head_point_2d\":[247,722],\"destination\":\"wooden table\",\"robot_actions\":[\"pick up\",\"place\"]}",
+          "reject": "model point is not on the measured top"
+        }
+      ],
+      "motor_feedback": [],
+      "grounding": [
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "model_pixel",
+          "hit_visible": false,
+          "to_nearest_visible_px": 91.0879,
+          "to_body_center_px": 105.2128,
+          "to_top_center_px": 104.2197,
+          "depth_point_to_solid_mm": 241.1742,
+          "depth_point_to_top_center_mm": 276.9685
+        },
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 3.8907,
+          "to_top_center_px": 0.3324,
+          "confidence": 0.9852,
+          "estimated_top_to_true_top_mm": 0.5425,
+          "depth_point_to_solid_mm": 0.0482,
+          "depth_point_to_top_center_mm": 0.8607
+        }
+      ],
+      "named_destinations": false,
+      "verified_payload_contacts": true,
+      "image_min_tokens_override": null,
+      "reject": "model point is not on the measured top"
+    },
+    {
+      "id": "retry",
+      "trace_sha256": "be6763ee43220c1fcbfd7c9d221ecc49bef962b7782b7a70a1d623c8ed2d43d4",
+      "first_exposure": 1665,
+      "final_exposure": 4660,
+      "decoder": "grounded",
+      "task_first": true,
+      "temperature": 0.0,
+      "initial_seed": 42,
+      "budget": 20,
+      "requests_verified": 1,
+      "jpeg_inputs": 3,
+      "exposures": 2,
+      "reason": "refused",
+      "calls": 1,
+      "commands": 0,
+      "completed_intents": 0,
+      "rejected": 1,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1665,
+          "request_sha256": "7150c248bdb417c7237b88598b0001162827ae8564d917f3a907d35531f13071",
+          "prompt_tokens": 935,
+          "reply": "{\"object\":\"metal workpiece\",\"head_point_2d\":[247,751],\"destination\":\"wooden table\",\"robot_actions\":[\"pick up the metal workpiece from the cabinet\",\"carry the metal workpiece to the wooden table\",\"place the metal workpiece on the wooden table\"]}",
+          "reject": "model point is not on the measured top"
+        }
+      ],
+      "motor_feedback": [],
+      "grounding": [
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "model_pixel",
+          "hit_visible": false,
+          "to_nearest_visible_px": 91.0494,
+          "to_body_center_px": 104.8348,
+          "to_top_center_px": 104.3074,
+          "depth_point_to_solid_mm": 227.9245,
+          "depth_point_to_top_center_mm": 263.8314
+        },
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 3.8778,
+          "to_top_center_px": 0.3197,
+          "confidence": 0.9846,
+          "estimated_top_to_true_top_mm": 0.527,
+          "depth_point_to_solid_mm": 0.0483,
+          "depth_point_to_top_center_mm": 0.8263
+        }
+      ],
+      "named_destinations": false,
+      "verified_payload_contacts": true,
+      "image_min_tokens_override": null,
+      "reject": "model point is not on the measured top"
+    },
+    {
+      "id": "fine",
+      "trace_sha256": "cbb5051eb2093d0acb391ac8f3975715d8e37b4ebf90959069f37e53551adda7",
+      "first_exposure": 1640,
+      "final_exposure": 12666,
+      "decoder": "grounded",
+      "task_first": true,
+      "temperature": 0.0,
+      "initial_seed": 42,
+      "budget": 20,
+      "requests_verified": 1,
+      "jpeg_inputs": 3,
+      "exposures": 5,
+      "reason": "refused",
+      "calls": 1,
+      "commands": 3,
+      "completed_intents": 1,
+      "rejected": 1,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1640,
+          "request_sha256": "63f6ca94f4a91993ba5d98abe570ebcf502031c10ccf09fde081cb192c6b2d01",
+          "prompt_tokens": 3143,
+          "reply": "{\"object\":\"metal workpiece\",\"head_point_2d\":[396,742],\"destination\":\"wooden table\",\"robot_actions\":[\"pick up the metal workpiece from the cabinet\",\"place the metal workpiece on the wooden table\"]}"
+        }
+      ],
+      "motor_feedback": [
+        {
+          "exposure": 1640,
+          "skill": "grasp",
+          "command": "drive",
+          "step": 7820
+        },
+        {
+          "exposure": 7825,
+          "skill": "grasp",
+          "command": "move",
+          "step": 10986
+        },
+        {
+          "exposure": 10996,
+          "skill": "grasp",
+          "command": "gripper",
+          "step": 11571
+        }
+      ],
+      "grounding": [
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "model_pixel",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 9.7915,
+          "to_top_center_px": 9.4217,
+          "depth_point_to_solid_mm": 0.0,
+          "depth_point_to_top_center_mm": 22.1665
+        },
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 3.8786,
+          "to_top_center_px": 0.3196,
+          "confidence": 0.9854,
+          "estimated_top_to_true_top_mm": 0.5704,
+          "depth_point_to_solid_mm": 0.0478,
+          "depth_point_to_top_center_mm": 0.8279
+        },
+        {
+          "frame": 2,
+          "camera": "left_wrist",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 9.2028,
+          "to_top_center_px": 0.1727,
+          "confidence": 0.7359,
+          "estimated_top_to_true_top_mm": 0.2562,
+          "depth_point_to_solid_mm": 0.0,
+          "depth_point_to_top_center_mm": 0.2923
+        }
+      ],
+      "named_destinations": false,
+      "verified_payload_contacts": true,
+      "image_min_tokens_override": 1024,
+      "reject": "no clear landing under the load"
+    },
+    {
+      "id": "destination",
+      "trace_sha256": "99a3b1e856e3ea49fdea62006f663e5462133dc7fbcee3805802754f42778cc0",
+      "first_exposure": 1730,
+      "final_exposure": 29867,
+      "decoder": "grounded",
+      "task_first": true,
+      "temperature": 0.0,
+      "initial_seed": 42,
+      "budget": 20,
+      "requests_verified": 1,
+      "jpeg_inputs": 3,
+      "exposures": 11,
+      "reason": "plan_complete",
+      "calls": 1,
+      "commands": 9,
+      "completed_intents": 2,
+      "rejected": 0,
+      "success": true,
+      "decisions": [
+        {
+          "step_id": 1730,
+          "request_sha256": "ec97d4b1464984c75978c94b231ee9f69ec5691cdb1942911a1df684ab9afce7",
+          "prompt_tokens": 3143,
+          "reply": "{\"object\":\"metal workpiece\",\"head_point_2d\":[408,737],\"destination\":\"wooden table\",\"robot_actions\":[\"pick up the metal workpiece from the cabinet\",\"place the metal workpiece on the wooden table\"]}"
+        }
+      ],
+      "motor_feedback": [
+        {
+          "exposure": 1730,
+          "skill": "grasp",
+          "command": "drive",
+          "step": 9160
+        },
+        {
+          "exposure": 9165,
+          "skill": "grasp",
+          "command": "move",
+          "step": 12447
+        },
+        {
+          "exposure": 12467,
+          "skill": "grasp",
+          "command": "gripper",
+          "step": 13082
+        },
+        {
+          "exposure": 13097,
+          "skill": "place_at",
+          "command": "drive",
+          "step": 15142
+        },
+        {
+          "exposure": 15147,
+          "skill": "place_at",
+          "command": "drive",
+          "step": 19702
+        },
+        {
+          "exposure": 19712,
+          "skill": "place_at",
+          "command": "drive",
+          "step": 22922
+        },
+        {
+          "exposure": 22932,
+          "skill": "place_at",
+          "command": "drive",
+          "step": 26587
+        },
+        {
+          "exposure": 26592,
+          "skill": "place_at",
+          "command": "drive",
+          "step": 28212
+        },
+        {
+          "exposure": 28217,
+          "skill": "place_at",
+          "command": "gripper",
+          "step": 28772
+        }
+      ],
+      "grounding": [
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "model_pixel",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 3.3078,
+          "to_top_center_px": 1.2345,
+          "depth_point_to_solid_mm": 0.1879,
+          "depth_point_to_top_center_mm": 2.9661
+        },
+        {
+          "frame": 0,
+          "camera": "head",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 3.8778,
+          "to_top_center_px": 0.3192,
+          "confidence": 0.9831,
+          "estimated_top_to_true_top_mm": 0.5787,
+          "depth_point_to_solid_mm": 0.0478,
+          "depth_point_to_top_center_mm": 0.8261
+        },
+        {
+          "frame": 2,
+          "camera": "left_wrist",
+          "kind": "visual",
+          "hit_visible": true,
+          "to_nearest_visible_px": 0.0,
+          "to_body_center_px": 9.0576,
+          "to_top_center_px": 1.1591,
+          "confidence": 0.7359,
+          "estimated_top_to_true_top_mm": 0.3022,
+          "depth_point_to_solid_mm": 0.0,
+          "depth_point_to_top_center_mm": 0.5341
+        }
+      ],
+      "named_destinations": true,
+      "verified_payload_contacts": true,
+      "image_min_tokens_override": 1024
+    }
+  ],
+  "wrist_hardware": "LimX DACH_TRON2A 0b68a82 CAD, calibrated D405 cases and stock brackets, deployment box colliders"
+}

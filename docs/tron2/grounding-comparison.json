@@ -1,0 +1,213 @@
+{
+  "method": "Offline paired re-inference with identical task, three JPEGs, decoder, greedy sampling and seed 42. Only the order of task vs. images changes within each pair. The original direct calls used another grammar and sampling configuration.",
+  "depth_agreement_mm": 2.0,
+  "archived_frames": [
+    {
+      "frame": 0,
+      "step_id": 1475,
+      "visible_pixels": {
+        "head": 578,
+        "left_wrist": 2524,
+        "right_wrist": 0
+      },
+      "original_wrist_pixel_error_px": 438.018,
+      "paired": [
+        {
+          "task_first": false,
+          "head_point_2d": [
+            452,
+            706
+          ],
+          "hit": false,
+          "distance_to_visible_px": 17.0,
+          "distance_to_top_center_mm": 91.035,
+          "request_sha256": "ae8ad41b4008d0ad0a19fc587ce9041d96998eb3a23cf1ed470c1e145bb78beb"
+        },
+        {
+          "task_first": true,
+          "head_point_2d": [
+            402,
+            737
+          ],
+          "hit": true,
+          "distance_to_visible_px": 0.0,
+          "distance_to_top_center_mm": 12.069,
+          "request_sha256": "a93cb6fe4d9b78f046a1dfc05eda6e0e85d2a9ccc13f62c8881f92dd6db0a806"
+        }
+      ]
+    },
+    {
+      "frame": 12,
+      "step_id": 20540,
+      "visible_pixels": {
+        "head": 580,
+        "left_wrist": 3571,
+        "right_wrist": 0
+      },
+      "original_wrist_pixel_error_px": 313.614,
+      "paired": [
+        {
+          "task_first": false,
+          "head_point_2d": [
+            452,
+            321
+          ],
+          "hit": false,
+          "distance_to_visible_px": 188.409,
+          "distance_to_top_center_mm": 612.499,
+          "request_sha256": "8d9774eb1c63533a0174785e926beeae3499d0237f6043ad3b430aa78f75db68"
+        },
+        {
+          "task_first": true,
+          "head_point_2d": [
+            402,
+            737
+          ],
+          "hit": true,
+          "distance_to_visible_px": 0.0,
+          "distance_to_top_center_mm": 11.985,
+          "request_sha256": "5de99ff7fc6fa341c0df839ad189e2c0c15ffe88a5a63524e15bdede835bbce9"
+        }
+      ]
+    }
+  ],
+  "layout_test": "Separate static Isaac RTX views at a fixed measured robot pose. The free part was rendered at the five seat centres in turn, then outside all views. No motor calls. Each pair reuses the same three unmarked image bytes. Image token change is internal to the model server. All source pixels refer to the head. A detector result alone cannot authorize motion.",
+  "prompt_tokens": [
+    935,
+    3143
+  ],
+  "slots": [
+    {
+      "slot": 0,
+      "request_sha256": "2542d3cdfbfa03a7a2c81e3d54afc05d282e7e233b46fcbf32c7842863403279",
+      "visible_pixels": 579,
+      "default": {
+        "pixel_1000": [
+          321,
+          742
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "min_1024": {
+        "pixel_1000": [
+          321,
+          751
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "rgbd_top_error_mm": 0.322
+    },
+    {
+      "slot": 1,
+      "request_sha256": "60e12fc4d737584ba3a48b2fa39f0335f3e565ecd2fd41ab8177975c6c98665b",
+      "visible_pixels": 577,
+      "default": {
+        "pixel_1000": [
+          402,
+          738
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "min_1024": {
+        "pixel_1000": [
+          396,
+          742
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "rgbd_top_error_mm": 0.577
+    },
+    {
+      "slot": 2,
+      "request_sha256": "7a11f4d347ab5295bea05bf25cb4cd3c9de913b820d0c36004a3c80feb822c07",
+      "visible_pixels": 581,
+      "default": {
+        "pixel_1000": [
+          492,
+          731
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "min_1024": {
+        "pixel_1000": [
+          498,
+          737
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "rgbd_top_error_mm": 0.423
+    },
+    {
+      "slot": 3,
+      "request_sha256": "737c6133260a6d0aba93b0daf90e4f1a2e5a593855cf6cc66ed43bf7881c1d83",
+      "visible_pixels": 589,
+      "default": {
+        "pixel_1000": [
+          562,
+          738
+        ],
+        "hit": false,
+        "accepted": false
+      },
+      "min_1024": {
+        "pixel_1000": [
+          585,
+          737
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "rgbd_top_error_mm": 0.556
+    },
+    {
+      "slot": 4,
+      "request_sha256": "ac6804105b7c13789bfc1f4b90768ea9ea5658eda6efb17108fa313329655c4a",
+      "visible_pixels": 592,
+      "default": {
+        "pixel_1000": [
+          351,
+          811
+        ],
+        "hit": false,
+        "accepted": false
+      },
+      "min_1024": {
+        "pixel_1000": [
+          682,
+          747
+        ],
+        "hit": true,
+        "accepted": true
+      },
+      "rgbd_top_error_mm": 0.492
+    },
+    {
+      "slot": "empty",
+      "request_sha256": "c22724f8d0f381c924078c5f1b37f5cff259f055b057ea15eefc4966fd4639fa",
+      "visible_pixels": null,
+      "default": {
+        "pixel_1000": [
+          350,
+          800
+        ],
+        "hit": null,
+        "accepted": false
+      },
+      "min_1024": {
+        "pixel_1000": [
+          351,
+          462
+        ],
+        "hit": null,
+        "accepted": false
+      },
+      "rgbd_top_error_mm": null
+    }
+  ]
+}

@@ -86,7 +86,7 @@ def parse_action(text):
     return action
 
 
-def request_body(model, samples, *, free=False, temperature=0.0, seed=0):
+def request_body(model, samples, *, free=False, temperature=0.0, seed=0, task_first=False):
     """One user sentence in the entire context. Subsequent inputs are images only."""
     messages = []
     for i, (images, answer) in enumerate(samples):
@@ -97,7 +97,7 @@ def request_body(model, samples, *, free=False, temperature=0.0, seed=0):
             for b in images
         ]
         if i == 0:
-            content.append({"type": "text", "text": TASK})
+            content.insert(0 if task_first else len(content), {"type": "text", "text": TASK})
         messages.append({"role": "user", "content": content})
         if answer is not None:
             messages.append({"role": "assistant", "content": answer})
@@ -122,11 +122,13 @@ def dump(path, data):
 
 def run(args, bridge, client, servo):
     root = args.out
+    task_first = getattr(args, "task_first", False)
     root.mkdir(parents=True, exist_ok=False)
     dump(
         root / "protocol.json",
         {
             "task": TASK,
+            "task_first": task_first,
             "model": args.model,
             "cameras": CAMERAS,
             "grammar": None if args.free else GRAMMAR,
@@ -148,7 +150,9 @@ def run(args, bridge, client, servo):
         names = [f"frames/{i:03d}-{cam}.jpg" for cam in CAMERAS]
         images = [(root / f).read_bytes() for f in names]
         samples = history + [(images, None)]
-        body = request_body(args.model, samples, free=args.free, temperature=args.temperature, seed=args.seed + i)
+        body = request_body(
+            args.model, samples, free=args.free, temperature=args.temperature, seed=args.seed + i, task_first=task_first
+        )
         event = dict(
             step_id=row["step_id"],
             images=names,
@@ -225,6 +229,9 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--steps", type=int, default=12)
     p.add_argument("--history", type=int, default=11, help="Previous native RGB triples and unmodified model replies")
+    p.add_argument(
+        "--task-first", action="store_true", help="Place the same single sentence before the first three images"
+    )
     p.add_argument("--free", action="store_true", help="Disable even the fixed decoder grammar")
     p.add_argument("--timeout", type=float, default=900)
     p.add_argument("--temperature", type=float, default=0.0)

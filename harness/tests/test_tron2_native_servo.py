@@ -161,5 +161,14 @@ def test_real_ik_preserves_other_arm_and_checks_sweep():
         assert radius == m._half_gap
     with pytest.raises(ValueError, match="obstacle"):
         m.check_drive([offset])
+    with pytest.raises(ValueError, match="bilateral"):
+        m.mark_held_samples("left", np.ones(1, dtype=bool))
+    with pytest.raises(ValueError, match="outside gripper"):
+        m.mark_held_samples("right", np.ones(1, dtype=bool))
+    m.update(dict(row, obstacle_points_base=[m.pad_center("right")]))
+    m.account_for_contact(touch)
+    m.mark_held_samples("right", np.ones(1, dtype=bool))
+    assert len(m._robot.held_samples) == 2 and m._robot.held_samples.keys() == m._robot.contact_zones.keys()
     m.update(row)
+    assert not m._robot.held_samples
     assert not m._robot.contact_zones

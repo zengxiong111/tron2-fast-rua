@@ -50,14 +50,15 @@ Prepare the V2.8.7 controller using the [pickup guide](docs/tron2/setup.md#contr
 
 | Policy | Model input | 500 g workpiece result |
 | --- | --- | --- |
-| [One instruction](docs/tron2/single-task.md) | One sentence and unmarked head and wrist images | [D405 rerun](docs/tron2/single-task-d405.json) ended without a grasp. Peak lift was 0 mm. |
+| [Visual grounding](docs/tron2/visual-grounding.md) | One sentence and three images. Fast-RUA selects the point and plan. The controller executes it. | [Completed transfer](docs/tron2/single-task-visual.json). Settled for 1.145 s. |
+| [Direct motor commands](docs/tron2/single-task.md) | One sentence and unmarked head and wrist images | [D405 rerun](docs/tron2/single-task-d405.json) ended without a grasp. Peak lift was 0 mm. |
 | [Geometric guidance](docs/tron2/native-cabinet.md) | Images, robot state, feasible grasp poses and travel options | [Trial 4](docs/tron2/native-cabinet-run.json) completed the transfer. The part settled for 1.108 s. |
 
 The single-instruction trials used this exact task text.
 
 > Take the metal workpiece out of the cabinet and place it on the wooden table.
 
-Both experiments used one table position, an open cabinet and a fixed head. The first three guided trials did not complete the task.
+All live trials used one table position, an open cabinet and a fixed head. The first three guided trials did not complete the task.
 
 ## Further reading
 

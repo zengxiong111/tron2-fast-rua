@@ -55,6 +55,7 @@ def verify(root):
             free=config["grammar"] is None,
             temperature=config["temperature"],
             seed=config["seed"] + i,
+            task_first=config.get("task_first", False),
         )
         wire = httpx.Request("POST", "http://offline.invalid/", json=payload).content
         if hashlib.sha256(wire).hexdigest() != event["request_sha256"]:

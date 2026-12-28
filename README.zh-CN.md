@@ -50,14 +50,15 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 
 | 策略 | 模型收到的信息 | 500 克工件实测 |
 | --- | --- | --- |
-| [单句指令](docs/tron2/single-task.md#中文) | 一句任务和头部、左右腕原图 | [双腕 D405 复测](docs/tron2/single-task-d405.json)未抓起工件，抬升 0 毫米 |
+| [单句定位与搬放](docs/tron2/visual-grounding.md#中文) | 一句任务和三张原图，模型选点并生成计划，执行器闭环控制 | [完成取件放桌](docs/tron2/single-task-visual.json)，稳定 1.145 秒 |
+| [单句逐动作控制](docs/tron2/single-task.md#中文) | 一句任务和头部、左右腕原图 | [双腕 D405 复测](docs/tron2/single-task-d405.json)未抓起工件，抬升 0 毫米 |
 | [几何引导](docs/tron2/native-cabinet.md#中文) | 图像、状态、可行抓姿和位移候选 | [第 4 轮](docs/tron2/native-cabinet-run.json)完成取件和放桌，稳定放置 1.108 秒 |
 
 单句实验只发送下面这句任务指令。
 
 > Take the metal workpiece out of the cabinet and place it on the wooden table.
 
-两组实验只验证了一个桌位，柜门已打开，头部固定。几何引导组前三轮未完成任务。
+整机实验只验证了一个桌位，柜门已打开，头部固定。几何引导组前三轮未完成任务。
 
 ## 更多资料
 

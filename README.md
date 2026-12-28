@@ -8,7 +8,9 @@ This fork connects [Fast-RUA](https://github.com/roboterax/Fast-RUA) to the TRON
 
 ### One instruction and unannotated camera frames
 
-**The 500 g part stayed in the cabinet in all three new trials.** [Fast-RUA-4B-SFT received one task sentence](docs/tron2/single-task.md) and the original head and wrist images. Free decoding produced a written plan. With a fixed motor format and full history, it requested left gripper closure 14 times. Sampling from the latest view produced 11 gripper commands and three infeasible arm targets. None of the three trials produced a base command. [All 29 model calls](docs/tron2/single-task-run.json) match the [independent PhysX records](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json) by trace digest.
+**The [D405 rerun](docs/tron2/single-task-d405.json) did not extract the 500 g part.** With both LimX camera housings and brackets installed, the same sampling setup produced 12 gripper commands and two wrist-image targets. Both targets landed on the cabinet and failed motion checks. There was no base command. [PhysX](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task-d405.json) recorded 0 mm lift. Use [matching camera calibration](docs/tron2/single-task.md#running-an-episode) on both hosts.
+
+**The 500 g part stayed in the cabinet in the three earlier trials.** [Fast-RUA-4B-SFT received one task sentence](docs/tron2/single-task.md) and the original head and wrist images. Free decoding produced a written plan. With a fixed motor format and full history, it requested left gripper closure 14 times. Sampling from the latest view produced 11 gripper commands and three infeasible arm targets. None of the three trials produced a base command. [All 29 model calls](docs/tron2/single-task-run.json) match the [independent PhysX records](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json) by trace digest.
 
 ### Earlier transfer with geometric guidance
 

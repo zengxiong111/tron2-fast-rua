@@ -110,6 +110,19 @@ def test_no_fallback_after_rejection_or_early_finish(tmp_path):
     assert bodies[1]["messages"][1]["content"] == ARM
 
 
+def test_calibration_mismatch_aborts_before_inference_or_motion(tmp_path):
+    args = SimpleNamespace(
+        out=tmp_path / "out", model="test", timeout=20, steps=1, free=False, temperature=0, seed=1, history=0
+    )
+    bridge, client, servo = Bridge(), Mock(), Mock()
+    servo.motion.update.side_effect = ValueError("camera calibration mismatch")
+    with pytest.raises(ValueError, match="calibration mismatch"):
+        task.run(args, bridge, client, servo)
+    client.send.assert_not_called()
+    servo.command.assert_not_called()
+    assert not bridge.calls
+
+
 def test_free_form_plan_does_not_trigger_motion(tmp_path):
     result, calls, _, bodies = episode(tmp_path, ["I will move it"], free=True)
     assert result["reason"] == "no_motor_command" and result["commands"] == 0

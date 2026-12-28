@@ -144,6 +144,7 @@ def run(args, bridge, client, servo):
     reason = "step_budget"
     for i in range(args.steps):
         row, frames = bridge.capture(root / "frames", i)
+        servo.motion.update(row, frames=frames)
         names = [f"frames/{i:03d}-{cam}.jpg" for cam in CAMERAS]
         images = [(root / f).read_bytes() for f in names]
         samples = history + [(images, None)]

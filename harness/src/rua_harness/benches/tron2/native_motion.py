@@ -9,6 +9,7 @@ from tron2_sim import NAMES, JointTrajectory, WristLimit
 from tron2_sim.deployment import pose_matrix
 from tron2_sim.mobile import MOBILE_NAMES
 from tron2_sim.motion import finite_values
+from tron2_sim.oem_camera import camera_pose_cv, camera_profile
 from tron2_sim.oem_gripper import DEFAULT_ROOT, _compile, _model_tree, set_oem_pose
 from tron2_sim.oem_mobile import attach_dam
 from tron2_sim.reset import arm_limits
@@ -29,7 +30,9 @@ class _Robot(Backend):
     """Reuse the dual-arm bounded IK, collision checks and path interpolation."""
 
     def __init__(self, dam_xml):
-        tree = _model_tree(DEFAULT_ROOT, cameras=False, tabletop=False)
+        # Load the same optical mounts and wrist hardware as the Isaac export.
+        # The planner uses FK only, without starting a renderer.
+        tree = _model_tree(DEFAULT_ROOT, cameras=True, tabletop=False, dam_xml=dam_xml)
         attach_dam(tree, dam_xml)
         world = tree.find("worldbody")
         for child in list(world):
@@ -44,6 +47,9 @@ class _Robot(Backend):
         self._planes = {}
         self.contact_zones = {}
         self.colliders = np.flatnonzero(self._arm_body[self.model.geom_bodyid] & (self.model.geom_contype != 0))
+        missing = {"D405_L", "D405_R", "plate_L", "plate_R"} - {self.model.geom(i).name for i in self.colliders}
+        if missing:
+            raise RuntimeError(f"missing wrist colliders in tron2-mani-sim: {sorted(missing)}")
 
     def _near_mesh(self, geom, points, margin):
         """Test local points against the same convex meshes as the OEM model."""
@@ -116,7 +122,27 @@ class NativeMotion:
         centre[1] = 0
         return centre
 
-    def update(self, state):
+    def _check_cameras(self, frames):
+        """Check Isaac's OpenCV metadata against local FK at this exposure."""
+        robot = self._robot
+        cameras = camera_profile(robot.model)["cameras"]
+        if self._world_base is None or frames.keys() != cameras.keys():
+            raise ValueError("need base pose and all three cameras")
+        for name, info in cameras.items():
+            _, depth, k, transform = frames[name]
+            expected = self._world_base @ camera_pose_cv(robot.model, robot.data, name)
+            if (
+                depth.shape[::-1] != tuple(info["image_size"])
+                or k.shape != (3, 3)
+                or transform.shape != (4, 4)
+                or not np.allclose(k, info["camera_matrix"], rtol=0, atol=1e-6)
+                or not np.allclose(transform, expected, rtol=0, atol=1e-6)
+            ):
+                raise ValueError(
+                    f"{name} calibration mismatch: check TRON2_CAMERA_BUNDLE and Isaac camera_profile.json"
+                )
+
+    def update(self, state, *, frames=None):
         """Consume measured joints, openings and optional segmented obstacles in base metres."""
         self._ready = False
         base = state.get("base_pose")
@@ -137,6 +163,8 @@ class NativeMotion:
         robot._q, robot._openings = q, openings
         robot.data.qpos[self._mobile] = mobile
         set_oem_pose(robot.model, robot.data, q, openings)
+        if frames is not None:
+            self._check_cameras(frames)
         robot._preview.qpos[:] = robot.data.qpos
         self._ready = True
 

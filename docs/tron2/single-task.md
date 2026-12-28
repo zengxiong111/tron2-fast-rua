@@ -6,7 +6,11 @@
 
 The instruction above is the only user text in each model request. Every observation contains three original JPEGs in head, left wrist and right wrist order. Each set shares one Isaac simulation step. There are no camera captions, marked pixels, measurements, contact labels, action menus, proposed distances, grasp candidates, recovery messages or success indicators. We disable thinking in the checkpoint template and send no system or tool messages. The context can retain past camera triples and the model’s own exact replies, including refused commands. A zero history window makes each request independent.
 
-## Results on the same 500 g scene
+## Rerun with LimX D405 housings
+
+The [new episode](single-task-d405.json) repeated the `sample` configuration below with the original cabinet and table. Fast-RUA received 42 JPEGs in 14 requests. Both pixel coordinates came from the left wrist. Decision 1 targeted a rail with the right arm and exceeded the displacement limit. Decision 13 targeted the back panel with the left arm and failed the point-cloud collision check. We identified the surfaces after the run by comparing measured depth with ray intersections in the cabinet USD. None of these labels or projections were in the requests. The remaining 12 commands set gripper openings. There was no base command, grasp or lift.
+
+## Earlier results on the same 500 g scene
 
 All three trials used the same assets as the earlier geometrically assisted [fourth trial](native-cabinet.md). The 29 request digests and 87 newly acquired JPEG inputs were verified offline. No trial commanded the base. Peak lift was 0 mm across all three trials.
 
@@ -19,6 +23,8 @@ All three trials used the same assets as the earlier geometrically assisted [fou
 Only one layout was tested. Sampling and history both changed between the two structured trials. These results do not isolate the effect of either change.
 
 ## Running an episode
+
+Use the same `TRON2_CAMERA_BUNDLE` and `DAM_XML` as the scene exporter. For the [LimX wrist CAD](https://github.com/limxdynamics/tron2-robot-description/tree/0b68a827353edadec31fcbc06a6c731310654a45/tron2a/DACH_TRON2A/meshes), point `TRON2_DACH_MESHES` at the original DACH mesh directory. Both native clients check the three image sizes, intrinsic matrices and world poses against local forward kinematics before inference. Rebuild the robot USD and camera profile together after changing mounts. Both the arm and base motion checks include both D405 housings and brackets.
 
 Use the [model service](../../README.md#model-driven-pick-and-place), the matching [DAM assets](../../README.md#dam-mobile-manipulator) and the [Mani-Sim live RGB-D setup](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md). Both Kit processes need the same scene. Wait for `RTX RGB-D ready` and `READY`. Start each trial with a new physics service and a fresh output path. From the repository root, in the Harness environment with `DAM_XML` set, run one of the three configurations below. The bridge Python on the Isaac host needs NumPy and SciPy. For a local bridge, drop `--host` and use the local asset directory.
 
@@ -58,11 +64,15 @@ The offline audit reconstructs HTTP request bytes using the pinned HTTPX version
 
 ## 中文
 
+[加装原厂 D405 的复测](single-task-d405.json)沿用下方 `sample` 设置和此前的柜体、桌位。14 次请求包含 42 张原图。两次选点都使用左腕画面。第 1 次让右臂指向导轨，位移超限。第 13 次让左臂指向背板，点云检查发现路径有碰撞风险。两次动作都未执行。落点通过事后比对深度与柜体 USD 射线交点确定，模型没有收到表面标签和投影标记。其余 12 次均设置夹爪开度。模型没有移动底盘或抓起工件。
+
 > 将金属工件从柜子里取出来，放到木桌上。
 
 实际只发送页首的英文任务句。每次曝光按头部、左腕、右腕的顺序发送三张同一物理步的原始 JPEG。没有额外系统消息、工具说明、标号、目标位置、夹持状态、距离建议、动作筛选、候选抓姿、重试提示或完成提示。模板关闭思考模式。保留历史时，模型只能看到之前的三路图像和自己的原始回复，包含未获执行的命令。拒绝原因仅记入日志。
 
-**同一场景三轮均未取出工件。** 已离线核验 29 次请求和 87 张新采集的输入图像。自由输出只得到一段四步计划。带历史的 14 次决策全部要求闭合左夹爪，第一次即空合。单帧采样执行了 11 条夹爪命令，两次右手像素目标的逆解未收敛，一次左手目标超出 600 毫米单步位移限制。三轮均未收到底盘命令，最高抬升为 0 毫米。后两轮同时改变了历史与采样参数，不能据此判断某个因素的单独影响。只验证了一个布局。
+**此前同一场景的三轮实验均未取出工件。** 已离线核验 29 次请求和 87 张新采集的输入图像。自由输出只得到一段四步计划。带历史的 14 次决策全部要求闭合左夹爪，第一次即空合。单帧采样执行了 11 条夹爪命令，两次右手像素目标的逆解未收敛，一次左手目标超出 600 毫米单步位移限制。三轮均未收到底盘命令，最高抬升为 0 毫米。后两轮同时改变了历史与采样参数，不能据此判断某个因素的单独影响。只验证了一个布局。
+
+使用与场景导出时一致的 `TRON2_CAMERA_BUNDLE`、`DAM_XML`，并将 `TRON2_DACH_MESHES` 指向[原厂 DACH 网格目录](https://github.com/limxdynamics/tron2-robot-description/tree/0b68a827353edadec31fcbc06a6c731310654a45/tron2a/DACH_TRON2A/meshes)。两个原生相机客户端都会在推理前逐路核对图像尺寸、内参和由本地正运动学计算的世界位姿。更换安装标定时需要同步导出机器人 USD 和相机配置。机械臂与底盘运动检查均覆盖双腕 D405 机身和支架。
 
 按 [模型服务](../../README.zh-CN.md#模型自主搬放)、[DAM 资产](../../README.zh-CN.md#dam-移动双臂)和 [Mani-Sim 原生相机指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)准备环境。让两套 Kit 服务使用同一场景，等待相机和物理进程都就绪。在设置了 `DAM_XML` 的 Harness 环境中运行上面的命令。每轮重启物理进程，指定新的输出目录。同机部署时去掉 `--host` 并改用本地场景目录。
 

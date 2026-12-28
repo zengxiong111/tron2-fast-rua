@@ -11,6 +11,8 @@ pytest.importorskip("mujoco")
 pytest.importorskip("tron2_sim.oem_mobile")
 
 from tron2_sim import WristLimit
+from tron2_sim.deployment import pose_matrix
+from tron2_sim.oem_camera import camera_pose_cv, camera_profile
 from tron2_sim.oem_gripper import DEFAULT_ROOT
 from tron2_sim.oem_runtime import PREPARE
 
@@ -30,6 +32,45 @@ def planner():
 
 def feedback():
     return dict(q=[*PREPARE, 0.78, 0], openings=[1, 1], mobile_q=[0.06, *([0] * 8)])
+
+
+@pytest.mark.parametrize("name", ["D405_L", "D405_R", "plate_L", "plate_R"])
+def test_wrist_hardware_blocks_chassis_sweep(planner, name):
+    planner.update(feedback())
+    robot = planner._robot
+    geom = robot.model.geom(name)
+    assert geom.id in robot.colliders
+    assert robot.model.body(geom.bodyid[0]).name == f"wrist_roll_{name[-1]}_Link"
+    shift = np.array([0.15, 0.0, 0.0])
+    target = robot.data.geom(name).xpos + shift
+    planner.update(dict(feedback(), obstacle_points_base=[target]))
+    # Isolate this box so a neighbouring gripper mesh cannot make the test pass.
+    with patch.object(robot, "colliders", np.array([geom.id])):
+        planner.check_drive([np.zeros(3)])
+        with pytest.raises(ValueError, match="obstacle"):
+            planner.check_drive([shift])
+
+
+def test_camera_check_uses_current_base_and_rejects_misaligned_exposure(planner):
+    state = dict(feedback(), base_pose=[0.12, -0.05, 1.2, 0.8, 0, 0, 0.6])
+    planner.update(state)
+    robot = planner._robot
+    frames = {}
+    for name, info in camera_profile(robot.model)["cameras"].items():
+        transform = pose_matrix(state["base_pose"]) @ camera_pose_cv(robot.model, robot.data, name)
+        depth = np.zeros(info["image_size"][::-1])
+        frames[name] = (None, depth, np.array(info["camera_matrix"]), transform)
+    planner.update(state, frames=frames)
+    for name, index in [("head", 2), ("left_wrist", 3), ("right_wrist", 3)]:
+        changed = list(frames[name])
+        changed[index] = changed[index].copy()
+        changed[index][0, -1] += 0.001
+        with pytest.raises(ValueError, match=f"{name} calibration mismatch"):
+            planner.update(state, frames={**frames, name: changed})
+        with pytest.raises(ValueError, match="update"):
+            planner.tcp()
+    with pytest.raises(ValueError, match="all three cameras"):
+        planner.update(state, frames={"head": frames["head"]})
 
 
 @pytest.mark.parametrize("arm,sign,hold", [("left", 1, slice(7, 14)), ("right", -1, slice(0, 7))])

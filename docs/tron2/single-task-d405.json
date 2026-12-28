@@ -1,0 +1,253 @@
+{
+  "episode": "single-task-cabinet-d405",
+  "model": "Fast-RUA-4B-SFT",
+  "quantization": "Q8_0",
+  "visual_projector": "F16",
+  "task": "Take the metal workpiece out of the cabinet and place it on the wooden table.",
+  "cabinet_usdc_sha256": "d0913e19df1c94c13484cd749e0f9eaf13d4d6401d51bf19d8b0868bd19c826b",
+  "robot_usdc_sha256": "8863871babe0b14d5cef737fcc3f407132d8360b8969d747b55bfa07be1e84b6",
+  "model_cameras": [
+    "head",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "image_size": [
+    640,
+    480
+  ],
+  "enable_thinking": false,
+  "motor_decoder": "root ::= \"{\\\"op\\\":\\\"arm\\\"\" \",\\\"arm\\\":\" side \",\\\"forward_mm\\\":\" signed \",\\\"left_mm\\\":\" signed \",\\\"up_mm\\\":\" signed \",\\\"pitch_deg\\\":\" signed \",\\\"yaw_deg\\\":\" signed \",\\\"roll_deg\\\":\" signed \"}\" | \"{\\\"op\\\":\\\"base\\\"\" \",\\\"forward_mm\\\":\" signed \",\\\"left_mm\\\":\" signed \",\\\"up_mm\\\":\" signed \"}\" | \"{\\\"op\\\":\\\"finish\\\"\" \"}\" | \"{\\\"op\\\":\\\"gripper\\\"\" \",\\\"arm\\\":\" side \",\\\"opening_pct\\\":\" percent \"}\" | \"{\\\"op\\\":\\\"pixel\\\"\" \",\\\"arm\\\":\" side \",\\\"camera\\\":\" camera \",\\\"x1000\\\":\" pixel \",\\\"y1000\\\":\" pixel \",\\\"offset_z_mm\\\":\" signed \",\\\"pitch_deg\\\":\" signed \",\\\"yaw_deg\\\":\" signed \",\\\"roll_deg\\\":\" signed \"}\" | \"{\\\"op\\\":\\\"stop\\\"\" \"}\"\nside ::= \"\\\"left\\\"\" | \"\\\"right\\\"\"\ncamera ::= \"\\\"head\\\"\" | \"\\\"left_wrist\\\"\" | \"\\\"right_wrist\\\"\"\nsigned ::= \"-\"? integer\ninteger ::= \"0\" | [1-9] [0-9]? [0-9]?\npixel ::= integer | \"1000\"\npercent ::= \"0\" | [1-9] [0-9]? | \"100\"",
+  "trials": [
+    {
+      "id": "sample",
+      "trace_sha256": "544a2a5d50b7d04810514abe1a47ceb609e82a8917b8d6bd38bcd28f714a08b2",
+      "first_exposure": 1475,
+      "final_exposure": 24295,
+      "decoder": "motor",
+      "temperature": 0.7,
+      "initial_seed": 42,
+      "previous_turn_limit": 0,
+      "budget": 14,
+      "requests_verified": 14,
+      "jpeg_inputs": 42,
+      "reason": "step_budget",
+      "calls": 14,
+      "commands": 12,
+      "rejected": 2,
+      "success": false,
+      "decisions": [
+        {
+          "step_id": 1475,
+          "request_sha256": "81654a4235838148ca3b9ac1fccb6eda56e9af59bdeffd1f70c2206f0351cd76",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"pixel\",\"arm\":\"right\",\"camera\":\"left_wrist\",\"x1000\":830,\"y1000\":840,\"offset_z_mm\":0,\"pitch_deg\":0,\"yaw_deg\":0,\"roll_deg\":0}",
+          "applied": null,
+          "reject": "invalid or excessive arm displacement"
+        },
+        {
+          "step_id": 3120,
+          "request_sha256": "633d391370def8f5c6948cff2c75e8ce4667ce34d50dc3d1119867d792d7d3c3",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 4695,
+          "opening_pct": [
+            100.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 4700,
+          "request_sha256": "77c4244535cf833b4d5de2cfc5a938fe1ffc5a98ae4e00063b8856a1b4c30b85",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 6255,
+          "opening_pct": [
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "step_id": 6260,
+          "request_sha256": "1f50d9e74798f4a123ecd010561fa896b12335e902a90240658c99a469d1b507",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":55}",
+          "applied": "gripper",
+          "motor_step": 7835,
+          "opening_pct": [
+            55.0,
+            0.0
+          ]
+        },
+        {
+          "step_id": 7845,
+          "request_sha256": "d8ced70724c0f75da0b9a0de670b08669649ba926e95c140896f4577950d13d5",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 9390,
+          "opening_pct": [
+            55.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 9395,
+          "request_sha256": "f4e53028a7fa200f747326b2faba34c105eecaa0bbe0a3971038b5c73f24b706",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":60}",
+          "applied": "gripper",
+          "motor_step": 10910,
+          "opening_pct": [
+            55.0,
+            60.0
+          ]
+        },
+        {
+          "step_id": 10915,
+          "request_sha256": "4bf0a06608dba7958ef362a5b498a85ae89a1399bec257d632fbfba9e1eb680b",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":0}",
+          "applied": "gripper",
+          "motor_step": 12485,
+          "opening_pct": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "step_id": 12495,
+          "request_sha256": "dbbf4cc6010e64cb434b8f795dae61d4957757827701ef0ab43f0df42ead5765",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":25}",
+          "applied": "gripper",
+          "motor_step": 14160,
+          "opening_pct": [
+            0.0,
+            25.0
+          ]
+        },
+        {
+          "step_id": 14170,
+          "request_sha256": "4a188c4d88079f7ac6a9041c8181bafaed2ff04a9b568ce4b47eb1fdde4de34c",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 15750,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 15760,
+          "request_sha256": "6f9b6d755780718a63288be2629e2a4e1ee42f02737a88bb95395a6f88d8b8c7",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":40}",
+          "applied": "gripper",
+          "motor_step": 17300,
+          "opening_pct": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "step_id": 17305,
+          "request_sha256": "378f531e9e7162f08c0ee5350c1594f57be9e3a29f09f7c1ea81b3155d6cd40d",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 18945,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 18950,
+          "request_sha256": "3bb74350325a958073af0b92f58ba4eb782bdcaf79fb08899613eefc75196f83",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"right\",\"opening_pct\":100}",
+          "applied": "gripper",
+          "motor_step": 20530,
+          "opening_pct": [
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "step_id": 20540,
+          "request_sha256": "5b1b1150023ded899e181a16bfeeea73249b6b53728f1fd553c8a1334f9f62f7",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"pixel\",\"arm\":\"left\",\"camera\":\"left_wrist\",\"x1000\":239,\"y1000\":756,\"offset_z_mm\":0,\"pitch_deg\":0,\"yaw_deg\":0,\"roll_deg\":0}",
+          "applied": null,
+          "reject": "arm intersects RGB-D obstacle points"
+        },
+        {
+          "step_id": 22150,
+          "request_sha256": "6c9cd08bc9def590ce84f37c8d0017258f9511fa31562e0e5dc8f00e55170f46",
+          "prompt_tokens": 935,
+          "reply": "{\"op\":\"gripper\",\"arm\":\"left\",\"opening_pct\":15}",
+          "applied": "gripper",
+          "motor_step": 23600,
+          "opening_pct": [
+            15.0,
+            100.0
+          ]
+        }
+      ]
+    }
+  ],
+  "wrist_hardware": "LimX DACH_TRON2A 0b68a82 CAD, calibrated D405 cases and stock brackets, deployment box colliders",
+  "offline_pixel_diagnostics": [
+    {
+      "decision": 1,
+      "frame": 0,
+      "camera": "left_wrist",
+      "commanded_arm": "right",
+      "sample_pixel": [
+        530,
+        402
+      ],
+      "rgbd_depth_mm": 515.0,
+      "first_cabinet_box": "rail1_1",
+      "cabinet_box_depth_mm": 515.465165546,
+      "rgbd_world_mm": [
+        745.49,
+        438.47,
+        1070.38
+      ],
+      "puck_center_pixel_nearest_physics_sample": [
+        236.61,
+        17.73
+      ],
+      "distance_to_puck_center_mm": 519.179748234,
+      "rejection": "invalid or excessive arm displacement"
+    },
+    {
+      "decision": 13,
+      "frame": 12,
+      "camera": "left_wrist",
+      "commanded_arm": "left",
+      "sample_pixel": [
+        153,
+        362
+      ],
+      "rgbd_depth_mm": 607.0,
+      "first_cabinet_box": "back",
+      "cabinet_box_depth_mm": 606.82409941,
+      "rgbd_world_mm": [
+        786.18,
+        -45.72,
+        1021.65
+      ],
+      "puck_center_pixel_nearest_physics_sample": [
+        236.45,
+        17.24
+      ],
+      "distance_to_puck_center_mm": 458.139441164,
+      "rejection": "arm intersects RGB-D obstacle points"
+    }
+  ]
+}

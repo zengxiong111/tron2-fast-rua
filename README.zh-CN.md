@@ -8,7 +8,9 @@
 
 ### 单句指令与三路原图
 
-**本次三轮实验均未取出 500 克工件。** [单句任务客户端](docs/tron2/single-task.md#中文)只给 Fast-RUA-4B-SFT 一句任务和原生头部、双腕图像。自由回答时，模型描述了计划。固定输出格式并保留历史时，模型连续 14 次要求闭合左夹爪。只看最新三张图并开启采样后，模型给出 11 条夹爪命令和 3 个未通过运动检查的目标。全程没有底盘指令。[29 次模型调用](docs/tron2/single-task-run.json)与[独立物理记录](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json)可用轨迹摘要逐轮对应。
+**[双腕 D405 复测](docs/tron2/single-task-d405.json)未取出 500 克工件。** 装上原厂机身和支架后，沿用此前的采样设置，模型发出 12 条夹爪命令。两次腕图选点都落在柜体上，被运动检查拦截。模型没有发出底盘指令，[PhysX](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task-d405.json) 记录的抬升为 0 毫米。两台主机需要使用[相同的相机标定](docs/tron2/single-task.md#中文)。
+
+**此前三轮实验均未取出 500 克工件。** [单句任务客户端](docs/tron2/single-task.md#中文)只给 Fast-RUA-4B-SFT 一句任务和原生头部、双腕图像。自由回答时，模型描述了计划。固定输出格式并保留历史时，模型连续 14 次要求闭合左夹爪。只看最新三张图并开启采样后，模型给出 11 条夹爪命令和 3 个未通过运动检查的目标。全程没有底盘指令。[29 次模型调用](docs/tron2/single-task-run.json)与[独立物理记录](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/artifacts/dam-isaac/single-task.json)可用轨迹摘要逐轮对应。
 
 ### 之前有几何引导的搬放实验
 

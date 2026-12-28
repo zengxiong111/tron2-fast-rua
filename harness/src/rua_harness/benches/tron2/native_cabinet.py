@@ -224,7 +224,7 @@ class Policy:
         self.rot = Rotation.from_quat(np.roll(s["base_pose"][3:], -1))
         self.slide = s["mobile"]["lift_m"]
         m = self.motion
-        m.update(s)
+        m.update(s, frames=self.frames)
         self.tcp = self.rot.apply(m.tcp()) + self.origin
         self.holding = grip_detected(s)
         self.locate()

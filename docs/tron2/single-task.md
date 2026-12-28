@@ -26,7 +26,7 @@ Only one layout was tested. Sampling and history both changed between the two st
 
 Use the same `TRON2_CAMERA_BUNDLE` and `DAM_XML` as the scene exporter. For the [LimX wrist CAD](https://github.com/limxdynamics/tron2-robot-description/tree/0b68a827353edadec31fcbc06a6c731310654a45/tron2a/DACH_TRON2A/meshes), point `TRON2_DACH_MESHES` at the original DACH mesh directory. Both native clients check the three image sizes, intrinsic matrices and world poses against local forward kinematics before inference. Rebuild the robot USD and camera profile together after changing mounts. Both the arm and base motion checks include both D405 housings and brackets.
 
-Use the [model service](../../README.md#model-driven-pick-and-place), the matching [DAM assets](../../README.md#dam-mobile-manipulator) and the [Mani-Sim live RGB-D setup](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md). Both Kit processes need the same scene. Wait for `RTX RGB-D ready` and `READY`. Start each trial with a new physics service and a fresh output path. From the repository root, in the Harness environment with `DAM_XML` set, run one of the three configurations below. The bridge Python on the Isaac host needs NumPy and SciPy. For a local bridge, drop `--host` and use the local asset directory.
+Use the [model service](setup.md#model-driven-pick-and-place), the matching [DAM assets](setup.md#dam-mobile-manipulator) and the [Mani-Sim live RGB-D setup](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md). Both Kit processes need the same scene. Wait for `RTX RGB-D ready` and `READY`. Start each trial with a new physics service and a fresh output path. From the repository root, in the Harness environment with `DAM_XML` set, run one of the three configurations below. The bridge Python on the Isaac host needs NumPy and SciPy. For a local bridge, drop `--host` and use the local asset directory.
 
 ```bash
 export TRON2_BRIDGE_PYTHON=/absolute/path/to/remote/python
@@ -74,7 +74,7 @@ The offline audit reconstructs HTTP request bytes using the pinned HTTPX version
 
 使用与场景导出时一致的 `TRON2_CAMERA_BUNDLE`、`DAM_XML`，并将 `TRON2_DACH_MESHES` 指向[原厂 DACH 网格目录](https://github.com/limxdynamics/tron2-robot-description/tree/0b68a827353edadec31fcbc06a6c731310654a45/tron2a/DACH_TRON2A/meshes)。两个原生相机客户端都会在推理前逐路核对图像尺寸、内参和由本地正运动学计算的世界位姿。更换安装标定时需要同步导出机器人 USD 和相机配置。机械臂与底盘运动检查均覆盖双腕 D405 机身和支架。
 
-按 [模型服务](../../README.zh-CN.md#模型自主搬放)、[DAM 资产](../../README.zh-CN.md#dam-移动双臂)和 [Mani-Sim 原生相机指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)准备环境。让两套 Kit 服务使用同一场景，等待相机和物理进程都就绪。在设置了 `DAM_XML` 的 Harness 环境中运行上面的命令。每轮重启物理进程，指定新的输出目录。同机部署时去掉 `--host` 并改用本地场景目录。
+按 [模型服务](setup.zh-CN.md#模型自主搬放)、[DAM 资产](setup.zh-CN.md#dam-移动双臂)和 [Mani-Sim 原生相机指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)准备环境。让两套 Kit 服务使用同一场景，等待相机和物理进程都就绪。在设置了 `DAM_XML` 的 Harness 环境中运行上面的命令。每轮重启物理进程，指定新的输出目录。同机部署时去掉 `--host` 并改用本地场景目录。
 
 - `free` 只加 `--free`，允许自然语言输出。只有符合接口且通过校验的命令才会执行。
 - `closed` 使用示例中的 14 次上限，贪心解码，保留此前所有观测与模型回复。

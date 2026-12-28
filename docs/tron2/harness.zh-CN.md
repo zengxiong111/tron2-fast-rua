@@ -6,23 +6,7 @@
 
 ## 在 Mac 或 Linux 复现
 
-在本仓库根目录运行。需要同一轮修改的 `tron2-mani-sim`，包含 `tron2_sim/oem_gripper.py`。下面假设它在相邻目录 `tron2-sim`。新环境用 Python 3.12 安装依赖，已有环境可直接检查。
-
-```bash
-export SIM="$PWD/../tron2-sim"
-export PYTHONPATH="$PWD/harness/src:$SIM${PYTHONPATH:+:$PYTHONPATH}"
-python -m pip install -r harness/requirements-tron2.txt
-python -m rua_harness.benches.tron2 --smoke --out results/tron2-oem
-```
-
-本机已准备好 `$SIM/runtime/build/oem/DACH_TRON2A`。新机器若使用[部署仓库](https://github.com/bcTiann/Fast-RUA-TRON2/tree/67b8b5ffa7c4a6dbe4f1d0c485ed43976e578ef0)里的资产目录，可先运行下面的命令，再执行上面的检查。安装脚本只下载清单中缺少的网格。也可通过 `--root` 指定带有 XML、清单和网格的其他完整目录。
-
-```bash
-export REAL="$PWD/../Fast-RUA-TRON2"
-python "$REAL/harness/scripts/tron2/fetch_mujoco_assets.py"
-export TRON2_OEM_ROOT="$REAL/harness/src/rua_harness/assets/tron2/DACH_TRON2A"
-python -m rua_harness.benches.tron2 --smoke
-```
+按照[首页预演步骤](../../README.zh-CN.md#原厂夹爪预演)安装依赖，设置 `SIM`、`PYTHONPATH` 和 `TRON2_OEM_ROOT`，运行 `--smoke`。下方记录来自该预演的早期版本，具体步数随模型和标定而变。
 
 `--smoke` 用固定的本地调用测试[模型代理](../../harness/src/rua_harness/benches/tron2/proxy.py)、[会话](../../harness/src/rua_harness/benches/tron2/session.py)和[动作后端](../../harness/src/rua_harness/benches/tron2/backend.py)。它不运行模型生成的代码。输出目录中有 `result.json`、状态记录和 `frames/` 下的初始、闭爪、双臂悬停及归位图像。
 
@@ -38,7 +22,7 @@ python -m rua_harness.benches.tron2 --smoke
 
 ## 原厂控制器闭环抓取
 
-下列命令沿用上文的 `SIM`、`PYTHONPATH`、依赖和网格设置。另需配套的 `tron2_sim/oem_runtime.py`、QEMU 和已构建的 V2.8.7 客体。若尚未准备固件，请按 [Mani-Sim 快速复现](https://github.com/zengxiong111/tron2-mani-sim/blob/main/README.zh-CN.md#快速复现)执行到 `runtime/prepare.py`。`VMPool` 会分配独立端口并启动 QEMU，无需运行 `run_vm.sh`。Apple Silicon 上启用 `USE_HVF=1`，Linux 无显示器且已安装 EGL 时可设 `MUJOCO_GL=egl`。
+下列命令沿用首页的 `SIM`、`PYTHONPATH`、依赖和网格设置。另需配套的 `tron2_sim/oem_runtime.py`、QEMU 和已构建的 V2.8.7 客体。若尚未准备固件，请按 [Mani-Sim 快速复现](https://github.com/zengxiong111/tron2-mani-sim/blob/main/docs/setup.zh-CN.md#快速复现)执行到 `runtime/prepare.py`。`VMPool` 会分配独立端口并启动 QEMU，无需运行 `run_vm.sh`。Apple Silicon 上启用 `USE_HVF=1`，Linux 无显示器且已安装 EGL 时可设 `MUJOCO_GL=egl`。
 
 ```bash
 export TRON2_RUNTIME="$SIM/runtime"
@@ -78,7 +62,7 @@ TRON2_RUN_OEM_VM=1 python -m pytest -q harness/tests
 
 ## 模型自主搬放
 
-按[中文首页](../../README.zh-CN.md#模型自主搬放)启动本机 llama.cpp，再运行 `--agent`。该选项自动启用动力学。默认服务是 `http://127.0.0.1:18187/v1`，默认模型是 `Fast-RUA-4B-SFT`。可通过 `--api-base` 和 `--model` 指定支持同一语法约束的服务。服务将收到仿真图像和文字观察。
+按[模型服务说明](setup.zh-CN.md#模型自主搬放)启动本机 llama.cpp，再运行 `--agent`。该选项自动启用动力学。默认服务是 `http://127.0.0.1:18187/v1`，默认模型是 `Fast-RUA-4B-SFT`。可通过 `--api-base` 和 `--model` 指定支持同一语法约束的服务。服务将收到仿真图像和文字观察。
 
 1. [策略](../../harness/src/rua_harness/benches/tron2/agent.py)用饱和度和亮度筛选两个候选区域。模型看头部相机的桌面裁剪图，选择左侧或右侧的红块。Harness 用候选区域的中位像素和配对深度反投影。该裁剪和候选条件仅适用于当前布景。
 2. 每次推理都使用新左腕图、末端所在区域、夹爪开合与接触、已完成动作列表。九个动作名每轮全部可选，按字母排序。动作参数由观测到的表面坐标、固定姿态和任务偏移确定。Harness 将模型选择转成一次白名单调用，不执行模型代码。抓持搬运动作要求双指接触，异常时不会切换到固定策略。

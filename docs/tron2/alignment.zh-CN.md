@@ -14,10 +14,10 @@
 
 核对时仿真默认分支 `main@26ad999` 缺少 Isaac Lab 适配、夹爪和路径检查。两个分支都声明 0.2.0。用下面的[预检](../../src/fast_rua/envs/tron2/preflight.py)检查实际导入的文件和接口。仅运行历史无视觉基线时加 `--no-vision`，支持旧的 `run_pickup` 签名。预检不检查固件、权重或 Kit 环境。
 
-在本仓库根目录运行。示例沿用原本的本地目录名 `tron2-sim`。若克隆为 `tron2-mani-sim`，修改第一行即可。
+在本仓库根目录运行。假设两个仓库在同一父目录下。
 
 ```bash
-export SIM="$PWD/../tron2-sim"
+export SIM="$PWD/../tron2-mani-sim"
 export TRON2_RUNTIME="$SIM/runtime"
 export PYTHONPATH="$PWD/src:$PWD/../tron2-robodojo:$SIM${PYTHONPATH:+:$PYTHONPATH}"
 python -m fast_rua.envs.tron2.preflight

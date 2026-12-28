@@ -4,7 +4,7 @@
 
 The [client](../../harness/src/rua_harness/benches/tron2/isaac_cabinet.py) runs the [cabinet policy](../../harness/src/rua_harness/benches/tron2/cabinet.py) against a live simulation. Isaac Sim PhysX advances the mobile robot, jaws and free workpiece. The local MuJoCo model renders RGB-D from returned poses and checks IK, limits and collisions. The simulator uses sliding jaws. The rendered four-bar jaws approximate their openings.
 
-Start the local [model service](../../README.md#model-driven-pick-and-place) and configure the [DAM assets](../../README.md#dam-mobile-manipulator) and [camera calibration](../../README.md#head-and-wrist-cameras). The server needs a fresh [Mani-Sim Isaac scene](https://github.com/zengxiong111/tron2-mani-sim/blob/main/examples/isaac_full.py) with the V2.8.7 Arm guest. Wait for `READY`. The fixed workpiece has a 68 mm upper diameter, 34 mm height, 500 g mass and a friction coefficient of 0.25. The client rejects mismatched parameters.
+Start the local [model service](setup.md#model-driven-pick-and-place) and configure the [DAM assets](setup.md#dam-mobile-manipulator) and [camera calibration](setup.md#head-and-wrist-cameras). The server needs a fresh [Mani-Sim Isaac scene](https://github.com/zengxiong111/tron2-mani-sim/blob/main/examples/isaac_full.py) with the V2.8.7 Arm guest. Wait for `READY`. The fixed workpiece has a 68 mm upper diameter, 34 mm height, 500 g mass and a friction coefficient of 0.25. The client rejects mismatched parameters.
 
 Run from this checkout. Replace `isaac-host` with an SSH host configured for batch authentication. The remote directory `~/tron2-full` must contain [isaac_rpc.py](../../harness/src/rua_harness/benches/tron2/isaac_rpc.py) and the server's `isaac.sock`. One SSH session carries JSON requests throughout the trial.
 
@@ -27,7 +27,7 @@ Inspect `result.json` for the verdict, `final.json` for final feedback, `trace.j
 
 [在线客户端](../../harness/src/rua_harness/benches/tron2/isaac_cabinet.py)复用[柜中取件策略](../../harness/src/rua_harness/benches/tron2/cabinet.py)。Isaac Sim PhysX 推进底盘、双臂、夹爪与自由工件。本机 MuJoCo 按回传位姿渲染 RGB-D，求解逆运动学并预检关节限位与碰撞。PhysX 使用直线夹指，本机四连杆网格按开度近似显示。
 
-先配置本机[模型服务](../../README.zh-CN.md#模型自主搬放)、[DAM 资产](../../README.zh-CN.md#dam-移动双臂)与[三路相机](../../README.zh-CN.md#头部与双腕相机)。每轮在服务端重新启动含 V2.8.7 Arm 虚拟机的 [Mani-Sim Isaac 场景](https://github.com/zengxiong111/tron2-mani-sim/blob/main/examples/isaac_full.py)，等到服务端打印 `READY`。工件上部直径 68 mm、高 34 mm、质量 500 g、摩擦系数 0.25。客户端拒绝与此配置冲突的参数。
+先配置本机[模型服务](setup.zh-CN.md#模型自主搬放)、[DAM 资产](setup.zh-CN.md#dam-移动双臂)与[三路相机](setup.zh-CN.md#头部与双腕相机)。每轮在服务端重新启动含 V2.8.7 Arm 虚拟机的 [Mani-Sim Isaac 场景](https://github.com/zengxiong111/tron2-mani-sim/blob/main/examples/isaac_full.py)，等到服务端打印 `READY`。工件上部直径 68 mm、高 34 mm、质量 500 g、摩擦系数 0.25。客户端拒绝与此配置冲突的参数。
 
 在仓库根目录运行上方命令。将 `isaac-host` 替换成可免交互登录的 SSH 主机。远端 `~/tron2-full` 下需有 [isaac_rpc.py](../../harness/src/rua_harness/benches/tron2/isaac_rpc.py) 与服务端的 `isaac.sock`。同一轮的 JSON 请求复用一个 SSH 连接。使用本机服务时，取消设置 `TRON2_ISAAC_HOST`，将 `TRON2_ISAAC_SOCKET` 设为套接字绝对路径。客户端连接当前状态，不会重置场景。
 

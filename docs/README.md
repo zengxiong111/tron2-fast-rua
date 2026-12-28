@@ -1,15 +1,19 @@
-# Fast-RUA Documentation
+# Fast-RUA documentation
 
-Welcome to the **Fast-RUA** documentation.
+[TRON2 home](../README.md) · [中文首页](../README.zh-CN.md)
 
-- **[Installation](getting_started/installation.md)**: Environment setup for the 3D perception & control harness (`harness/`), SFT (`sft/`), online GRPO RL (`rl/` + `src/fast_rua/`), and local vLLM / optional DFlash2 serving (`serving/`).
-- **[Quick Start](getting_started/quickstart.md)**: End-to-end walkthrough from starting SAM3 and running SFT + VQA co-training, to online LIBERO GRPO RL, local serving, and zero-shot RoboLab / real-robot FR3 evaluation.
-- **[Real-Robot Deployment (Franka FR3)](real_robot.md)**: Physical FR3 + Robotiq 2F-85 deployment guide, `Fast-RUA-27B-Real` custom SFT simulation environments (11 task families), and the 7 paper real-world task skills.
-- **[Adapting to a New Physical Robot](real_robot_adaptation.md)**: Guide to porting Fast-RUA to other single- or dual-arm robots (camera calibration first, starting with `4B`/`9B` on simple PnP, keeping the core harness intact, and using an AI coding agent to build an isolated adapter).
+## TRON2 simulation
 
-## Module Guides
+| Goal | English | 简体中文 |
+| --- | --- | --- |
+| Preview the grippers | [Quick preview](../README.md#oem-gripper-preview) | [原厂夹爪预演](../README.zh-CN.md#原厂夹爪预演) |
+| Set up the model, cameras and mobile base | [Simulation setup](tron2/setup.md) | [仿真任务与模型服务](tron2/setup.zh-CN.md) |
+| Run Isaac with one task sentence | [One instruction](tron2/single-task.md) | [单句指令](tron2/single-task.md#中文) |
+| Run Isaac with feasible action candidates | [Geometric guidance](tron2/native-cabinet.md) | [几何引导](tron2/native-cabinet.md#中文) |
 
-- **[`sft/README.md`](../sft/README.md)**: Concise robot-use SFT + 50:50 VQA co-training data format, teacher filtering, and DeepSpeed ZeRO-2 training.
-- **[`rl/README.md`](../rl/README.md)**: Multi-node online GRPO RL on LIBERO suites and held-out evaluation.
-- **[`serving/README.md`](../serving/README.md)**: Local standard vLLM (default) and optional `<1 s` DFlash2 speculative serving and local capture gateway.
-- **[`examples/README.md`](../examples/README.md)**: Additional benchmark evaluation examples.
+## Upstream Fast-RUA
+
+- [Project overview](upstream.md) · [上游项目中文说明](upstream.zh-CN.md) · [Checkpoints](upstream.md#model-checkpoints) · [Datasets](upstream.md#datasets)
+- [Installation](getting_started/installation.md) · [Quick start](getting_started/quickstart.md) · [Evaluation examples](../examples/README.md)
+- [Supervised fine-tuning](../sft/README.md) · [Reinforcement learning](../rl/README.md) · [Model serving](../serving/README.md)
+- [Franka FR3 deployment](real_robot.md) · [Adapting to other robots](real_robot_adaptation.md)

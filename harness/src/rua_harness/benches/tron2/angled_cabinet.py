@@ -60,7 +60,9 @@ def _transfer(robot, turn, goal_y, raised):
         _drive(robot, turn, vy=0.16 if remaining > 0 else -0.16, lift=raised, n=n)
 
 
-def control(robot, decide, turns, target, world, *, pitch, yaw, roll=0, dx=0, dy=0.009, dz=0.005, lift_m=0.034):
+def control(
+    robot, decide, turns, target, world, *, pitch, yaw, roll=0, dx=0, dy=0.009, dz=0.005, lift_m=0.034, hover_m=0
+):
     """Use the observed world-space surface point and current base pose for each reach."""
     history = []
     stage = "starting position, mobile chassis too far from the cabinet to reach"
@@ -106,6 +108,23 @@ def control(robot, decide, turns, target, world, *, pitch, yaw, roll=0, dx=0, dy
             _drive(robot, turn, vx=0.10, lift=slide, n=int(n))
             stage = "docked, fingers open"
         elif name == "DESCEND":
+            if hover_m:
+                waypoint = dict(
+                    tool="goto",
+                    args=dict(
+                        arm="left",
+                        xyz=(p + [dx, dy, dz + hover_m]).tolist(),
+                        pitch=pitch,
+                        yaw=yaw,
+                        roll=roll,
+                        path="line",
+                        gentle=True,
+                    ),
+                )
+                approach = dispatch(robot, json.dumps(waypoint)).result
+                turn["approach"] = dict(call=waypoint, result=approach)
+                if not approach.get("ok", False):
+                    raise RuntimeError(f"approach failed: {approach}")
             xyz = (p + [dx, dy, dz]).tolist()
             call = dict(
                 tool="goto",

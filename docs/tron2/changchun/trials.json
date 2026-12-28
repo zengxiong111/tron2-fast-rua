@@ -1,0 +1,533 @@
+{
+  "main": "bbcd5b0",
+  "mani_sim": "7534412",
+  "sample_hz": 25,
+  "trials": [
+    {
+      "trial": "heavy",
+      "task": "scan",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034
+      },
+      "stop_reason": "motion failed",
+      "peak_rise_mm": 0.06,
+      "bilateral_samples": 0,
+      "final_m": [
+        0.46862984933629415,
+        0.141458582000569,
+        0.7469780597297934
+      ],
+      "trace_sha256": "4d50e2b1eb0e58b71ddeb8458cfa24171e9f1508d9efeac5aecc8970282991d0",
+      "audit": null,
+      "outcome": "stopped"
+    },
+    {
+      "trial": "vertical",
+      "task": "scan",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND"
+      ],
+      "approach": {
+        "pitch": 75.0,
+        "yaw": -90.0,
+        "roll": 0.0,
+        "dx": 0.0,
+        "dy": 0.004,
+        "dz": -0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.045
+      },
+      "stop_reason": "collision between lip2 and wrist_yaw_L_Link",
+      "peak_rise_mm": 0.01,
+      "bilateral_samples": 0,
+      "final_m": [
+        0.469883047848851,
+        0.14068220271479062,
+        0.7469435430840594
+      ],
+      "trace_sha256": "ce467b54ad2de4c7be565bedec847182da2667e46d033648bc0a220b4e533528",
+      "audit": null,
+      "outcome": "stopped"
+    },
+    {
+      "trial": "hover",
+      "task": "scan",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW",
+        "TRANSFER",
+        "LOWER",
+        "RELEASE",
+        "FINISH"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": null,
+      "peak_rise_mm": 28.09,
+      "bilateral_samples": 569,
+      "final_m": [
+        0.14294244350689023,
+        0.7737793143853015,
+        0.7469609453060115
+      ],
+      "trace_sha256": "313f3e31f3a55c25fab064e9443bd9320ec436c8b1cbac902fddb9f2acd2b60f",
+      "audit": null,
+      "outcome": "placement_before_withdrawal_check"
+    },
+    {
+      "trial": "box",
+      "task": "pack",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW",
+        "TRANSFER",
+        "LOWER",
+        "RELEASE",
+        "FINISH"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": null,
+      "peak_rise_mm": 30.29,
+      "bilateral_samples": 563,
+      "final_m": [
+        0.14302188663868093,
+        0.7778813441301744,
+        0.7469431155892985
+      ],
+      "trace_sha256": "8ffdd0875c9a88fd5583fa1342e7c2774aec362ee9ea9a04abbfb06381b7719b",
+      "audit": null,
+      "outcome": "placement_before_withdrawal_check"
+    },
+    {
+      "trial": "scan_exit",
+      "task": "scan",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": "OEM physics worker failed: stale controller stream: reply_timeout, rx=2918, reply_ms=406.73",
+      "peak_rise_mm": 0.01,
+      "bilateral_samples": 0,
+      "final_m": [
+        0.46989608651844805,
+        0.1406050561319196,
+        0.7469438874799517
+      ],
+      "trace_sha256": "6481e8bd06b314f63723d6abe83decffcce83d05de6aade5859d7c00e9fcf785",
+      "audit": null,
+      "outcome": "stopped"
+    },
+    {
+      "trial": "pack_exit",
+      "task": "pack",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW",
+        "TRANSFER",
+        "LOWER",
+        "RELEASE",
+        "FINISH"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": null,
+      "peak_rise_mm": 26.55,
+      "bilateral_samples": 528,
+      "final_m": [
+        0.14397678996816138,
+        0.7711428669495118,
+        0.7469434285997153
+      ],
+      "trace_sha256": "37b84d0c3ce07d601bec968c3415e4f242d0408a3e79237cb058e83a60cc3280",
+      "audit": {
+        "task": "pack",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": true,
+        "axis_hits_part": null,
+        "sampled_robot_contacts": [],
+        "supported": true,
+        "samples": 1065,
+        "checks": {
+          "success": true,
+          "hand_clear": true,
+          "placed": true,
+          "placement_only": true,
+          "final_m": [
+            0.14397678996816138,
+            0.7711428669495118,
+            0.7469434285997153
+          ],
+          "offset_m": 0.010711109417875045,
+          "held_at_station": true,
+          "released": true,
+          "stable": true,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      },
+      "outcome": "verified_placement"
+    },
+    {
+      "trial": "scan_final",
+      "task": "scan",
+      "profile": "disc",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW",
+        "TRANSFER",
+        "LOWER",
+        "RELEASE",
+        "FINISH"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": null,
+      "peak_rise_mm": 26.59,
+      "bilateral_samples": 502,
+      "final_m": [
+        0.14238457938065247,
+        0.7721226541976274,
+        0.7469589499791647
+      ],
+      "trace_sha256": "5cf1545cdd3f2caa62b183f4321e18ef8c60155dce4d3a4d9c2966ad4fb97170",
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": true,
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "supported": true,
+        "samples": 981,
+        "checks": {
+          "success": true,
+          "hand_clear": true,
+          "placed": true,
+          "placement_only": true,
+          "final_m": [
+            0.14238457938065247,
+            0.7721226541976274,
+            0.7469589499791647
+          ],
+          "offset_m": 0.010956605683319149,
+          "held_at_station": true,
+          "released": true,
+          "stable": true,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      },
+      "outcome": "verified_placement"
+    },
+    {
+      "trial": "cone",
+      "task": "scan",
+      "profile": "cone",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": "collision between boss4 and grasper_L_jaw_left_Link",
+      "peak_rise_mm": 0.0,
+      "bilateral_samples": 0,
+      "final_m": [
+        0.46947603231872387,
+        0.1397320234390515,
+        0.7579598799929872
+      ],
+      "trace_sha256": "56d693d679f72610c4a762e5f4c49a219b565ef76b3256ff76eea90c2b8be9c2",
+      "audit": null,
+      "outcome": "stopped"
+    },
+    {
+      "trial": "plate",
+      "task": "scan",
+      "profile": "plate",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": "collision between boss3 and grasper_L_jaw_left_Link",
+      "peak_rise_mm": 0.0,
+      "bilateral_samples": 0,
+      "final_m": [
+        0.4699953387396631,
+        0.14000652329163993,
+        0.7579761546309706
+      ],
+      "trace_sha256": "d9ba308ea6aa91a84849d418f5d10c89c0727859f8eac52f0b41a1cc53720e73",
+      "audit": null,
+      "outcome": "stopped"
+    },
+    {
+      "trial": "cone_grip",
+      "task": "scan",
+      "profile": "cone",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": "missing bilateral contact",
+      "peak_rise_mm": 9.85,
+      "bilateral_samples": 106,
+      "final_m": [
+        0.4657257748666764,
+        0.14298917485752266,
+        0.7580021275625478
+      ],
+      "trace_sha256": "39618f97d3c9b0271abe96786be66c6e761c437fa34c3a75bdff4b69aca6c785",
+      "audit": null,
+      "outcome": "lost_in_nest"
+    },
+    {
+      "trial": "plate_grip",
+      "task": "scan",
+      "profile": "plate",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW",
+        "TRANSFER"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": 0.002,
+        "lift_m": 0.034,
+        "hover_m": 0.03
+      },
+      "stop_reason": "missing bilateral contact",
+      "peak_rise_mm": 28.42,
+      "bilateral_samples": 173,
+      "final_m": [
+        0.21923905330719975,
+        0.11398544939045095,
+        0.029041011569783722
+      ],
+      "trace_sha256": "f9ec6c355df2e791754ece9cf20bcfacb517da4dc91a3244d7696eea02e17d1f",
+      "audit": null,
+      "outcome": "dropped_to_floor"
+    },
+    {
+      "trial": "cone_lower",
+      "task": "scan",
+      "profile": "cone",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": -0.022,
+        "lift_m": 0.034,
+        "hover_m": 0.054
+      },
+      "stop_reason": "collision between boss1 and grasper_L_jaw_left_Link",
+      "peak_rise_mm": 0.0,
+      "bilateral_samples": 0,
+      "final_m": [
+        0.4694500329153073,
+        0.13971729955891105,
+        0.7579598803316475
+      ],
+      "trace_sha256": "1709c03c32e1b8d3f4f4387dcfdd14fd3a3081eccc2539b66dc4d1748d803b7d",
+      "audit": null,
+      "outcome": "stopped"
+    },
+    {
+      "trial": "cone_band",
+      "task": "scan",
+      "profile": "cone",
+      "mass_kg": 1.0,
+      "model": "Fast-RUA-4B-SFT",
+      "actions": [
+        "2",
+        "DOCK",
+        "DESCEND",
+        "CLOSE",
+        "LIFT",
+        "WITHDRAW",
+        "TRANSFER"
+      ],
+      "approach": {
+        "pitch": 50.0,
+        "yaw": -55.0,
+        "roll": 0.0,
+        "dx": -0.005162,
+        "dy": 0.007372,
+        "dz": -0.022,
+        "lift_m": 0.034,
+        "hover_m": 0.054
+      },
+      "stop_reason": "missing bilateral contact",
+      "peak_rise_mm": 28.37,
+      "bilateral_samples": 199,
+      "final_m": [
+        0.23200672996960628,
+        0.13495200441151095,
+        0.029842803339950427
+      ],
+      "trace_sha256": "520bef7f2cd1afa805e8bd309d880c030c01341cbb4f6a95691682c6aa8a91b0",
+      "audit": null,
+      "outcome": "dropped_to_floor"
+    }
+  ]
+}

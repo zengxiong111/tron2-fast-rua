@@ -46,6 +46,8 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 
 ## Isaac Sim 柜内取件放桌
 
+[长春职大产线验证](docs/tron2/changchun/README.md)记录了镜头下定位和开口托入件的仿真结果，以及未通过的抓取试验。设备读码与完整封装仍待验证。
+
 按[相机与模型配置](docs/tron2/setup.zh-CN.md)准备 Fast-RUA-4B-SFT 和移动双臂。再按 [Mani-Sim 实时 RGB-D 指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)启动整机物理和 RTX 相机进程。两端需使用一致的标定。
 
 | 策略 | 模型收到的信息 | 500 克工件实测 |

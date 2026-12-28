@@ -145,8 +145,8 @@ def _standard(robot, decide, turns, target, world, p, backend):
         raise RuntimeError("turn budget")
 
 
-def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabinet"):
-    cfg = Cabinet(
+def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabinet", fixture=None, after_release=None):
+    cfg = fixture or Cabinet(
         diameter=args.diameter / 1000,
         mass=args.mass / 1000,
         friction=args.friction,
@@ -191,8 +191,12 @@ def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabi
                 from .angled_cabinet import control
 
                 settings = dict(zip(("pitch", "yaw", "roll", "dx", "dy", "dz", "lift_m"), args.approach))
+                if getattr(args, "hover_m", 0):
+                    settings["hover_m"] = args.hover_m
                 report["approach"] = settings
                 control(robot, decide, turns, target, world, **settings)
+                if after_release is not None:
+                    report["exit_moves"] = after_release(robot)
             else:
                 _standard(robot, decide, turns, target, world, p, backend)
         backend.driver.wait(15)

@@ -46,6 +46,8 @@ Prepare the V2.8.7 controller using the [pickup guide](docs/tron2/setup.md#contr
 
 ## Cabinet to table in Isaac Sim
 
+[Changchun line trial](docs/tron2/changchun/README.md) covers simulated placement under an optical head and into a packing insert. Reading a code and sealing a package remain unverified.
+
 [Configure Fast-RUA-4B-SFT and the mobile robot](docs/tron2/setup.md). Start full-body physics and the RTX cameras using the [Mani-Sim live RGB-D guide](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md). Use the same calibration on both hosts.
 
 | Policy | Model input | 500 g workpiece result |

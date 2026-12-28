@@ -46,7 +46,7 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 
 ## Isaac Sim 开门进卧室
 
-[移动 TRON2 从客厅开门进入卧室](docs/tron2/door.md#中文)。Fast-RUA 识别出横把手，选择了拉门。试拉受阻后，控制器改推。门最终打开 100°，停车时整机最后端越过门框 69.8 厘米。该场景使用固定横把手，无锁舌。
+[移动 TRON2 下压执手、解锁并进入卧室](docs/tron2/door.md#中文)。Fast-RUA 首选拉门，试拉受阻后根据反馈和新画面改选推门。锁舌缩回 22 毫米，停车时整机最后端越过门框 69.3 厘米。反向拉门场景预留了绕行空间，模型首选拉门，绕过门扇后整机越过门框 69.7 厘米。
 
 ## Isaac Sim 柜内取件放桌
 

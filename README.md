@@ -46,7 +46,7 @@ Prepare the V2.8.7 controller using the [pickup guide](docs/tron2/setup.md#contr
 
 ## Room entry in Isaac Sim
 
-[Mobile TRON2 opened an inward-swinging door and entered the bedroom](docs/tron2/door.md). Fast-RUA identified the handle and requested a pull. When it met resistance, the controller switched to a push. The door reached 100° and the entire robot stopped 69.8 cm past the frame. This experiment uses a fixed horizontal handle and no latch.
+[Mobile TRON2 opened a spring-latched door and entered the bedroom](docs/tron2/door.md). Fast-RUA first chose pull. It changed to push after a blocked probe and fresh camera views. The right gripper depressed the lever, the bolt retracted 22 mm, and the rear of the robot cleared the frame by 69.3 cm. With the swing reversed and room to go around the leaf, the pull succeeded on the initial choice. The rear cleared the frame by 69.7 cm.
 
 ## Cabinet to table in Isaac Sim
 

@@ -1,4 +1,4 @@
-"""Build two furnished rooms and one passive inward-swinging residential door."""
+"""Build two furnished rooms and a passive residential door with a spring latch."""
 
 import argparse
 from pathlib import Path
@@ -8,6 +8,8 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
 # Dimensions in metres, Z up. The jamb is at x = 0.247 +/- 0.068.
 GRIP = Gf.Vec3d(0.134, -0.335, 1.005)
 HINGE = Gf.Vec3d(0.269, 0.489, 1.035)
+SPINDLE = Gf.Vec3d(0.134, -0.402, 1.005)
+BOLT = Gf.Vec3d(0.247, -0.495, 1.005)
 
 
 def translated_robot(source, dest):
@@ -44,7 +46,9 @@ COLORS = {
 }
 
 
-def fixture(dest, *, replay=False, tight=False):
+def fixture(dest, *, replay=False, tight=False, pull=False, side_sofa=False):
+    # Locate the hinge just beyond the face the slab swings towards.
+    hinge = Gf.Vec3d(0.225, HINGE[1], HINGE[2]) if pull else HINGE
     stage = Usd.Stage.CreateInMemory()
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1)
@@ -72,7 +76,8 @@ def fixture(dest, *, replay=False, tight=False):
         return link.GetPath()
 
     handle = body("Puck", 0.32)
-    leaf = handle if replay else body("Leaf", 17.68)
+    leaf = body("Leaf", 17.60)
+    bolt = body("Bolt", 0.08)
     rooms = UsdGeom.Xform.Define(stage, "/World/Rooms").GetPath()
 
     def box(name, xyz, size, finish, parent=rooms, solid=True, axis=None):
@@ -101,6 +106,10 @@ def fixture(dest, *, replay=False, tight=False):
     box("Escutcheon", (0.220, -0.402, 1.005), (0.036, 0.016), "Bronze", leaf, axis="X")
     box("OutsideKnob", (0.296, -0.402, 1.005), (0.031, 0.066), "Bronze", leaf, axis="X")
     box("Slab", (0.247, 0, 1.035), (0.04, 0.98, 2.046), "DoorPaint", leaf)
+    # The exposed tip begins at y = -0.513. Retraction along local +Y
+    # clears the strike at -0.500 and leaves the tip at -0.491 at full travel.
+    box("Tongue", BOLT, (0.014, 0.036, 0.020), "Brass", bolt)
+    box("Faceplate", (0.247, -0.491, 1.005), (0.026, 0.002, 0.105), "Bronze", leaf, False)
     # The panel trim is decorative. The solid door slab carries the contact geometry.
     for i, (z, h) in enumerate(((0.42, 0.61), (1.045, 0.45), (1.67, 0.55))):
         for j, side in enumerate((-1, 1)):
@@ -112,14 +121,25 @@ def fixture(dest, *, replay=False, tight=False):
 
     for i, s in enumerate((-1, 1)):
         box(f"Wall{i}", (0.247, s * 1.395, 1.31), (0.115, 1.72, 2.62), "Plaster")
-        box(f"Jamb{i}", (0.247, s * 0.52, 1.035), (0.136, 0.04, 2.07), "Ivory")
+        if s > 0:
+            box("Jamb1", (0.247, 0.52, 1.035), (0.136, 0.04, 2.07), "Ivory")
+        else:
+            # A real socket in the jamb. Both vertical cheeks block the bolt
+            # while seated, with 2 mm running clearance on either side.
+            box("Jamb0", (0.247, -0.52, 0.4955), (0.136, 0.04, 0.991), "Ivory")
+            box("Jamb0Top", (0.247, -0.52, 1.5445), (0.136, 0.04, 1.051), "Ivory")
+            box("StrikeNear", (0.2085, -0.52, 1.005), (0.059, 0.04, 0.028), "Bronze")
+            box("StrikeFar", (0.2855, -0.52, 1.005), (0.059, 0.04, 0.028), "Bronze")
+            box("StrikeBack", (0.247, -0.53, 1.005), (0.018, 0.02, 0.028), "Bronze")
+        # Door stops and the hinge knuckles are visible swing-direction cues.
+        box(f"Stop{i}", (0.275 if pull else 0.219, s * 0.491, 1.035), (0.012, 0.018, 2.07), "Ivory")
         for j, t in enumerate((-1, 1)):
             box(f"Frame{i}_{j}", (0.247 + 0.075 * t, 0.54 * s, 1.07), (0.016, 0.08, 2.14), "Ivory")
             box(f"Skirt{i}_{j}", (0.247 + 0.064 * t, 1.41 * s, 0.052), (0.016, 1.66, 0.104), "Ivory")
     box("Overhead", (0.247, 0, 2.35), (0.115, 1.075, 0.54), "Plaster")
     box("Lintel", (0.247, 0, 2.104), (0.166, 1.16, 0.068), "Ivory")
     for i, z in enumerate((0.25, 1.02, 1.82)):
-        box(f"Pin{i}", (0.269, 0.496, z), (0.008, 0.09), "Bronze", solid=False, axis="Z")
+        box(f"Pin{i}", (hinge[0], 0.496, z), (0.008, 0.09), "Bronze", solid=False, axis="Z")
 
     # Furniture bounds are well clear of the passage. Visual floorboards sit on the PhysX floor.
     box("Floor", (0.2, 0, -0.012), (6.6, 4.5, 0.024), "Walnut", solid=False)
@@ -141,13 +161,23 @@ def fixture(dest, *, replay=False, tight=False):
         box(f"Hill{i}", (x - 0.17, 2.15, 1.52), (0.67, 0.02, 0.22), "Sage", solid=False)
         box(f"End{i}", ((-3.1, 3.5)[i], 0, 1.31), (0.08, 4.5, 2.62), ("Plaster", "Bedroom")[i])
     box("LoungeRug", (-1.7, 1, 0.003), (2.42, 1.93, 0.004), "Rug", solid=False)
-    box("Settee", (-1.52, 1.75, 0.265), (2.1, 0.82, 0.43), "Sofa")
-    box("CouchBack", (-1.52, 2.07, 0.65), (2.1, 0.19, 0.61), "Sofa")
+
+    def sofa(name, xyz, size, finish):
+        if side_sofa:
+            # Rotate every piece about the settee centre, with the back facing west.
+            x, y, z = xyz
+            xyz = (-2.61 - (y - 1.75), 1.0 + (x + 1.52), z)
+            size = (size[1], size[0], size[2])
+        box(name, xyz, size, finish)
+
+    sofa("Settee", (-1.52, 1.75, 0.265), (2.1, 0.82, 0.43), "Sofa")
+    sofa("CouchBack", (-1.52, 2.07, 0.65), (2.1, 0.19, 0.61), "Sofa")
     for i in range(3):
-        box(f"Seat{i}", (-1.52 + (i - 1) * 0.62, 1.666, 0.5), (0.6, 0.589, 0.13), "Bedroom")
+        sofa(f"Seat{i}", (-1.52 + (i - 1) * 0.62, 1.666, 0.5), (0.6, 0.589, 0.13), "Bedroom")
     for i, s in enumerate((-1, 1)):
-        box(f"Arm{i}", (-1.52 + 0.99 * s, 1.72, 0.52), (0.14, 0.8, 0.36), "Sofa")
-        box(f"Cushion{i}", (-1.52 + 0.655 * s, 1.888, 0.728), (0.38, 0.16, 0.39), ("Rust", "Jute")[i])
+        sofa(f"Arm{i}", (-1.52 + 0.99 * s, 1.72, 0.52), (0.14, 0.8, 0.36), "Sofa")
+        sofa(f"Cushion{i}", (-1.52 + 0.655 * s, 1.888, 0.728), (0.38, 0.16, 0.39), ("Rust", "Jute")[i])
+
     # In the tight layout the bed corner intercepts the swinging door.
     bed_x = 1.98 if tight else 2.39
     lamp_x = 0.776 if tight else 1.175
@@ -170,16 +200,60 @@ def fixture(dest, *, replay=False, tight=False):
         friction.CreateDynamicFrictionAttr(0.65)
         friction.CreateRestitutionAttr(0.0)
         UsdShade.MaterialBindingAPI(shaft).Bind(mat, materialPurpose="physics")
-        mount = UsdPhysics.FixedJoint.Define(stage, "/World/Mount")
-        mount.CreateBody0Rel().SetTargets([leaf])
-        mount.CreateBody1Rel().SetTargets([handle])
+
+        def spring(joint, link, axis, pos, limits, dof, target, stiffness, damping, max_force):
+            joint.CreateBody0Rel().SetTargets([leaf])
+            joint.CreateBody1Rel().SetTargets([link])
+            joint.CreateAxisAttr(axis)
+            joint.CreateLocalPos0Attr(Gf.Vec3f(pos - GRIP))
+            joint.CreateLocalPos1Attr(Gf.Vec3f(pos - GRIP))
+            joint.CreateLowerLimitAttr(limits[0])
+            joint.CreateUpperLimitAttr(limits[1])
+            joint.CreateCollisionEnabledAttr(False)
+            drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), dof)
+            drive.CreateTypeAttr("force")
+            drive.CreateTargetPositionAttr(target)
+            drive.CreateTargetVelocityAttr(0.0)
+            drive.CreateStiffnessAttr(stiffness)
+            drive.CreateDampingAttr(damping)
+            drive.CreateMaxForceAttr(max_force)
+
+        # Preload the return spring against the upper stop. At rest its
+        # 0.252 Nm torque overcomes the grip's 0.210 Nm gravitational moment.
+        spring(
+            UsdPhysics.RevoluteJoint.Define(stage, "/World/LeverJoint"),
+            handle,
+            "X",
+            SPINDLE,
+            (-26.0, 0.0),
+            "angular",
+            12.0,
+            0.021,
+            0.0016,
+            0.80,
+        )
+        # The plant updates only the linear spring seat from measured lever
+        # rotation. The latch must physically leave the strike to free the door.
+        spring(
+            UsdPhysics.PrismaticJoint.Define(stage, "/World/BoltJoint"),
+            bolt,
+            "Y",
+            BOLT,
+            (0.0, 0.022),
+            "linear",
+            0.0,
+            2400.0,
+            28.0,
+            55.0,
+        )
+
         joint = UsdPhysics.RevoluteJoint.Define(stage, "/World/Hinge")
         joint.CreateBody1Rel().SetTargets([leaf])
         joint.CreateAxisAttr("Z")
-        joint.CreateLocalPos0Attr(Gf.Vec3f(HINGE))
-        joint.CreateLocalPos1Attr(Gf.Vec3f(HINGE - GRIP))
-        joint.CreateLowerLimitAttr(0.0)
-        joint.CreateUpperLimitAttr(100.0)
+        joint.CreateLocalPos0Attr(Gf.Vec3f(hinge))
+        joint.CreateLocalPos1Attr(Gf.Vec3f(hinge - GRIP))
+        joint.CreateLowerLimitAttr(-100.0 if pull else 0.0)
+        joint.CreateUpperLimitAttr(0.0 if pull else 100.0)
     stage.GetRootLayer().Export(str(dest))
     if replay:
         # Hide just the near wall in the external cutaway. Sensing keeps the entire room.
@@ -193,13 +267,23 @@ def main():
     parser.add_argument("robot", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--tight", action="store_true", help="place the bed 41 cm closer to the swing")
+    parser.add_argument("--pull", action="store_true", help="swing towards the starting room")
+    parser.add_argument(
+        "--side-sofa", action="store_true", help="move the sofa to the west wall for extra turning space"
+    )
     args = parser.parse_args()
     if args.robot.resolve() == (args.dest / "robot.usdc").resolve():
         parser.error("keep the original robot separate")
     args.dest.mkdir(parents=True, exist_ok=True)
     translated_robot(args.robot, args.dest / "robot.usdc")
     for name in ("cabinet", "render"):
-        fixture(args.dest / f"{name}.usdc", replay=name == "render", tight=args.tight)
+        fixture(
+            args.dest / f"{name}.usdc",
+            replay=name == "render",
+            tight=args.tight,
+            pull=args.pull,
+            side_sofa=args.side_sofa,
+        )
 
 
 if __name__ == "__main__":

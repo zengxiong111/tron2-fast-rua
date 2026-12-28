@@ -1,0 +1,133 @@
+{
+  "environment": "Isaac Sim 5.1, floating mobile TRON2, Mani-Sim 7534412, V2.8.7 Arm guest",
+  "quantization": "Q8_0, F16 vision projector, 1024 minimum image tokens",
+  "cameras": [
+    "D455",
+    "left D405",
+    "right D405"
+  ],
+  "physics_hz": 1000,
+  "trace_hz": 25,
+  "episodes": [
+    {
+      "model": "Fast-RUA-4B-SFT",
+      "task": "Open the door by its handle and go into the next room.",
+      "plan": {
+        "door_color": "teal",
+        "handle_color": "yellow",
+        "robot_actions": [
+          "grip handle",
+          "pull door open",
+          "enter room"
+        ]
+      },
+      "recovery": "blocked_pull_to_push",
+      "probe_deg": -0.10184236324652161,
+      "first_exposure": 1755,
+      "last_exposure": 23688,
+      "request_sha256": "36c3b4e9a61b06c5a5ce430e8a48b7d1db767dd344987ed457fd450c330ee601",
+      "trace_sha256": "8df612b8bae24c37485cdccf817532c3b18bdf43bfc6a71b68d09d87a30354db",
+      "success": false,
+      "min_manipulation_margin_m": -0.0012428758843395782,
+      "held_push_deg": 17.146613128514986,
+      "held_push_s": 2.391,
+      "final_deg": 85.10393144865742,
+      "peak_deg": 87.27880788228856,
+      "released": true,
+      "chassis_crossed_open_door": false,
+      "last_trace_step": 23680,
+      "full_crossing": false,
+      "trailing_clearance_m": -1.3456259451842094,
+      "min_frame_clearance_m": null,
+      "layout": "bed in swing path",
+      "release_ms": 1150,
+      "arc_duration_ms": 1400,
+      "last_visual_angle_deg": 84.7942137657401,
+      "usdc_sha256": {
+        "robot.usdc": "2fe53945191eb328fbfa0fd6262aef0e7765fd61c40cf4ee66415538e2e95c3c",
+        "cabinet.usdc": "4d9fda5914a71d2c624cfdc5b60432cb19248a3a777a242f90e46080443b52ac",
+        "render.usdc": "80a3119cecfaf674a34983eaf26bebe9208cb289ffb0466e8389990fb2ba6dbb"
+      }
+    },
+    {
+      "model": "Fast-RUA-4B-SFT",
+      "task": "Open the door by its handle and go into the next room.",
+      "plan": {
+        "door_color": "teal",
+        "handle_color": "yellow",
+        "robot_actions": [
+          "grip handle",
+          "pull door open",
+          "enter room"
+        ]
+      },
+      "recovery": "blocked_pull_to_push",
+      "probe_deg": -0.10295991031233243,
+      "first_exposure": 1555,
+      "last_exposure": 27610,
+      "request_sha256": "adb85c5305229a12cb01159ec3f6c5ddb404bb9d610c82c58fdd1b707d7675d3",
+      "trace_sha256": "027d7a5fbca7d9fe7dfeb4c49f285bddf5229f02d66a5353baadb44ffc91010a",
+      "success": false,
+      "min_manipulation_margin_m": -0.0011669783172056913,
+      "held_push_deg": 17.179345021364867,
+      "held_push_s": 2.374,
+      "final_deg": 99.99999736377367,
+      "peak_deg": 100.00001221859173,
+      "released": true,
+      "chassis_crossed_open_door": true,
+      "last_trace_step": 27600,
+      "full_crossing": true,
+      "trailing_clearance_m": 0.6957267875173407,
+      "min_frame_clearance_m": 0.06171517204060656,
+      "layout": "clear path, earlier release timing trial",
+      "release_ms": 1150,
+      "arc_duration_ms": 1400,
+      "last_visual_angle_deg": 99.69199425574135,
+      "usdc_sha256": {
+        "robot.usdc": "2fe53945191eb328fbfa0fd6262aef0e7765fd61c40cf4ee66415538e2e95c3c",
+        "cabinet.usdc": "e9394b9aa7624ccd64d398133ce221b9d12951d3d2ed08605c65bbdee9eed45b",
+        "render.usdc": "b345c13ae0e16f9644cf4631bc72a575b3133592fc55e998419968b8d642ab69"
+      }
+    },
+    {
+      "model": "Fast-RUA-4B-SFT",
+      "task": "Open the door by its handle and go into the next room.",
+      "plan": {
+        "door_color": "teal",
+        "handle_color": "yellow",
+        "robot_actions": [
+          "grip handle",
+          "pull door open",
+          "enter room"
+        ]
+      },
+      "recovery": "blocked_pull_to_push",
+      "probe_deg": -0.10240572205997316,
+      "first_exposure": 6510,
+      "last_exposure": 32532,
+      "request_sha256": "9908d7cc73ea73f0037108ee23fff19bc094eace63fb01b6faf7f9ce68d4c840",
+      "trace_sha256": "79426bf52d9c43200008e4383c6be871c74c726ae45bc9629674ccc3a61f3b9e",
+      "success": true,
+      "min_manipulation_margin_m": 0.02524762857126045,
+      "held_push_deg": 12.22676085981135,
+      "held_push_s": 2.161,
+      "final_deg": 99.99997811859475,
+      "peak_deg": 100.00001221859173,
+      "released": true,
+      "chassis_crossed_open_door": true,
+      "last_trace_step": 32520,
+      "full_crossing": true,
+      "trailing_clearance_m": 0.6982773219046103,
+      "min_frame_clearance_m": 0.06680879237577164,
+      "layout": "clear path, final controller",
+      "release_ms": 840,
+      "arc_duration_ms": 1080,
+      "last_visual_angle_deg": 95.14591187201407,
+      "usdc_sha256": {
+        "robot.usdc": "2fe53945191eb328fbfa0fd6262aef0e7765fd61c40cf4ee66415538e2e95c3c",
+        "cabinet.usdc": "a61a40f3f5cc8b3404201a40d4c1382f44bf3a4b97d16a491c04ee0e040f7342",
+        "render.usdc": "17a19279cfcbb35633560c3dcfd37f16c5227e8b58e2799a61e40043c378275c"
+      }
+    }
+  ]
+}

@@ -86,7 +86,7 @@ def parse_action(text):
     return action
 
 
-def request_body(model, samples, *, free=False, temperature=0.0, seed=0, task_first=False):
+def request_body(model, samples, *, free=False, temperature=0.0, seed=0, task_first=False, task=TASK):
     """One user sentence in the entire context. Subsequent inputs are images only."""
     messages = []
     for i, (images, answer) in enumerate(samples):
@@ -97,7 +97,7 @@ def request_body(model, samples, *, free=False, temperature=0.0, seed=0, task_fi
             for b in images
         ]
         if i == 0:
-            content.insert(0 if task_first else len(content), {"type": "text", "text": TASK})
+            content.insert(0 if task_first else len(content), {"type": "text", "text": task})
         messages.append({"role": "user", "content": content})
         if answer is not None:
             messages.append({"role": "assistant", "content": answer})

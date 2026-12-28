@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-[English](README.md) · **简体中文** · [快速预演](#原厂夹爪预演) · [柜内取件](#isaac-sim-柜内取件放桌) · [上游 Fast-RUA](docs/upstream.zh-CN.md)
+[English](README.md) · **简体中文** · [快速预演](#原厂夹爪预演) · [开门进房间](docs/tron2/door.md#中文) · [柜内取件](#isaac-sim-柜内取件放桌) · [上游 Fast-RUA](docs/upstream.zh-CN.md)
 
 让 [Fast-RUA](https://github.com/roboterax/Fast-RUA) 通过头部和双腕相机观察场景，在 **MuJoCo** 或 **Isaac Sim** 中控制 TRON 2 双臂、夹爪、移动底盘和升降柱。
 
@@ -44,6 +44,10 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 | Fast-RUA 桌面搬放 | `--agent` | [模型服务](docs/tron2/setup.zh-CN.md#模型自主搬放) |
 | 移动双臂靠近桌面并搬放 | `--agent --dam-xml "$DAM_XML"` | 模型服务和 [DAM 资产](docs/tron2/setup.zh-CN.md#dam-移动双臂) |
 
+## Isaac Sim 开门进卧室
+
+[移动 TRON2 从客厅开门进入卧室](docs/tron2/door.md#中文)。Fast-RUA 识别出横把手，选择了拉门。试拉受阻后，控制器改推。门最终打开 100°，停车时整机最后端越过门框 69.8 厘米。该场景使用固定横把手，无锁舌。
+
 ## Isaac Sim 柜内取件放桌
 
 按[相机与模型配置](docs/tron2/setup.zh-CN.md)准备 Fast-RUA-4B-SFT 和移动双臂。再按 [Mani-Sim 实时 RGB-D 指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)启动整机物理和 RTX 相机进程。两端需使用一致的标定。
@@ -58,7 +62,7 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 
 > Take the metal workpiece out of the cabinet and place it on the wooden table.
 
-整机实验只验证了一个桌位，柜门已打开，头部固定。几何引导组前三轮未完成任务。
+取件放桌实验只验证了一个桌位，柜门已打开，头部固定。几何引导组前三轮未完成任务。
 
 ## 更多资料
 

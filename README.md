@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-**English** · [简体中文](README.zh-CN.md) · [Quick preview](#oem-gripper-preview) · [Cabinet task](#cabinet-to-table-in-isaac-sim) · [Upstream Fast-RUA](docs/upstream.md)
+**English** · [简体中文](README.zh-CN.md) · [Quick preview](#oem-gripper-preview) · [Room entry](docs/tron2/door.md) · [Cabinet task](#cabinet-to-table-in-isaac-sim) · [Upstream Fast-RUA](docs/upstream.md)
 
 Use [Fast-RUA](https://github.com/roboterax/Fast-RUA) with head and wrist cameras to control the TRON 2 arms, grippers, mobile base and lift in **MuJoCo** or **Isaac Sim**.
 
@@ -44,6 +44,10 @@ Prepare the V2.8.7 controller using the [pickup guide](docs/tron2/setup.md#contr
 | Fast-RUA tabletop transfer | `--agent` | [Model server](docs/tron2/setup.md#model-driven-pick-and-place) |
 | Approach the table and transfer a cube | `--agent --dam-xml "$DAM_XML"` | Model server and [DAM assets](docs/tron2/setup.md#dam-mobile-manipulator) |
 
+## Room entry in Isaac Sim
+
+[Mobile TRON2 opened an inward-swinging door and entered the bedroom](docs/tron2/door.md). Fast-RUA identified the handle and requested a pull. When it met resistance, the controller switched to a push. The door reached 100° and the entire robot stopped 69.8 cm past the frame. This experiment uses a fixed horizontal handle and no latch.
+
 ## Cabinet to table in Isaac Sim
 
 [Configure Fast-RUA-4B-SFT and the mobile robot](docs/tron2/setup.md). Start full-body physics and the RTX cameras using the [Mani-Sim live RGB-D guide](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md). Use the same calibration on both hosts.
@@ -58,7 +62,7 @@ The single-instruction trials used this exact task text.
 
 > Take the metal workpiece out of the cabinet and place it on the wooden table.
 
-All live trials used one table position, an open cabinet and a fixed head. The first three guided trials did not complete the task.
+These transfer trials used one table position, an open cabinet and a fixed head. The first three guided trials did not complete the task.
 
 ## Further reading
 

@@ -60,6 +60,36 @@ def _transfer(robot, turn, goal_y, raised):
         _drive(robot, turn, vy=0.16 if remaining > 0 else -0.16, lift=raised, n=n)
 
 
+def _align_scan(robot, turn, world, scan_xy, grasp_offset, raised):
+    """Register the loaded hand with the surveyed scanner center, in world XY."""
+    for attempt in range(4):
+        state = robot.state()
+        if state.left["contacts"] != 2:
+            raise ValueError("lost contact during transfer")
+        rot, origin = world(state.mobile)
+        # The loaded TCP sags forward/back relative to the unloaded grasp.
+        # In the 1 kg disc trial seating restored about 6 mm of forward reach.
+        predicted = rot.apply(state.left.at + grasp_offset + [0.006, 0, 0]) + origin
+        error = np.asarray(scan_xy) - predicted[:2]
+        turn.setdefault("registration", []).append(dict(predicted_m=predicted[:2].tolist(), residual_m=error.tolist()))
+        if not np.all(np.isfinite(error)):
+            raise ValueError("invalid scanner feedback")
+        if abs(error[1]) <= 0.003:
+            if abs(error[0]) > 0.007:
+                raise ValueError("outside scanner fore-aft tolerance")
+            return
+        if attempt == 3:
+            raise ValueError("outside scanner lateral tolerance")
+        if attempt == 0:
+            # Reserve 3% for steering yaw and coasting. Re-measure after braking.
+            speed = 0.16
+            n = round(abs(error[1]) * 0.970 / (speed * 0.04))
+        else:
+            speed = 0.04
+            n = round(abs(error[1]) / (speed * 0.04))
+        _drive(robot, turn, vy=speed if error[1] > 0 else -speed, lift=raised, n=max(1, min(100, n)))
+
+
 def control(
     robot,
     decide,
@@ -77,13 +107,14 @@ def control(
     hover_m=0,
     entry_m=0,
     narrow=False,
+    scan_xy=None,
 ):
     """Use the observed world-space surface point and current base pose for each reach."""
     history = []
     stage = "starting position, mobile chassis too far from the cabinet to reach"
     rejected = []
     feedback = ""
-    raised = slide = goal_y = None
+    raised = slide = goal_y = grasp_offset = None
     for _ in range(24):
         image = robot.image("head" if not history else "left_wrist")
         contacts = robot.state().left["contacts"]
@@ -152,6 +183,8 @@ def control(
             call = dict(tool="gripper", args=dict(arm="left", opening="close", force=100 if narrow else 80, speed=35))
             stage = "grasp depth, close commanded"
         elif name == "LIFT":
+            if scan_xy is not None:
+                grasp_offset = p - state.left.at
             # Positive lift_Joint lowers the torso. Keep the arm configuration fixed.
             raised = max(0.0, mobile["lift_m"] - lift_m)
             result = _drive(robot, turn, lift=raised, n=15)
@@ -160,7 +193,7 @@ def control(
             stage = "puck lifted inside cabinet"
         elif name == "WITHDRAW":
             if narrow:
-                for speed, steps in [(0.060, 77), (0.09, 32)]:
+                for speed, steps in [(0.060, 77), (0.09, 33 if scan_xy is not None else 32)]:
                     if robot.state().left["contacts"] != 2:
                         raise ValueError("lost contact during withdrawal")
                     _drive(robot, turn, vx=-speed, lift=raised, n=steps)
@@ -170,7 +203,10 @@ def control(
         elif name == "TRANSFER":
             if (rot.apply(state.left.at) + offset)[0] > 0.30:
                 raise ValueError("grasp point has not cleared the cabinet")
-            _transfer(robot, turn, goal_y, raised)
+            if scan_xy is None:
+                _transfer(robot, turn, goal_y, raised)
+            else:
+                _align_scan(robot, turn, world, scan_xy, grasp_offset, raised)
             stage = "raised over side table"
         elif name in ("LOWER", "RELEASE"):
             # Bound the measured grasp point inside the table, allowing for the disk radius.
@@ -178,9 +214,10 @@ def control(
             if not (0.100 <= x <= 0.400 and 0.605 <= y <= 1.075):
                 raise ValueError("grasp point outside side table")
             if name == "LOWER":
-                # The table and shelf are level. Leave 9 mm for loaded wrist sag and release.
-                result = _drive(robot, turn, lift=slide - 0.009, n=15)
-                if abs(result["lift_m"] - (slide - 0.009)) > 0.01:
+                # Keep the loaded wrist clear of its coupled limit as the puck seats.
+                placement_lift = slide - (0.014 if scan_xy is not None else 0.009)
+                result = _drive(robot, turn, lift=placement_lift, n=15)
+                if abs(result["lift_m"] - placement_lift) > 0.01:
                     raise ValueError("column missed placement height")
                 stage = "placement height on side table, clamp closed"
             else:

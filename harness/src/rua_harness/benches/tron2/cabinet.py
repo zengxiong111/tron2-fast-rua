@@ -212,6 +212,8 @@ def run(args, *, backend_factory=DynamicBackend, score=_score, record_name="cabi
                         settings["entry_m"] = args.entry_m
                 if getattr(args, "narrow", False):
                     settings["narrow"] = True
+                    if cfg.task == "scan" and cfg.profile == "disc":
+                        settings["scan_xy"] = [cfg.x, cfg.y]
                 report["approach"] = settings
                 control(robot, decide, turns, target, world, **settings)
                 if after_release is not None:

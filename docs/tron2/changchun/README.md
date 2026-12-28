@@ -2,6 +2,34 @@
 
 [现场依据、设计决策与备选方案](decisions.md) · [复核数据](trials.json) · [控制入口](../../../harness/src/rua_harness/benches/tron2/changchun.py)
 
+## 扫码精定位与 Isaac Sim
+
+在下方窄柜配置中，移动双臂以左手从第二料位取出 1 kg 圆件。扫码光轴在世界坐标系的标定位置为 (150, 780) mm。Fast-RUA 选料位和动作，程序根据可见前缘、标称半径、底盘位姿和夹持点反馈进行横向纠偏。工件真值只参与复核。
+
+[逐轮结果](precision.json)中，原轨迹 n6 的落点误差为 19.10 mm。p1 在腕限位处停止，未松爪。p2 微调后失夹。最终参数连续三轮 p3、p4、p5 的误差分别为 3.10、3.48、2.95 mm，均值 3.18 mm。三轮均落座、松爪、撤手，光轴射线命中。验收使用最后 10 个采样和最终状态的平面欧氏距离，全部须小于 5 mm，并通过放置和接触复核。扫码头视场为示意，没有条码解码或实机验证。三轮使用同一布置，不能估算跨料位成功率。
+
+### 复现精定位及 RTX 回放
+
+沿用文末环境，仿真端需可导入 Mani-Sim 的 examples 和 usd-core。运行下面的命令生成新记录和自包含动画。两个导出模块使用不同目录。
+
+```bash
+module=rua_harness.benches.tron2.changchun
+python -m "$module" --dam-xml "$DAM_XML" --task scan --upper-pitch-mm 240 --lower-pitch-mm 200 --out results/precision
+run=$(ls -dt results/precision/scan-* | head -1)
+python -m "${module}_audit" "$run" --dam-xml "$DAM_XML" --require-5mm
+python -m "${module}_isaac" "$run" --dam-xml "$DAM_XML" --out results/rtx
+```
+
+将 scene.usdc 和 [渲染脚本](../../../harness/src/rua_harness/benches/tron2/changchun_isaac_render.py) 放到 Isaac Sim 5.1 机器同一目录。以下命令使用该环境的 Python 和 imageio-ffmpeg。相机可选 wide、detail、station、scanner、head、left_wrist、right_wrist。导出帧率 25 Hz，步长 3 对应三倍速。RTX 重新渲染 Mani-Sim 轨迹，未驱动控制器。
+
+```bash
+python changchun_isaac_render.py scene.usdc --gpu 0 --view wide --stride 3 --out wide.mp4
+```
+
+### 独立 PhysX 场景
+
+运行 `python -m "${module}_physx" --dam-xml "$DAM_XML" --out results/physx` 生成 cabinet.usdc、start.json。按 [物理加载脚本](../../../harness/src/rua_harness/benches/tron2/changchun_physx.py) 顶部说明，准备与 Mani-Sim 相匹配的 robot.usdc、dam.xml、isaac_full.py、QEMU 和原厂运行时。在该目录用 Isaac Python 运行 `python changchun_physx.py --gpu 0 --steps 500`。输出 changchun.usdc 和 [保姿记录](physx-hold.json)。物理场景含独立自由刚体和滑动指爪。加载后接入原厂控制器保姿 0.5 s，末帧最大臂关节误差 0.000322 rad。单独打开 USD 不会启动原厂控制器。取件至扫码的精度来自 MuJoCo 闭环，尚未在 PhysX 独立完成整段搬运。
+
 ## 当前柜体
 
 ![原柜体、默认层距与窄柜候选](spacing-tight.jpg)

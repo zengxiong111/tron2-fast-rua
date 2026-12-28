@@ -150,3 +150,55 @@ def test_stop_at_cabinet_if_grip_lost():
         run(robot, "DOCK DESCEND CLOSE LIFT WITHDRAW", narrow=True)
     assert sum(vx < 0 for vx, *_ in robot.drives) == 1
     assert robot.grips == ["close"]
+
+
+def test_scan_alignment_uses_hand_feedback_not_fixed_y_travel():
+    robot = Robot()
+    turns = run(
+        robot,
+        "DOCK DESCEND CLOSE LIFT WITHDRAW TRANSFER LOWER RELEASE FINISH",
+        narrow=True,
+        scan_xy=[0.1724, 0.780],
+    )
+    registration = turns[5]["registration"]
+    assert turns[4]["segments"][-1]["call"]["args"]["n"] == 33
+    assert turns[5]["segments"][0]["call"]["args"]["n"] == 97
+    assert robot.drives[-1][2] == pytest.approx(robot.drives[0][2] - 0.014)
+    assert registration[0]["residual_m"][1] == pytest.approx(0.640)
+    assert registration[-1]["predicted_m"] == pytest.approx([0.1724, 0.780], abs=0.002)
+    assert [segment["call"]["args"]["vy"] for segment in turns[5]["segments"]] == [0.16, 0.04]
+    assert robot.grips == ["close", "open"]
+
+
+@pytest.mark.parametrize(
+    "failure, message", [("slip", "lost contact"), ("stuck", "lateral tolerance"), ("off_table", "fore-aft tolerance")]
+)
+def test_scan_alignment_fails_closed(failure, message):
+    robot = Robot(failure)
+    with pytest.raises(ValueError, match=message):
+        run(
+            robot,
+            "DOCK DESCEND CLOSE LIFT WITHDRAW TRANSFER LOWER RELEASE FINISH",
+            narrow=True,
+            scan_xy=[0.1724, 0.780],
+        )
+    assert robot.grips == ["close"]
+
+
+def test_small_scan_residual_does_not_trigger_stop_and_restart():
+    class SteeringRobot(Robot):
+        def drive(self, **kwargs):
+            super().drive(**kwargs)
+            if kwargs["vy"] > 0 and kwargs["n"] == 97:
+                # Steering and coast add 16.8 mm, leaving a 2.4 mm residual.
+                self.base[1] += 0.0168
+            return self.state().mobile
+
+    turns = run(
+        SteeringRobot(),
+        "DOCK DESCEND CLOSE LIFT WITHDRAW TRANSFER LOWER RELEASE FINISH",
+        narrow=True,
+        scan_xy=[0.1724, 0.780],
+    )
+    assert turns[5]["registration"][-1]["residual_m"][1] == pytest.approx(0.0024)
+    assert len(turns[5]["segments"]) == 1

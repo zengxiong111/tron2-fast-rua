@@ -12,6 +12,19 @@ from .camera_options import camera_selection
 from .changchun import Station, score
 
 
+def scan_alignment(cfg, rows, final, placement_ok):
+    """Check the released disc against the optical axis, independently of the policy."""
+    centers = np.asarray([r["red_block_m"][:2] for r in [*rows[-10:], final]])
+    errors = (centers - [cfg.x, cfg.y]) * 1000
+    radii = np.linalg.norm(errors, axis=1)
+    return dict(
+        xy_error_mm=errors[-1].tolist(),
+        radial_mm=float(radii[-1]),
+        tail_max_mm=float(max(radii)),
+        within_5mm=bool(placement_ok and len(rows) >= 10 and np.all(radii < 5.0)),
+    )
+
+
 def audit(folder, dam_xml):
     def read(stem):
         return json.loads((folder / (stem + ".json")).read_bytes())
@@ -73,6 +86,7 @@ def audit(folder, dam_xml):
         mass_kg=cfg.mass,
         model=result["model"],
         placement_audited=ok,
+        scan_alignment=scan_alignment(cfg, rows, final, ok) if cfg.task == "scan" else None,
         axis_hits_part=visible,
         sampled_robot_contacts=sorted(hits),
         sampled_part_obstacles=sorted(part_hits),
@@ -86,7 +100,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--dam-xml", type=Path, required=True)
+    p.add_argument("--require-5mm", action="store_true", help="Require a stable, audited scan placement under 5 mm")
     args = p.parse_args()
     report = audit(args.folder, args.dam_xml)
     print(json.dumps(report, indent=2, allow_nan=False))
+    if args.require_5mm and not (report["scan_alignment"] or {}).get("within_5mm"):
+        raise SystemExit(1)
     raise SystemExit(int(not report["placement_audited"]))

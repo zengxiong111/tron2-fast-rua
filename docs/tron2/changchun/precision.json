@@ -1,0 +1,413 @@
+{
+  "scene": {
+    "diameter": 0.068,
+    "height": 0.034,
+    "mass": 1.0,
+    "friction": 0.6,
+    "shelf": 0.73,
+    "front": 0.34,
+    "slot": 1,
+    "side_table": true,
+    "task": "scan",
+    "x": 0.15,
+    "y": 0.78,
+    "profile": "disc",
+    "lower_pitch": 0.2,
+    "upper_pitch": 0.24
+  },
+  "rendered": "p3",
+  "trials": [
+    {
+      "trial": "n6",
+      "id": "scan-20261228T210807",
+      "trace_sha256": "4df98a7bb77103445f581394f0f1f227e4f9ddd93dfd19efaddbb78f6fac3d42",
+      "error": null,
+      "registration": null,
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": true,
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "sampled_part_obstacles": [],
+        "supported": true,
+        "samples": 1322,
+        "checks": {
+          "success": true,
+          "hand_clear": true,
+          "placed": true,
+          "placement_only": true,
+          "final_m": [
+            0.15267279581874468,
+            0.7989123818763713,
+            0.7469422577242965
+          ],
+          "offset_m": 0.01910031480699714,
+          "held_at_station": true,
+          "released": true,
+          "stable": true,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      }
+    },
+    {
+      "trial": "p1",
+      "id": "scan-20261228T211742",
+      "trace_sha256": "a29eedd57f9eaac4cbd021b9b00f8e9a4c11dd5b8cdd5fe411a591f637db3c4b",
+      "error": "joint or coupled wrist limit",
+      "registration": [
+        {
+          "predicted_m": [
+            0.16054808137678733,
+            0.13973149480877314
+          ],
+          "residual_m": [
+            -0.010548081376787338,
+            0.6402685051912269
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15561341072481744,
+            0.7840314178008208
+          ],
+          "residual_m": [
+            -0.005613410724817441,
+            -0.004031417800820725
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15586784064682307,
+            0.778929301755023
+          ],
+          "residual_m": [
+            -0.00586784064682308,
+            0.0010706982449770752
+          ]
+        }
+      ],
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": false,
+        "scan_alignment": {
+          "xy_error_mm": [
+            3.822504011343791,
+            1.1258698863246819
+          ],
+          "radial_mm": 3.9848613423395456,
+          "tail_max_mm": 3.9890894547313662,
+          "within_5mm": false
+        },
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "sampled_part_obstacles": [],
+        "supported": true,
+        "samples": 1213,
+        "checks": {
+          "success": false,
+          "hand_clear": false,
+          "placed": false,
+          "placement_only": true,
+          "final_m": [
+            0.15382250401134379,
+            0.7811258698863247,
+            0.7469715003377487
+          ],
+          "offset_m": 0.003984861342339546,
+          "held_at_station": true,
+          "released": false,
+          "stable": false,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      }
+    },
+    {
+      "trial": "p2",
+      "id": "scan-20261228T211934",
+      "trace_sha256": "a7d0f1dca36340a02f65d000df61ebdabc1972069767a78e14e9f7a08b82e838",
+      "error": "missing bilateral contact",
+      "registration": [
+        {
+          "predicted_m": [
+            0.15685691354525555,
+            0.1397702270191747
+          ],
+          "residual_m": [
+            -0.006856913545255555,
+            0.6402297729808253
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15203559492738022,
+            0.7776629089817473
+          ],
+          "residual_m": [
+            -0.00203559492738023,
+            0.002337091018252746
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15210870189906328,
+            0.7794138885623814
+          ],
+          "residual_m": [
+            -0.0021087018990632866,
+            0.0005861114376186638
+          ]
+        }
+      ],
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": false,
+        "scan_alignment": {
+          "xy_error_mm": [
+            -4.4082126689129195,
+            13.790973534676287
+          ],
+          "radial_mm": 14.478373181007116,
+          "tail_max_mm": 14.723122606687754,
+          "within_5mm": false
+        },
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "sampled_part_obstacles": [],
+        "supported": false,
+        "samples": 1102,
+        "checks": {
+          "success": false,
+          "hand_clear": false,
+          "placed": false,
+          "placement_only": true,
+          "final_m": [
+            0.14559178733108707,
+            0.7937909735346763,
+            0.7489209277236741
+          ],
+          "offset_m": 0.014478373181007117,
+          "held_at_station": true,
+          "released": false,
+          "stable": false,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      }
+    },
+    {
+      "trial": "p3",
+      "id": "scan-20261228T212134",
+      "trace_sha256": "73788f0d4a2ef14305cc78367a7104734aeab8a4eff3ef1fdb8b266599728092",
+      "error": null,
+      "registration": [
+        {
+          "predicted_m": [
+            0.1568643093326545,
+            0.1397599090389096
+          ],
+          "residual_m": [
+            -0.0068643093326545,
+            0.6402400909610904
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15204225037352886,
+            0.7776752866913191
+          ],
+          "residual_m": [
+            -0.00204225037352887,
+            0.0023247133086808924
+          ]
+        }
+      ],
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": true,
+        "scan_alignment": {
+          "xy_error_mm": [
+            -3.0680799734602306,
+            -0.45927186180549917
+          ],
+          "radial_mm": 3.102264554578481,
+          "tail_max_mm": 3.102897714499157,
+          "within_5mm": true
+        },
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "sampled_part_obstacles": [],
+        "supported": true,
+        "samples": 1322,
+        "checks": {
+          "success": true,
+          "hand_clear": true,
+          "placed": true,
+          "placement_only": true,
+          "final_m": [
+            0.14693192002653976,
+            0.7795407281381945,
+            0.7469459768165986
+          ],
+          "offset_m": 0.0031022645545784803,
+          "held_at_station": true,
+          "released": true,
+          "stable": true,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      }
+    },
+    {
+      "trial": "p4",
+      "id": "scan-20261228T212315",
+      "trace_sha256": "4f608744cf657d0cbc1eafeb9140c50ca4569d725a0e717a0dab8eb2c74d22d2",
+      "error": null,
+      "registration": [
+        {
+          "predicted_m": [
+            0.15686283215231217,
+            0.13978540067552356
+          ],
+          "residual_m": [
+            -0.006862832152312176,
+            0.6402145993244764
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15204334434058497,
+            0.7775775152540695
+          ],
+          "residual_m": [
+            -0.0020433443405849794,
+            0.002422484745930542
+          ]
+        }
+      ],
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": true,
+        "scan_alignment": {
+          "xy_error_mm": [
+            -3.473336909375263,
+            0.20251702699991547
+          ],
+          "radial_mm": 3.479235897758786,
+          "tail_max_mm": 3.479235897758786,
+          "within_5mm": true
+        },
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "sampled_part_obstacles": [],
+        "supported": true,
+        "samples": 1352,
+        "checks": {
+          "success": true,
+          "hand_clear": true,
+          "placed": true,
+          "placement_only": true,
+          "final_m": [
+            0.14652666309062473,
+            0.7802025170269999,
+            0.7469456721145111
+          ],
+          "offset_m": 0.0034792358977587864,
+          "held_at_station": true,
+          "released": true,
+          "stable": true,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      }
+    },
+    {
+      "trial": "p5",
+      "id": "scan-20261228T212437",
+      "trace_sha256": "03fa0beff87d45a5b5702c217ac49811c324f37de3c98ad00a6fc80138121eaf",
+      "error": null,
+      "registration": [
+        {
+          "predicted_m": [
+            0.15693293110239676,
+            0.13976827387792562
+          ],
+          "residual_m": [
+            -0.006932931102396761,
+            0.6402317261220745
+          ]
+        },
+        {
+          "predicted_m": [
+            0.15211275996137014,
+            0.7776192609673077
+          ],
+          "residual_m": [
+            -0.002112759961370142,
+            0.002380739032692314
+          ]
+        }
+      ],
+      "audit": {
+        "task": "scan",
+        "profile": "disc",
+        "mass_kg": 1.0,
+        "model": "Fast-RUA-4B-SFT",
+        "placement_audited": true,
+        "scan_alignment": {
+          "xy_error_mm": [
+            -2.8118216880491653,
+            -0.8827836042992754
+          ],
+          "radial_mm": 2.947142361237963,
+          "tail_max_mm": 2.947142361237963,
+          "within_5mm": true
+        },
+        "axis_hits_part": true,
+        "sampled_robot_contacts": [],
+        "sampled_part_obstacles": [],
+        "supported": true,
+        "samples": 1354,
+        "checks": {
+          "success": true,
+          "hand_clear": true,
+          "placed": true,
+          "placement_only": true,
+          "final_m": [
+            0.14718817831195083,
+            0.7791172163957008,
+            0.7469424062001032
+          ],
+          "offset_m": 0.0029471423612379634,
+          "held_at_station": true,
+          "released": true,
+          "stable": true,
+          "valid_trace": true,
+          "device_confirmed": false,
+          "pack_complete": false
+        }
+      }
+    }
+  ]
+}

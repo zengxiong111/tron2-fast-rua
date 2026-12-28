@@ -99,3 +99,19 @@ def test_compact_pitch_and_legacy_replay():
     assert items(Station(upper_pitch=0.28))["shelf2"][2] == pytest.approx(0.997)
     with pytest.raises(ValueError):
         Station(lower_pitch=0.4)
+
+
+def test_scan_precision_requires_audited_release_and_radial_tolerance():
+    pytest.importorskip("mujoco")
+    from rua_harness.benches.tron2.changchun_audit import scan_alignment
+
+    cfg = Station()
+    aligned = {"red_block_m": [cfg.x + 0.002, cfg.y - 0.003, 0.747]}
+    off = {"red_block_m": [cfg.x + 0.004, cfg.y + 0.004, 0.747]}
+    rows = [aligned] * 10
+    report = scan_alignment(cfg, rows, aligned, True)
+    assert report["within_5mm"]
+    assert report["xy_error_mm"] == pytest.approx([2, -3])
+    assert not scan_alignment(cfg, rows, aligned, False)["within_5mm"]
+    assert not scan_alignment(cfg, [off] + rows[1:], aligned, True)["within_5mm"]
+    assert not scan_alignment(cfg, rows, off, True)["within_5mm"]

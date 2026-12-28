@@ -82,14 +82,20 @@ def test_compact_pitch_and_legacy_replay():
         return {name: pos for name, _, pos, *_ in cfg.geometry()}
 
     old = items(Station.recorded({"shelf": 0.73}))
-    new = items(Station())
+    default = items(Station())
+    new = items(Station(upper_pitch=0.24))
+    previous = items(Station.recorded({"shelf": 0.73, "lower_pitch": 0.24, "upper_pitch": 0.30}))
+    assert default["lip2"] == previous["lip2"]
+    assert default["shelf0"] == new["shelf0"]
+    assert previous["lip2"][2] - new["lip2"][2] == pytest.approx(0.06)
+    assert new["shelf0"][2] - previous["shelf0"][2] == pytest.approx(0.04)
     for key in ("table", "ring1_0", "sensor1", "side_top", "lens", "post0_0"):
         assert old[key] == new[key]
     for key in ("shelf0", "lip0", "vent0_1", "stop0_0", "cap0_0"):
-        assert new[key][2] - old[key][2] == pytest.approx(0.04)
+        assert new[key][2] - old[key][2] == pytest.approx(0.08)
     for key in ("shelf2", "lip2", "vent2_2", "fastener2_1", "stop0_1", "cap0_1", "shelf3", "cap0_2"):
-        assert new[key][2] - old[key][2] == pytest.approx(-0.12)
-    assert new["lip2"][2] - 0.019 - 0.73 == pytest.approx(0.26)
+        assert new[key][2] - old[key][2] == pytest.approx(-0.18)
+    assert new["lip2"][2] - 0.019 - 0.73 == pytest.approx(0.20)
     assert items(Station(upper_pitch=0.28))["shelf2"][2] == pytest.approx(0.997)
     with pytest.raises(ValueError):
         Station(lower_pitch=0.4)

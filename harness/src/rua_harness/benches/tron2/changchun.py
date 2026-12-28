@@ -21,7 +21,7 @@ class Station(Cabinet):
     y: float = 0.78
 
     profile: str = "disc"
-    lower_pitch: float = 0.240
+    lower_pitch: float = 0.200
     upper_pitch: float = 0.300
 
     @classmethod
@@ -213,8 +213,12 @@ def score(cfg, final, trace):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--lower-pitch-mm", type=float, default=240, help="Bottom to working surface")
-    p.add_argument("--upper-pitch-mm", type=float, default=300, help="Working surface to shelf above")
+    p.add_argument(
+        "--lower-pitch-mm", type=float, default=round(Station.lower_pitch * 1000), help="Bottom to working surface"
+    )
+    p.add_argument(
+        "--upper-pitch-mm", type=float, default=round(Station.upper_pitch * 1000), help="Working surface to shelf above"
+    )
     p.add_argument("--task", choices=["scan", "pack"], default="scan")
     p.add_argument("--profile", choices=["disc", "cone", "plate"], default="disc")
     p.add_argument("--lower-band", action="store_true", help="Probe the straight band below the cone")

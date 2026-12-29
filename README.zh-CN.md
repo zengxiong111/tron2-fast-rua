@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-[English](README.md) · **简体中文** · [快速预演](#原厂夹爪预演) · [柜内取件](#isaac-sim-柜内取件放桌) · [上游 Fast-RUA](docs/upstream.zh-CN.md)
+[English](README.md) · **简体中文** · [快速预演](#原厂夹爪预演) · [产线扫码](#长春职大产线窄柜取件与扫码) · [柜内取件](#isaac-sim-柜内取件放桌) · [上游 Fast-RUA](docs/upstream.zh-CN.md)
 
 让 [Fast-RUA](https://github.com/roboterax/Fast-RUA) 通过头部和双腕相机观察场景，在 **MuJoCo** 或 **Isaac Sim** 中控制 TRON 2 双臂、夹爪、移动底盘和升降柱。
 
@@ -44,9 +44,15 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 | Fast-RUA 桌面搬放 | `--agent` | [模型服务](docs/tron2/setup.zh-CN.md#模型自主搬放) |
 | 移动双臂靠近桌面并搬放 | `--agent --dam-xml "$DAM_XML"` | 模型服务和 [DAM 资产](docs/tron2/setup.zh-CN.md#dam-移动双臂) |
 
-## Isaac Sim 柜内取件放桌
+## 长春职大产线窄柜取件与扫码
 
-[长春职大产线验证](docs/tron2/changchun/README.md)记录了镜头下定位和开口托入件的仿真结果，以及未通过的抓取试验。设备读码与完整封装仍待验证。
+移动 TRON2 在 Isaac Sim 原生 PhysX 中连续完成了一次取件、搬运、放置和读码。柜口净空 200 mm，圆件重 1 kg，全程 39.68 仿真秒。松爪后末段最大平面偏差为 **4.13 mm**，通过小于 5 mm 的验收标准。OpenCV 从扫码相机原图读出 `TEST-CC-001`，图像测得偏差为 4.14 mm。
+
+Fast-RUA 根据头部 D455 和双腕 D405 的图像选择料位和受约束的技能，Mani-Sim 执行运控。控制程序使用预设进柜角度、已标定的工位、扫码图像反馈和松爪补偿。夹指已脱离工件，底盘最后仅后退约 19 mm。本次只验证了一种布置，未验证多场景成功率、真机读码或完整封装。
+
+[复现与调试记录](docs/tron2/changchun/README.md) · [验收数据](docs/tron2/changchun/physx-live.json) · [扫码原图](docs/tron2/changchun/scanner.png) · [设计取舍](docs/tron2/changchun/decisions.md)
+
+## Isaac Sim 柜内取件放桌
 
 按[相机与模型配置](docs/tron2/setup.zh-CN.md)准备 Fast-RUA-4B-SFT 和移动双臂。再按 [Mani-Sim 实时 RGB-D 指南](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.zh-CN.md)启动整机物理和 RTX 相机进程。两端需使用一致的标定。
 

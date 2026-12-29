@@ -1,6 +1,6 @@
 # TRON2 Fast-RUA
 
-**English** · [简体中文](README.zh-CN.md) · [Quick preview](#oem-gripper-preview) · [Cabinet task](#cabinet-to-table-in-isaac-sim) · [Upstream Fast-RUA](docs/upstream.md)
+**English** · [简体中文](README.zh-CN.md) · [Quick preview](#oem-gripper-preview) · [QR scan](#changchun-narrow-cabinet-and-qr-scan) · [Cabinet task](#cabinet-to-table-in-isaac-sim) · [Upstream Fast-RUA](docs/upstream.md)
 
 Use [Fast-RUA](https://github.com/roboterax/Fast-RUA) with head and wrist cameras to control the TRON 2 arms, grippers, mobile base and lift in **MuJoCo** or **Isaac Sim**.
 
@@ -44,9 +44,15 @@ Prepare the V2.8.7 controller using the [pickup guide](docs/tron2/setup.md#contr
 | Fast-RUA tabletop transfer | `--agent` | [Model server](docs/tron2/setup.md#model-driven-pick-and-place) |
 | Approach the table and transfer a cube | `--agent --dam-xml "$DAM_XML"` | Model server and [DAM assets](docs/tron2/setup.md#dam-mobile-manipulator) |
 
-## Cabinet to table in Isaac Sim
+## Changchun narrow cabinet and QR scan
 
-[Changchun line trial](docs/tron2/changchun/README.md) covers simulated placement under an optical head and into a packing insert. Reading a code and sealing a package remain unverified.
+Mobile TRON2 completed one uninterrupted pick, transfer, placement and scan in native Isaac Sim PhysX. It extracted a 1 kg disc through a 200 mm opening in a trial lasting 39.68 simulated seconds. The maximum final offset after release was **4.13 mm**, within the 5 mm limit. OpenCV decoded `TEST-CC-001` from the scanner image and measured a 4.14 mm offset.
+
+Fast-RUA used head D455 and dual wrist D405 images to select the slot and constrained skills. Mani-Sim ran motion control. The controller used a preset approach angle, a surveyed station, scanner feedback and release compensation. The fingers cleared the disc, but the base backed away only about 19 mm. Repeatability across layouts, hardware scanning and package sealing remain unverified.
+
+[Setup and trials](docs/tron2/changchun/README.md) · [Audit](docs/tron2/changchun/physx-live.json) · [Scanner image](docs/tron2/changchun/scanner.png) · [Design decisions](docs/tron2/changchun/decisions.md)
+
+## Cabinet to table in Isaac Sim
 
 [Configure Fast-RUA-4B-SFT and the mobile robot](docs/tron2/setup.md). Start full-body physics and the RTX cameras using the [Mani-Sim live RGB-D guide](https://github.com/zengxiong111/tron2-mani-sim/blob/main/validation/isaac-native.md). Use the same calibration on both hosts.
 

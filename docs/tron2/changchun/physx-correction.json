@@ -1,0 +1,45 @@
+{
+  "samples": 1840,
+  "step": 73630,
+  "sim_s": 73.63,
+  "outside_samples": 528,
+  "held_at_station_samples": 355,
+  "peak_rise_mm": 35.965779304504395,
+  "continuous_grip_samples_ok": true,
+  "released": true,
+  "seated": true,
+  "offset_mm": 5.480516645292429,
+  "tail_max_mm": 5.480516645292429,
+  "placement_ok": false,
+  "qr": {
+    "decoded": "TEST-CC-001",
+    "expected": "TEST-CC-001",
+    "matched": true,
+    "corners_px": [
+      [
+        307.0,
+        343.0
+      ],
+      [
+        450.0,
+        341.0
+      ],
+      [
+        453.76251220703125,
+        483.97540283203125
+      ],
+      [
+        309.0228271484375,
+        488.6444091796875
+      ]
+    ],
+    "offset_mm": 5.561043580835116,
+    "xy_mm": [
+      -0.6403736349514552,
+      -5.524049901621681
+    ]
+  },
+  "trace_sha256": "e727c21ea8c830fd556bd79ac667c67b622220090e54d50ebbbb220ae2869b37",
+  "image_sha256": "5efc515005c3b26c37827d2655d1b31c461f0ba9c7e7eac580759d825ae83629",
+  "success": false
+}

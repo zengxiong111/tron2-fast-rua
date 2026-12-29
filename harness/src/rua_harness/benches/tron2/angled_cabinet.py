@@ -90,6 +90,75 @@ def _align_scan(robot, turn, world, scan_xy, grasp_offset, raised):
         _drive(robot, turn, vy=speed if error[1] > 0 else -speed, lift=raised, n=max(1, min(100, n)))
 
 
+def _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner=None):
+    """Re-estimate the carried center after each brake, including chassis yaw."""
+    for attempt in range(8):
+        state = robot.state()
+        if state.left["contacts"] != 2:
+            raise ValueError("lost contact during transfer")
+        rot, origin = world(state.mobile)
+        predicted = rot.apply(state.left.at + grasp_offset + [0.006, 0, 0]) + origin
+        delta = np.asarray(scan_xy) - predicted[:2]
+        turn.setdefault("registration", []).append(dict(predicted_m=predicted[:2].tolist(), residual_m=delta.tolist()))
+        distance = np.linalg.norm(delta)
+        if not np.isfinite(distance) or distance > 0.8:
+            raise ValueError("invalid station displacement")
+        if scanner is not None and distance < 0.045:
+            # Under load a short drive may stall while the wheel modules turn.
+            # Refine against the visible label using arm and wheel feedback.
+            for pulse in range(11):
+                delta = scanner()
+                state = robot.state()
+                if state.left["contacts"] != 2:
+                    raise ValueError("lost grip during optical registration")
+                error = np.linalg.norm(delta)
+                entry = dict(delta_m=delta.tolist())
+                turn.setdefault("optical", []).append(entry)
+                if error < 0.003:
+                    return
+                if pulse == 10:
+                    break
+                if not np.isfinite(error) or error > 0.05:
+                    raise ValueError("label outside correction range")
+                rot, _origin = world(state.mobile)
+                if error < 0.016 or state.left.at[2] < -0.472:
+                    # Wheel stiction dominates very low speeds. Short, braked pulses
+                    # avoid extending the loaded wrist past the IK limit.
+                    velocity = rot.inv().apply([*delta, 0]) * (0.14 / error)
+                    _drive(
+                        robot,
+                        turn,
+                        lift=raised,
+                        vx=float(velocity[0]),
+                        vy=float(velocity[1]),
+                        n=max(1, round(error / 0.0056)),
+                    )
+                    continue
+                shift = rot.inv().apply([*delta, 0]) * min(1.0, 0.024 / error)
+                # Restore nominal loaded joint setpoint before applying the XY shift.
+                goal = np.array(state.left.at) + shift + [0.007, 0, 0.010]
+                cmd = dict(
+                    tool="goto",
+                    args=dict(arm="left", xyz=goal.tolist(), pitch=0, yaw=-35, roll=0, path="line", gentle=True),
+                )
+                entry["call"] = cmd
+                result = dispatch(robot, json.dumps(cmd)).result
+                entry["result"] = result
+                if not result.get("ok") and not result.get("moved"):
+                    raise ValueError(f"optical correction failed: {result}")
+            raise ValueError("optical alignment did not converge")
+        if distance < 0.003:
+            return
+        if attempt == 7:
+            raise ValueError("station alignment did not converge")
+        # Use short low-speed corrections after the main lateral transfer.
+        direction = rot.inv().apply([*delta, 0])[:2] / distance
+        speed = 0.16 if distance > 0.1 else min(0.05, distance / 0.36)
+        ticks = int(np.clip(round(distance / (0.04 * speed)), 1, 100))
+        vx, vy = (direction * speed).tolist()
+        _drive(robot, turn, vx=vx, vy=vy, lift=raised, n=ticks)
+
+
 def control(
     robot,
     decide,
@@ -108,13 +177,26 @@ def control(
     entry_m=0,
     narrow=False,
     scan_xy=None,
+    physx=False,
+    resume_history=(),
+    scanner=None,
 ):
     """Use the observed world-space surface point and current base pose for each reach."""
-    history = []
+    history = list(resume_history)
     stage = "starting position, mobile chassis too far from the cabinet to reach"
     rejected = []
     feedback = ""
     raised = slide = goal_y = grasp_offset = None
+    if history:
+        if not physx or "DOCK" not in history:
+            raise ValueError("expected docked live session")
+        stage = f"continuing after {history[-1]}"
+        mobile = robot.state().mobile
+        slide = mobile["lift_m"]
+        if "LIFT" in history:
+            raised = slide
+            slide += lift_m
+            grasp_offset = np.array([-dx, -dy, -dz])
     for _ in range(24):
         image = robot.image("head" if not history else "left_wrist")
         contacts = robot.state().left["contacts"]
@@ -203,7 +285,9 @@ def control(
         elif name == "TRANSFER":
             if (rot.apply(state.left.at) + offset)[0] > 0.30:
                 raise ValueError("grasp point has not cleared the cabinet")
-            if scan_xy is None:
+            if physx:
+                _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner)
+            elif scan_xy is None:
                 _transfer(robot, turn, goal_y, raised)
             else:
                 _align_scan(robot, turn, world, scan_xy, grasp_offset, raised)
@@ -216,6 +300,9 @@ def control(
             if name == "LOWER":
                 # Keep the loaded wrist clear of its coupled limit as the puck seats.
                 placement_lift = slide - (0.014 if scan_xy is not None else 0.009)
+                if physx:
+                    # Account for any extra sag following a loaded arm correction.
+                    placement_lift -= float(np.clip(-0.456 - state.left.at[2], 0, 0.028))
                 result = _drive(robot, turn, lift=placement_lift, n=15)
                 if abs(result["lift_m"] - placement_lift) > 0.01:
                     raise ValueError("column missed placement height")

@@ -37,7 +37,16 @@ def test_standalone_stage():
     assert disc.HasAPI(UsdPhysics.RigidBodyAPI)
     assert not UsdPhysics.RigidBodyAPI(disc).GetKinematicEnabledAttr().Get()
     assert UsdPhysics.MassAPI(disc).GetMassAttr().Get() == 1
-    assert len(list(disc.GetChildren())) == 3
+    tiers = {"Tier0", "Tier1", "Tier2"}
+    labels = {"QRInk", "QRPaper"} if stage.GetPrimAtPath("/World/Scanner") else set()
+    assert {child.GetName() for child in disc.GetChildren()} == tiers | labels
+    for name in tiers:
+        assert disc.GetChild(name).HasAPI(UsdPhysics.CollisionAPI)
+    for name in labels:
+        visual = disc.GetChild(name)
+        assert visual.GetTypeName() == "Mesh"
+        assert not visual.HasAPI(UsdPhysics.CollisionAPI)
+        assert not visual.HasAPI(UsdPhysics.RigidBodyAPI)
     assert len(list(stage.GetPrimAtPath("/World/Robot/joints").GetChildren())) == 27
     assert stage.GetPrimAtPath("/World/Robot/base_Link").HasAPI(UsdPhysics.ArticulationRootAPI)
 

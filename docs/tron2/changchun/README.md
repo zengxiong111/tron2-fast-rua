@@ -2,7 +2,47 @@
 
 [现场依据、设计决策与备选方案](decisions.md) · [复核数据](trials.json) · [控制入口](../../../harness/src/rua_harness/benches/tron2/changchun.py)
 
-## 扫码精定位与 Isaac Sim
+## 原生 PhysX 闭环
+
+[从初始场景连续完成的复测](physx-live.json)使用 200 mm 净空、1 kg 圆件、第二料位。全程 39.682 仿真秒，未重启或二次居中。Fast-RUA 选择料位和九个技能动作（含结束）。最后十个样本及曝光时刻的最大平面误差为 **4.13 mm**，撤手后稳定落座，扫码图测得 **4.14 mm**，解码为 **TEST-CC-001**。末段底盘仅后退约 19 mm，指尖在画面边缘，已脱离工件。当前结论只适用于此场景，未验证退到安全距离或多场景成功率。
+
+[客户端](../../../harness/src/rua_harness/benches/tron2/changchun_live.py)通过 Mani-Sim 接入 Isaac Sim 5.1。轮组、立柱、双臂、滑动夹指和自由工件在 PhysX 中同步推进。原厂 Arm 虚拟机负责手臂控制。MuJoCo 只用于运动学和路径预检。RTX 进程按请求复制同一物理步的姿态到独立场景，生成头部 D455 与双腕 D405 的 RGB-D。相机采用标称参数。
+
+Fast-RUA 先从头部图选择料位，后续读取三路 RGB 拼图和历史，在带前置条件的技能中选择。程序用深度和标称半径定位，执行固定斜向进柜、纠偏与结束后的撤手。扫码工位中心已标定。独立扫码相机采集顶面测试标签，OpenCV 从像素解码。没有访问产线、读写库存或驱动真实设备。
+
+### 同场调试记录
+
+在 200 mm 净空、第二料位、1 kg 圆件场景中，模型选中料位，左臂斜入、双指接触，立柱抬升，底盘后退再横移。最大抬升约 36 mm。低速底盘微调未收敛，改用扫码相机反馈后手臂遇到逆解限制，改为左右轮组与左臂联合修正，第一次修正预算用尽。三次重启客户端均保留同一 PhysX 进程、工件、夹持和动作历史。客户端使用 --resume 加上一次记录目录，调试过程中有代码修改。不能将此记录算作最终版本从冷启动一次自主完成。
+
+[首次放置](physx-first.json)在松爪前接近工位中心，松爪后出现滑移。撤手后稳定偏差 7.445 mm，扫码原图解码为 TEST-CC-001，图像估计偏差 7.447 mm。读码通过，精放未通过。标准为末十个样本和曝光时刻偏差均小于 5 mm，满足稳定落座、无夹持和扫码匹配条件。
+
+首次放置后，可在同一物理进程上单独启动 --recenter 复测。模型根据机载图像和测量偏差选择是否执行居中。控制器将估计的偏差方向用作夹指闭合方向，先检查悬停逆解，再下降、合指、张开和撤手。该技能仅覆盖已读出预期测试码、偏差不超过 12 mm 的本场圆件。
+
+[同场追加纠偏](physx-correction.json)中，模型选择 RECENTER。夹爪与挡块的碰撞预检拦截了低位合爪，抬高重试时曾因缺少导入退出，修正后仍有单侧接触，追加推正。最终平面误差 5.481 mm，扫码图估算 5.561 mm，TEST-CC-001 可读，精放仍未达到标准。物理步 73630 已退车、无夹持且稳定超过 5 s，独立曝光与记录用于复核。30 分钟虚拟机在随后等待时退出，客户端未正常结束。
+
+### 启动与复核
+
+按下文「独立 PhysX 场景」准备资源。把同目录下的 changchun_live_server.py、changchun_launch.sh、changchun_qr.py 和 isaac_rpc.py 也复制到 Isaac 资源目录。安装支持 QRCodeEncoder 的 OpenCV。使用空闲 GPU，启动前检查 ISAAC_PYTHON 和 TRON2_RUNTIME。
+
+```bash
+# Isaac 主机，在资源目录运行
+HIL_VM_TIMEOUT=3600 PHYSICS_GPU=0 VISION_GPU=1 bash changchun_launch.sh start
+# 模型主机，沿用文末的环境变量
+export TRON2_ISAAC_HOST=isaac-host TRON2_ISAAC_DIR=tron2-full/cc-live
+python -m "${module}_live" --dam-xml "$DAM_XML" --api-base http://127.0.0.1:18248/v1 --out results/cc-live
+run=$(ls -dt results/cc-live/live-* | head -1)
+scp "$TRON2_ISAAC_HOST:$TRON2_ISAAC_DIR/live.usdc" "$run/"
+step=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["step_id"]//40)' "$run/scan.json")
+ssh "$TRON2_ISAAC_HOST" "head -n $step $TRON2_ISAAC_DIR/trace.jsonl" > "$run/trace.jsonl"
+python -m "${module}_live_audit" "$run"
+python -m "${module}_live_replay" "$run" --out "$run/run.usdc"
+# Isaac 主机，在资源目录关闭本轮服务
+bash changchun_launch.sh stop
+```
+
+用下文 RTX 脚本渲染 run.usdc，选择 --stride 1 以仿真原速播放。保存的 pictures 是策略输入，frames 是实际曝光。回放采用 25 Hz 连杆采样，不能排除采样间短暂失触。请同时检查末帧解码和末段落座，单次 success 不能作为跨场景成功率。
+
+## 早期 MuJoCo 精定位与 Isaac Sim 回放
 
 在下方窄柜配置中，移动双臂以左手从第二料位取出 1 kg 圆件。扫码光轴在世界坐标系的标定位置为 (150, 780) mm。Fast-RUA 选料位和动作，程序根据可见前缘、标称半径、底盘位姿和夹持点反馈进行横向纠偏。工件真值只参与复核。
 
@@ -28,7 +68,7 @@ python changchun_isaac_render.py scene.usdc --gpu 0 --view wide --stride 3 --out
 
 ### 独立 PhysX 场景
 
-运行 `python -m "${module}_physx" --dam-xml "$DAM_XML" --out results/physx` 生成 cabinet.usdc、start.json。按 [物理加载脚本](../../../harness/src/rua_harness/benches/tron2/changchun_physx.py) 顶部说明，准备与 Mani-Sim 相匹配的 robot.usdc、dam.xml、isaac_full.py、QEMU 和原厂运行时。在该目录用 Isaac Python 运行 `python changchun_physx.py --gpu 0 --steps 500`。输出 changchun.usdc 和 [保姿记录](physx-hold.json)。物理场景含独立自由刚体和滑动指爪。加载后接入原厂控制器保姿 0.5 s，末帧最大臂关节误差 0.000322 rad。单独打开 USD 不会启动原厂控制器。取件至扫码的精度来自 MuJoCo 闭环，尚未在 PhysX 独立完成整段搬运。
+运行 `python -m "${module}_physx" --dam-xml "$DAM_XML" --out results/physx` 生成 cabinet.usdc、start.json。按 [物理加载脚本](../../../harness/src/rua_harness/benches/tron2/changchun_physx.py) 顶部说明，准备与 Mani-Sim 相匹配的 robot.usdc、dam.xml、isaac_full.py、QEMU 和原厂运行时。在该目录用 Isaac Python 运行 `python changchun_physx.py --gpu 0 --steps 500`。输出 changchun.usdc 和 [保姿记录](physx-hold.json)。物理场景含独立自由刚体和滑动指爪。加载后接入原厂控制器保姿 0.5 s，末帧最大臂关节误差 0.000322 rad。单独打开 USD 不会启动原厂控制器。该保姿测试不含搬运。完整闭环使用上方双进程入口。
 
 ## 当前柜体
 
@@ -93,5 +133,9 @@ python -m rua_harness.benches.tron2.changchun_replay "$run" --dam-xml "$DAM_XML"
 `success` 只评价放置和撤手。独立检查器重建各采样帧，检查坐标一致性、机器人与固定工装穿透、末段支撑和镜头视线。使用 `placement_audited` 判断是否通过离线复核。25 Hz 采样不能排除帧间的短时碰撞。设备确认和完整打包始终不计通过。代码不连接真实设备。
 
 ## English
+
+The [live PhysX retest](physx-live.json) completed in one uninterrupted run. A mobile TRON2 carried a 1 kg disc from a 200 mm opening to a surveyed scanner station. The maximum final offset was 4.13 mm. OpenCV decoded TEST-CC-001 from the native scanner image. Fast-RUA selected the slot and constrained skills using the head and both wrist views. Mani-Sim controlled the robot. Registration used the scanner image and a release bias calibrated during earlier attempts. The chassis backed away only 19 mm at the end. The fingers cleared the disc, with tips still visible. This single trial does not establish repeatability.
+
+### Earlier MuJoCo trials
 
 Two independent mobile TRON2 trials use the Mani-Sim torque controller and a constrained Fast-RUA menu. The simulated disc was placed under the optical head and in an open packing insert. The checks cover hand withdrawal, physical support, sampled fixture contacts and a central optical ray where applicable. No scanner, laser, inventory system or sealing equipment was operated. These are estimated geometries and one successful placement per fixture. See the [setup guide](../setup.md) and the commands above.

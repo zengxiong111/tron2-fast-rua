@@ -3,6 +3,7 @@
 import atexit
 import json
 import os
+import shlex
 import socket
 import subprocess
 import sys
@@ -16,7 +17,7 @@ def relay(path):
     """Run beside Isaac. Only the logged-in user can open the server socket."""
     for line in sys.stdin:
         with socket.socket(socket.AF_UNIX) as connection:
-            connection.settimeout(120)
+            connection.settimeout(360)
             connection.connect(path)
             connection.sendall(line.encode())
             with connection.makefile("r") as reader:
@@ -45,8 +46,9 @@ def request(op, **kwargs):
     with _lock:
         if _relay is None:
             host = os.environ.get("TRON2_ISAAC_HOST")
+            folder = shlex.quote(os.environ.get("TRON2_ISAAC_DIR", "tron2-full"))
             cmd = (
-                ["ssh", "-T", "-o", "BatchMode=yes", host, "cd ~/tron2-full && python3 isaac_rpc.py"]
+                ["ssh", "-T", "-o", "BatchMode=yes", host, f"cd {folder} && python3 isaac_rpc.py"]
                 if host
                 else [sys.executable, __file__]
             )

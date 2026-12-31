@@ -237,7 +237,14 @@ def main(argv=None):
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--resume", type=Path)
     mode.add_argument("--recenter", action="store_true")
+    p.add_argument(
+        "--check-retreat",
+        action="store_true",
+        help="Correct short reverse travel after the scan handoff (simulation only)",
+    )
     args = p.parse_args(argv)
+    if args.recenter and args.check_retreat:
+        p.error("--check-retreat applies only to the main handoff")
     if args.raised_retry and not args.recenter:
         p.error("--raised-retry requires --recenter")
     os.environ.setdefault("TRON2_ISAAC_DIR", "tron2-full/cc-live")
@@ -338,13 +345,19 @@ def main(argv=None):
                     return np.array([0.001, 0.004]) - np.asarray(qr["xy_mm"]) * 0.0009
 
                 control(robot, decide, turns, target, world, resume_history=history, scanner=scanner, **settings)
-                report["exit_moves"] = withdraw(robot)
+                report["exit_moves"] = withdraw(robot, correct=args.check_retreat)
+                from .chassis_feedback import audit as audit_retreat
+
+                report["retreat"] = audit_retreat(report)
         backend.driver.wait(15)
         backend._observe()
         reply = request("scan")
         rec.write_json("scan.json", {k: v for k, v in reply.items() if k != "scanner_png"})
         (rec.dir / "scanner.png").write_bytes(base64.b64decode(reply["scanner_png"], validate=True))
         report.update(verdict(cfg, reply))
+        report["handoff_ok"] = report["success"]
+        if args.check_retreat:
+            report["success"] = report["handoff_ok"] and report["retreat"]["retreat_ok"]
         print(report, flush=True)
     except Exception as exc:
         report["error"] = str(exc)

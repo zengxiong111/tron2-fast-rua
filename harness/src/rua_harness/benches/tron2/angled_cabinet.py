@@ -90,7 +90,7 @@ def _align_scan(robot, turn, world, scan_xy, grasp_offset, raised):
         _drive(robot, turn, vy=speed if error[1] > 0 else -speed, lift=raised, n=max(1, min(100, n)))
 
 
-def _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner=None):
+def _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner=None, *, arm_trim=False):
     """Re-estimate the carried center after each brake, including chassis yaw."""
     for attempt in range(8):
         state = robot.state()
@@ -106,6 +106,7 @@ def _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner=N
         if scanner is not None and distance < 0.045:
             # Under load a short drive may stall while the wheel modules turn.
             # Refine against the visible label using arm and wheel feedback.
+            reference = None
             for pulse in range(11):
                 delta = scanner()
                 state = robot.state()
@@ -121,7 +122,7 @@ def _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner=N
                 if not np.isfinite(error) or error > 0.05:
                     raise ValueError("label outside correction range")
                 rot, _origin = world(state.mobile)
-                if error < 0.016 or state.left.at[2] < -0.472:
+                if not arm_trim and (error < 0.016 or state.left.at[2] < -0.472):
                     # Wheel stiction dominates very low speeds. Short, braked pulses
                     # avoid extending the loaded wrist past the IK limit.
                     velocity = rot.inv().apply([*delta, 0]) * (0.14 / error)
@@ -137,6 +138,17 @@ def _register_physx(robot, turn, world, scan_xy, grasp_offset, raised, scanner=N
                 shift = rot.inv().apply([*delta, 0]) * min(1.0, 0.024 / error)
                 # Restore nominal loaded joint setpoint before applying the XY shift.
                 goal = np.array(state.left.at) + shift + [0.007, 0, 0.010]
+                if arm_trim:
+                    # Keep the rolling axes stationary during short optical
+                    # corrections. Re-observe the disc after each loaded move.
+                    # Hold the same nominal grasp height to avoid cumulative sag.
+                    # The loaded TCP can settle well behind its command.
+                    # Integrate optical residuals from the last commanded
+                    # pose to avoid adding that deflection on every update.
+                    if reference is not None:
+                        goal = reference + shift
+                    goal[2] = -0.446
+                    reference = goal.copy()
                 cmd = dict(
                     tool="goto",
                     args=dict(arm="left", xyz=goal.tolist(), pitch=0, yaw=-35, roll=0, path="line", gentle=True),

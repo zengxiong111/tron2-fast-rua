@@ -1,0 +1,242 @@
+{
+  "trial": 6,
+  "simulation": "Isaac Sim PhysX",
+  "policy": "Fast-RUA-4B-SFT",
+  "cold_start": true,
+  "placement": {
+    "samples": 1136,
+    "step": 45479,
+    "sim_s": 45.479,
+    "outside_samples": 334,
+    "held_at_station_samples": 117,
+    "peak_rise_mm": 37.55328941345215,
+    "continuous_grip_samples_ok": true,
+    "released": true,
+    "seated": true,
+    "offset_mm": 1.9971021886179798,
+    "tail_max_mm": 1.9971021886179798,
+    "placement_ok": true,
+    "qr": {
+      "decoded": "TEST-CC-001",
+      "expected": "TEST-CC-001",
+      "matched": true,
+      "corners_px": [
+        [
+          309.00750732421875,
+          318.78973388671875
+        ],
+        [
+          453.04058837890625,
+          323.8435363769531
+        ],
+        [
+          447.9783630371094,
+          468.1163330078125
+        ],
+        [
+          303.8598937988281,
+          462.9228820800781
+        ]
+      ],
+      "offset_mm": 2.003831147443808,
+      "xy_mm": [
+        -0.9061243077686854,
+        -1.7872543205533706
+      ]
+    },
+    "trace_sha256": "0b3cdfd130f0bf5d3fa8148a0c73338092467cbc93560fa959e02f51fbfbe95c",
+    "image_sha256": "060f85b93dc4109e36759b7073bb3e418b952bf1af8ec3202dd94ebb235d5de6",
+    "success": true
+  },
+  "steering": {
+    "start_step": 750,
+    "samples": 44729,
+    "peak_nm": [
+      8.873371124267578,
+      9.000913619995117,
+      8.628253936767578,
+      8.822650909423828
+    ],
+    "near_limit_steps": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "departure": {
+    "retreat_ok": true,
+    "reason": "measured retreat complete",
+    "reverse_m": 0.1743143265756963,
+    "left_m": -0.0035153176908151065,
+    "yaw_rad": 0.029235665434197273,
+    "steering_error_deg": [
+      0.028381257234238462,
+      0.027766540208937315,
+      0.009325029449902888,
+      0.011893180577827681
+    ],
+    "steering_saturated": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "stopped": true,
+    "commanded_m": 0.23827635311765688,
+    "fraction": 0.7315636834915917,
+    "final_steering_effort_nm": [
+      -0.07778733968734741,
+      -0.07459928840398788,
+      -0.024495545774698257,
+      -0.03485612943768501
+    ],
+    "final_max_wheel_rad_s": 0.0005366295808926225,
+    "reverse_at_least_150mm": true
+  },
+  "max_forward_mm": 7.711356274864905,
+  "original_5mm_check": false,
+  "finish_acknowledged": true,
+  "calls": [
+    {
+      "tick": 754,
+      "code": "robot.base.move_to('view')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 3462,
+      "code": "robot.find('head', slot=1)",
+      "error": "ValueError: no raised disk in selected bay",
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 3642,
+      "code": "robot.find('head', slot=2)",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 3798,
+      "code": "robot.goto('left', xyz=robot.measure('entry'), yaw=-35)",
+      "error": "ValueError: Low inspection pose, label localization complete. The only reachable station from here is home. Use base travel, no arm motion.",
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 3957,
+      "code": "robot.base.move_to('home')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 6666,
+      "code": "robot.base.move_to('dock')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 9359,
+      "code": "robot.goto('left', xyz=robot.measure('entry'), yaw=-35)",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 12222,
+      "code": "robot.goto('left', xyz=robot.measure('hover'), yaw=-35)",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 14708,
+      "code": "robot.gripper('left', 'close')",
+      "error": "ValueError: close only at grasp depth and open only after lowering",
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 14883,
+      "code": "robot.goto('left', xyz=robot.measure('grasp'), yaw=-35)",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 15997,
+      "code": "robot.gripper('left', 'close')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 16685,
+      "code": "robot.lift.move_by(0.044)",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 18259,
+      "code": "robot.base.move_by(-0.304)",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 24450,
+      "code": "robot.base.move_to('scanner')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 34941,
+      "code": "robot.lift.move_to('table')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 36520,
+      "code": "robot.gripper('left', 'open')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 37171,
+      "code": "robot.state()",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 37327,
+      "code": "robot.scan()",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 37492,
+      "code": "robot.base.move_to('exit')",
+      "error": null,
+      "client": "a",
+      "restart": false
+    },
+    {
+      "tick": 44717,
+      "code": "robot.finish()",
+      "error": null,
+      "client": "a",
+      "restart": false
+    }
+  ]
+}

@@ -142,7 +142,7 @@ class ConeBandBackend(ProfileBackend):
         super().__init__(dam_xml=dam_xml, cabinet=cabinet)
 
 
-def withdraw(robot):
+def withdraw(robot, *, correct=False):
     """Task-specific clearance after the policy has requested release and finish."""
     from .angled_cabinet import _drive
 
@@ -153,7 +153,9 @@ def withdraw(robot):
     raised = _drive(robot, turn, lift=0.0, n=28)
     if abs(raised["lift_m"]) > 0.008:
         raise ValueError("unable to clear packaging")
-    _drive(robot, turn, lift=0.0, vx=-0.09, n=48)
+    from .chassis_feedback import retreat
+
+    retreat(robot, turn, raised, _drive, correct=correct)
     return turn["segments"]
 
 

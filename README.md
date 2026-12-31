@@ -46,11 +46,11 @@ Prepare the V2.8.7 controller using the [pickup guide](docs/tron2/setup.md#contr
 
 ## Changchun narrow cabinet and QR scan
 
-Mobile TRON2 completed one uninterrupted pick, transfer, placement and scan in native Isaac Sim PhysX. It extracted a 1 kg disc through a 200 mm opening in a trial lasting 39.68 simulated seconds. The maximum final offset after release was **4.13 mm**, within the 5 mm limit. OpenCV decoded `TEST-CC-001` from the scanner image and measured a 4.14 mm offset.
+Mobile TRON2 picked, transferred, placed and scanned a disc, then backed away in native Isaac Sim PhysX. Trial six ran from a cold start for **45.479 simulated seconds** without resuming. Fast-RUA generated restricted Python calls from head and wrist images. It corrected three rejected calls out of 20 and received confirmation for `robot.finish()`.
 
-Fast-RUA used head D455 and dual wrist D405 images to select the slot and constrained skills. Mani-Sim ran motion control. The controller used a preset approach angle, a surveyed station, scanner feedback and release compensation. The fingers cleared the disc, but the base backed away only about 19 mm. Repeatability across layouts, hardware scanning and package sealing remain unverified.
+The 1 kg disc cleared a 200 mm opening. Final offset was **1.997 mm**, the reader decoded `TEST-CC-001`, and the base reversed 174.31 mm. Peak steering torque commanded by Mani-Sim was 9.001 Nm against a 10 Nm limit. Steering briefly moved the chassis forward 7.71 mm, exceeding the previous 5 mm allowance. This clear simulated bay allowed 15 mm. The single layout used detailed instructions, a preset approach angle and a calibrated station.
 
-[Setup and trials](docs/tron2/changchun/README.md) · [Audit](docs/tron2/changchun/physx-live.json) · [Scanner image](docs/tron2/changchun/scanner.png) · [Design decisions](docs/tron2/changchun/decisions.md)
+[Setup](docs/tron2/changchun/mobile-python.md) · [Run data](docs/tron2/changchun/cold-start.json) · [Scanner image](docs/tron2/changchun/cold-start.png) · [Trial history](docs/tron2/changchun/README.md)
 
 ## Cabinet to table in Isaac Sim
 

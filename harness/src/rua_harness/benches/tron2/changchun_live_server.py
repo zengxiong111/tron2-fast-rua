@@ -12,6 +12,8 @@ and its label assets. RPC transport is Mani-Sim's private isaac.sock.
 import base64
 import json
 import os
+import uuid
+from contextlib import suppress
 from pathlib import Path
 
 
@@ -174,6 +176,12 @@ def serve_cameras(expose):
                     continue
 
 
+def _send(client, line):
+    # A vanished SSH relay must not tear down the Arm guest after a motion.
+    with suppress(OSError):
+        client.sendall(line)
+
+
 def serve_live(plant):
     import socket
     from concurrent.futures import ThreadPoolExecutor
@@ -190,8 +198,11 @@ def serve_live(plant):
                     raise OSError("incomplete camera response")
             except OSError as exc:
                 line = json.dumps({"error": str(exc)}).encode() + b"\n"
-            client.sendall(line)
+            _send(client, line)
 
+    epoch = uuid.uuid4().hex
+    seen = set()
+    last = None
     path = Path("isaac.sock")
     with socket.socket(socket.AF_UNIX) as server, ThreadPoolExecutor(1) as worker:
         server.bind(str(path))
@@ -216,6 +227,23 @@ def serve_live(plant):
                     client.close()
                     continue
                 client.settimeout(60)
+                # One in-flight call per controller. Cache its original result
+                # before sending. Never execute a stale duplicate or a command
+                # addressed to a previous PhysX instance.
+                target = req.pop("_epoch", None)
+                token = req.pop("_token", None)
+                if target is not None and target != epoch:
+                    with client:
+                        _send(client, b'{"error":"Isaac scene changed"}\n')
+                    continue
+                if token is not None and token in seen:
+                    with client:
+                        if last and last[:2] == (token, req):
+                            print("RECEIPT", token, plant.tick, flush=True)
+                            _send(client, last[2])
+                        else:
+                            _send(client, b'{"error":"Stale or mismatched Isaac command"}\n')
+                    continue
                 with Path("commands.jsonl").open("a") as f:
                     print(json.dumps(dict(step_id=plant.tick, **req)), file=f)
                 op = req["op"]
@@ -230,7 +258,14 @@ def serve_live(plant):
                             reply = plant.execute(**req)
                         except ValueError as exc:
                             reply = {"error": str(exc)}
-                        client.sendall(json.dumps(reply, allow_nan=False).encode() + b"\n")
+                        if op == "state":
+                            reply = dict(reply, _epoch=epoch)
+                        line = json.dumps(reply, allow_nan=False).encode() + b"\n"
+                        if op != "state":
+                            last = (token, req, line)
+                            if token is not None:
+                                seen.add(token)
+                        _send(client, line)
                 print("COMMAND", op, plant.tick, flush=True)
                 deadline = monotonic() + float(os.getenv("TRON2_IDLE_S", "720"))
         finally:

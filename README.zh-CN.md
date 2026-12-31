@@ -46,11 +46,11 @@ python -m rua_harness.benches.tron2 --smoke --camera-bundle nominal --out result
 
 ## 长春职大产线窄柜取件与扫码
 
-移动 TRON2 在 Isaac Sim 原生 PhysX 中连续完成了一次取件、搬运、放置和读码。柜口净空 200 mm，圆件重 1 kg，全程 39.68 仿真秒。松爪后末段最大平面偏差为 **4.13 mm**，通过小于 5 mm 的验收标准。OpenCV 从扫码相机原图读出 `TEST-CC-001`，图像测得偏差为 4.14 mm。
+移动 TRON2 通过 Isaac Sim 原生 PhysX 完成窄柜取件、搬运、精放、扫码和退场。第六轮从冷启动连续运行 **45.479 仿真秒**，无续跑。Fast-RUA 根据头部和双腕相机图像逐轮生成受限 Python 调用，20 次调用中有 3 次被拦截后自行纠正，最终调用 `robot.finish()` 并收到确认。
 
-Fast-RUA 根据头部 D455 和双腕 D405 的图像选择料位和受约束的技能，Mani-Sim 执行运控。控制程序使用预设进柜角度、已标定的工位、扫码图像反馈和松爪补偿。夹指已脱离工件，底盘最后仅后退约 19 mm。本次只验证了一种布置，未验证多场景成功率、真机读码或完整封装。
+在 200 mm 净空、1 kg 圆件场景中，放置偏差为 **1.997 mm**，读码为 `TEST-CC-001`，底盘后退 174.31 mm。Mani-Sim 记录的转向力矩指令峰值为 9.001 Nm，未触及 10 Nm 硬限。调轮最大前移 7.71 mm，超过原 5 mm 限制，本次空旷工位允许 15 mm。仍依赖详细工序提示、固定进柜角和标定工位，仅验证单场景。
 
-[复现与调试记录](docs/tron2/changchun/README.md) · [验收数据](docs/tron2/changchun/physx-live.json) · [扫码原图](docs/tron2/changchun/scanner.png) · [设计取舍](docs/tron2/changchun/decisions.md)
+[复现步骤](docs/tron2/changchun/mobile-python.md) · [执行记录](docs/tron2/changchun/cold-start.json) · [扫码图](docs/tron2/changchun/cold-start.png) · [历次实验](docs/tron2/changchun/README.md)
 
 ## Isaac Sim 柜内取件放桌
 

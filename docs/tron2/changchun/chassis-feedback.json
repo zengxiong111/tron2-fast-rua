@@ -1,0 +1,49 @@
+{
+  "reverse_m": 0.018920416874409107,
+  "left_m": -0.0007602360364299415,
+  "yaw_rad": 0.004191431750520383,
+  "steering_error_deg": [
+    0.15356496434223216,
+    44.571815099309234,
+    0.6426575079628343,
+    0.0005514240899355509
+  ],
+  "steering_saturated": [
+    false,
+    true,
+    false,
+    false
+  ],
+  "stopped": true,
+  "retreat_ok": false,
+  "commanded_m": 0.1728,
+  "fraction": 0.10949315320838603,
+  "final_steering_effort_nm": [
+    -0.4206174612045288,
+    -10.0,
+    1.7362346649169922,
+    -0.0004222382267471403
+  ],
+  "final_max_wheel_rad_s": 0.006960561498999596,
+  "reverse_at_least_150mm": false,
+  "steering": {
+    "drive": {
+      "samples": 48,
+      "saturated_samples": [
+        2,
+        48,
+        1,
+        2
+      ]
+    },
+    "brake": {
+      "samples": 20,
+      "saturated_samples": [
+        0,
+        20,
+        0,
+        0
+      ]
+    }
+  }
+}

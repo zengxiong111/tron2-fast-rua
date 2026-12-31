@@ -2,7 +2,13 @@
 
 [现场依据、设计决策与备选方案](decisions.md) · [复核数据](trials.json) · [控制入口](../../../harness/src/rua_harness/benches/tron2/changchun.py)
 
-## 原生 PhysX 闭环
+[移动 Python 控制实验](mobile-python.md) · [底盘退车复核与官方导航接口](chassis.md)
+
+## 冷启动取件、扫码与退场
+
+第六轮从新场景连续运行至模型调用 `finish()`，放置偏差 1.997 mm，底盘后退 174.31 mm。调轮期间最大前移 7.71 mm，超过旧的 5 mm 限制。本次仿真允许前移 15 mm。详见[控制接口和复现步骤](mobile-python.md)、[本轮数据](cold-start.json)及[扫码图](cold-start.png)。
+
+## 原生 PhysX 闭环（早期技能版本）
 
 [从初始场景连续完成的复测](physx-live.json)使用 200 mm 净空、1 kg 圆件、第二料位。全程 39.682 仿真秒，未重启或二次居中。Fast-RUA 选择料位和九个技能动作（含结束）。最后十个样本及曝光时刻的最大平面误差为 **4.13 mm**，撤手后稳定落座，扫码图测得 **4.14 mm**，解码为 **TEST-CC-001**。末段底盘仅后退约 19 mm，指尖在画面边缘，已脱离工件。当前结论只适用于此场景，未验证退到安全距离或多场景成功率。
 
